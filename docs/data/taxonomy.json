@@ -1,0 +1,112 @@
+{
+  "categories": {
+    "nature": {
+      "ja": "自然",
+      "en": "Nature"
+    },
+    "wildlife": {
+      "ja": "動物",
+      "en": "Wildlife"
+    },
+    "streets": {
+      "ja": "街並み",
+      "en": "Streets"
+    },
+    "architecture": {
+      "ja": "建築",
+      "en": "Architecture"
+    },
+    "people": {
+      "ja": "人物",
+      "en": "People"
+    },
+    "food": {
+      "ja": "食・カフェ",
+      "en": "Food & cafés"
+    },
+    "everyday": {
+      "ja": "日常",
+      "en": "Everyday"
+    },
+    "other": {
+      "ja": "その他",
+      "en": "Other"
+    }
+  },
+  "tags": {
+    "sea": {
+      "ja": "海",
+      "en": "Sea"
+    },
+    "lake": {
+      "ja": "湖",
+      "en": "Lake"
+    },
+    "mountains": {
+      "ja": "山",
+      "en": "Mountains"
+    },
+    "snow": {
+      "ja": "雪",
+      "en": "Snow"
+    },
+    "forest": {
+      "ja": "森林",
+      "en": "Forest"
+    },
+    "sunset": {
+      "ja": "夕日",
+      "en": "Sunset"
+    },
+    "night": {
+      "ja": "夜景",
+      "en": "Night"
+    },
+    "flowers": {
+      "ja": "花",
+      "en": "Flowers"
+    },
+    "animals": {
+      "ja": "野生動物",
+      "en": "Wild animals"
+    },
+    "reflections": {
+      "ja": "水鏡",
+      "en": "Reflections"
+    },
+    "winter": {
+      "ja": "冬",
+      "en": "Winter"
+    },
+    "spring": {
+      "ja": "春",
+      "en": "Spring"
+    },
+    "fox": {
+      "ja": "キツネ",
+      "en": "Fox"
+    },
+    "sakura": {
+      "ja": "桜",
+      "en": "Cherry blossoms"
+    }
+  },
+  "countries": {
+    "IT": {
+      "ja": "イタリア",
+      "en": "Italy"
+    },
+    "JP": {
+      "ja": "日本",
+      "en": "Japan"
+    },
+    "NL": {
+      "ja": "オランダ",
+      "en": "Netherlands"
+    },
+    "SE": {
+      "ja": "スウェーデン",
+      "en": "Sweden"
+    }
+  }
+}

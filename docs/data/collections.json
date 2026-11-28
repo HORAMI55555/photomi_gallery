@@ -1,0 +1,51 @@
+[
+  {
+    "slug": "land-and-light",
+    "title": {
+      "ja": "風景と光",
+      "en": "Land & Light"
+    },
+    "description": {
+      "ja": "水面に映る山、雪の上を移る光。自然の表情をたどる写真集。",
+      "en": "Mountains mirrored in water, light moving across snow. Landscapes seen through their changing light."
+    },
+    "categories": [
+      "nature"
+    ],
+    "cover": "northern-stillness",
+    "ids": []
+  },
+  {
+    "slug": "city-stories",
+    "title": {
+      "ja": "街の記憶",
+      "en": "City Stories"
+    },
+    "description": {
+      "ja": "路地の灯りや運河沿いの窓。街角に息づく暮らしを集めて。",
+      "en": "Windows along a canal and lanterns in narrow lanes. A collection about the places people make their own."
+    },
+    "categories": [
+      "streets",
+      "architecture"
+    ],
+    "cover": "canal-lines",
+    "ids": []
+  },
+  {
+    "slug": "wild-encounters",
+    "title": {
+      "ja": "動物との出会い",
+      "en": "Wild Encounters"
+    },
+    "description": {
+      "ja": "ふと目が合う瞬間、雪に溶け込む姿。動物たちに目を向けた写真集。",
+      "en": "A glance across the snow, a shape that almost disappears. Quiet encounters with the animal world."
+    },
+    "categories": [
+      "wildlife"
+    ],
+    "cover": "snow-fox",
+    "ids": []
+  }
+]

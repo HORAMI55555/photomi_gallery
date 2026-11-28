@@ -1,0 +1,426 @@
+[
+  {
+    "id": "sample-alpine-water",
+    "slug": "alpine-water",
+    "title": {
+      "ja": "湖上の静寂",
+      "en": "Alpine Stillness"
+    },
+    "description": {
+      "ja": "山に抱かれた湖の上。舳先の向こうに、深い緑の水と岩壁が広がる。",
+      "en": "A wooden bow points across the green water of Lago di Braies towards the rock faces beyond."
+    },
+    "alt": {
+      "ja": "山に抱かれた湖の上。舳先の向こうに、深い緑の水と岩壁が広がる。",
+      "en": "A wooden bow points across the green water of Lago di Braies towards the rock faces beyond."
+    },
+    "country": "IT",
+    "city": {
+      "ja": "",
+      "en": ""
+    },
+    "place": {
+      "ja": "ブラーイエス湖",
+      "en": "Lago di Braies"
+    },
+    "categories": [
+      "nature"
+    ],
+    "tags": [
+      "lake",
+      "mountains",
+      "reflections"
+    ],
+    "extraTags": [],
+    "animal": {},
+    "featured": true,
+    "sample": true,
+    "credit": {
+      "name": "Luca Bravo",
+      "url": "https://unsplash.com/photos/O453M2Liufs",
+      "license": "CC0 1.0"
+    },
+    "width": 1840,
+    "height": 1227,
+    "focalPoint": [
+      50,
+      50
+    ],
+    "variants": [
+      {
+        "w": 480,
+        "h": 320,
+        "path": "media/sample-alpine-water/480.webp"
+      },
+      {
+        "w": 800,
+        "h": 533,
+        "path": "media/sample-alpine-water/800.webp"
+      },
+      {
+        "w": 1280,
+        "h": 854,
+        "path": "media/sample-alpine-water/1280.webp"
+      },
+      {
+        "w": 1840,
+        "h": 1227,
+        "path": "media/sample-alpine-water/1840.webp"
+      }
+    ]
+  },
+  {
+    "id": "sample-northern-stillness",
+    "slug": "northern-stillness",
+    "title": {
+      "ja": "北の残照",
+      "en": "Northern Afterglow"
+    },
+    "description": {
+      "ja": "一面の雪に、淡い夕日を浴びた木が一本。北の空に長い余白が生まれる。",
+      "en": "A lone tree catches the last light on a snowfield under a wide northern sky."
+    },
+    "alt": {
+      "ja": "一面の雪に、淡い夕日を浴びた木が一本。北の空に長い余白が生まれる。",
+      "en": "A lone tree catches the last light on a snowfield under a wide northern sky."
+    },
+    "country": "SE",
+    "city": {
+      "ja": "キルナ",
+      "en": "Kiruna"
+    },
+    "place": {
+      "ja": "",
+      "en": ""
+    },
+    "categories": [
+      "nature"
+    ],
+    "tags": [
+      "snow",
+      "winter",
+      "sunset",
+      "forest"
+    ],
+    "extraTags": [],
+    "animal": {},
+    "featured": true,
+    "sample": true,
+    "credit": {
+      "name": "Max Böttinger",
+      "url": "https://unsplash.com/photos/sbVaOt_Wh54",
+      "license": "Unsplash License"
+    },
+    "width": 1920,
+    "height": 1280,
+    "focalPoint": [
+      50,
+      68
+    ],
+    "variants": [
+      {
+        "w": 480,
+        "h": 320,
+        "path": "media/sample-northern-stillness/480.webp"
+      },
+      {
+        "w": 800,
+        "h": 533,
+        "path": "media/sample-northern-stillness/800.webp"
+      },
+      {
+        "w": 1280,
+        "h": 853,
+        "path": "media/sample-northern-stillness/1280.webp"
+      },
+      {
+        "w": 1920,
+        "h": 1280,
+        "path": "media/sample-northern-stillness/1920.webp"
+      }
+    ]
+  },
+  {
+    "id": "sample-lantern-hour",
+    "slug": "lantern-hour",
+    "title": {
+      "ja": "路地に灯るころ",
+      "en": "Lantern Hour"
+    },
+    "description": {
+      "ja": "京都の細い路地に提灯が灯り、行き交う人の輪郭が夜にほどける。",
+      "en": "Lanterns trace a narrow lane in Kyoto as the outlines of passersby soften into the evening."
+    },
+    "alt": {
+      "ja": "京都の細い路地に提灯が灯り、行き交う人の輪郭が夜にほどける。",
+      "en": "Lanterns trace a narrow lane in Kyoto as the outlines of passersby soften into the evening."
+    },
+    "country": "JP",
+    "city": {
+      "ja": "京都",
+      "en": "Kyoto"
+    },
+    "place": {
+      "ja": "先斗町",
+      "en": "Pontocho"
+    },
+    "categories": [
+      "streets",
+      "architecture"
+    ],
+    "tags": [
+      "night"
+    ],
+    "extraTags": [],
+    "animal": {},
+    "featured": true,
+    "sample": true,
+    "credit": {
+      "name": "Stefan Szankowski",
+      "url": "https://unsplash.com/photos/gUg3rDj81ck",
+      "license": "Unsplash License"
+    },
+    "width": 1535,
+    "height": 2300,
+    "focalPoint": [
+      50,
+      50
+    ],
+    "variants": [
+      {
+        "w": 480,
+        "h": 719,
+        "path": "media/sample-lantern-hour/480.webp"
+      },
+      {
+        "w": 800,
+        "h": 1199,
+        "path": "media/sample-lantern-hour/800.webp"
+      },
+      {
+        "w": 1280,
+        "h": 1918,
+        "path": "media/sample-lantern-hour/1280.webp"
+      },
+      {
+        "w": 1535,
+        "h": 2300,
+        "path": "media/sample-lantern-hour/1535.webp"
+      }
+    ]
+  },
+  {
+    "id": "sample-snow-fox",
+    "slug": "snow-fox",
+    "title": {
+      "ja": "雪のまなざし",
+      "en": "A Winter Gaze"
+    },
+    "description": {
+      "ja": "白い雪に体を沈めたキツネの、まっすぐな視線。",
+      "en": "A fox rests low in the white snow, its warm coat and watchful eyes filling the frame."
+    },
+    "alt": {
+      "ja": "白い雪に体を沈めたキツネの、まっすぐな視線。",
+      "en": "A fox rests low in the white snow, its warm coat and watchful eyes filling the frame."
+    },
+    "country": "JP",
+    "city": {
+      "ja": "",
+      "en": ""
+    },
+    "place": {
+      "ja": "北海道",
+      "en": "Hokkaido"
+    },
+    "categories": [
+      "wildlife"
+    ],
+    "tags": [
+      "snow",
+      "winter",
+      "animals",
+      "fox"
+    ],
+    "extraTags": [],
+    "animal": {
+      "ja": "キツネ",
+      "en": "Fox"
+    },
+    "featured": true,
+    "sample": true,
+    "credit": {
+      "name": "TERRA",
+      "url": "https://unsplash.com/photos/zzFVh8Da1-w",
+      "license": "Unsplash License"
+    },
+    "width": 1535,
+    "height": 2300,
+    "focalPoint": [
+      50,
+      54
+    ],
+    "variants": [
+      {
+        "w": 480,
+        "h": 719,
+        "path": "media/sample-snow-fox/480.webp"
+      },
+      {
+        "w": 800,
+        "h": 1199,
+        "path": "media/sample-snow-fox/800.webp"
+      },
+      {
+        "w": 1280,
+        "h": 1918,
+        "path": "media/sample-snow-fox/1280.webp"
+      },
+      {
+        "w": 1535,
+        "h": 2300,
+        "path": "media/sample-snow-fox/1535.webp"
+      }
+    ]
+  },
+  {
+    "id": "sample-canal-lines",
+    "slug": "canal-lines",
+    "title": {
+      "ja": "運河のリズム",
+      "en": "Canal Rhythms"
+    },
+    "description": {
+      "ja": "運河に並ぶ切妻屋根。窓の列が水面の揺れに映る。",
+      "en": "Gabled houses line an Amsterdam canal, their rows of windows repeated in the ripples."
+    },
+    "alt": {
+      "ja": "運河に並ぶ切妻屋根。窓の列が水面の揺れに映る。",
+      "en": "Gabled houses line an Amsterdam canal, their rows of windows repeated in the ripples."
+    },
+    "country": "NL",
+    "city": {
+      "ja": "アムステルダム",
+      "en": "Amsterdam"
+    },
+    "place": {
+      "ja": "",
+      "en": ""
+    },
+    "categories": [
+      "streets",
+      "architecture"
+    ],
+    "tags": [
+      "reflections"
+    ],
+    "extraTags": [],
+    "animal": {},
+    "featured": true,
+    "sample": true,
+    "credit": {
+      "name": "Mathias Reding",
+      "url": "https://unsplash.com/photos/jBsCkm7r6Vc",
+      "license": "Unsplash License"
+    },
+    "width": 1920,
+    "height": 1280,
+    "focalPoint": [
+      50,
+      50
+    ],
+    "variants": [
+      {
+        "w": 480,
+        "h": 320,
+        "path": "media/sample-canal-lines/480.webp"
+      },
+      {
+        "w": 800,
+        "h": 533,
+        "path": "media/sample-canal-lines/800.webp"
+      },
+      {
+        "w": 1280,
+        "h": 853,
+        "path": "media/sample-canal-lines/1280.webp"
+      },
+      {
+        "w": 1920,
+        "h": 1280,
+        "path": "media/sample-canal-lines/1920.webp"
+      }
+    ]
+  },
+  {
+    "id": "sample-first-blossom",
+    "slug": "first-blossom",
+    "title": {
+      "ja": "春を待つ枝",
+      "en": "First Blossom"
+    },
+    "description": {
+      "ja": "春の青空に、幾重にも重なるピンクの桜。",
+      "en": "Layers of pink cherry blossoms reach into the blue spring sky."
+    },
+    "alt": {
+      "ja": "春の青空に、幾重にも重なるピンクの桜。",
+      "en": "Layers of pink cherry blossoms reach into the blue spring sky."
+    },
+    "country": "JP",
+    "city": {
+      "ja": "東京",
+      "en": "Tokyo"
+    },
+    "place": {
+      "ja": "",
+      "en": ""
+    },
+    "categories": [
+      "nature",
+      "everyday"
+    ],
+    "tags": [
+      "flowers",
+      "spring",
+      "sakura"
+    ],
+    "extraTags": [],
+    "animal": {},
+    "featured": true,
+    "sample": true,
+    "credit": {
+      "name": "Simon Ma",
+      "url": "https://unsplash.com/photos/oLUoFDIfXzE",
+      "license": "Unsplash License"
+    },
+    "width": 1920,
+    "height": 1280,
+    "focalPoint": [
+      50,
+      50
+    ],
+    "variants": [
+      {
+        "w": 480,
+        "h": 320,
+        "path": "media/sample-first-blossom/480.webp"
+      },
+      {
+        "w": 800,
+        "h": 533,
+        "path": "media/sample-first-blossom/800.webp"
+      },
+      {
+        "w": 1280,
+        "h": 853,
+        "path": "media/sample-first-blossom/1280.webp"
+      },
+      {
+        "w": 1920,
+        "h": 1280,
+        "path": "media/sample-first-blossom/1920.webp"
+      }
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "publicBaseUrl": "",
+  "goatCounterEndpoint": "",
+  "instagramUrl": "",
+  "horamiUrl": "https://horami55555.github.io/horami_cinema/",
+  "toramiUrl": "",
+  "contactEmail": "",
+  "contactSubmitEndpoint": "",
+  "contactFormUrl": "",
+  "showPreviewSamples": true,
+  "campaignValues": {
+    "utm_source": ["instagram", "horami", "torami", "newsletter"],
+    "utm_medium": ["social", "referral", "email"],
+    "utm_campaign": ["gallery-launch", "winter-light"]
+  }
+}
