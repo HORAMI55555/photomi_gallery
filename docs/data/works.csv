@@ -1,7 +1,12 @@
 photo_id,slug,title_ja,title_en,country_code,capture_date,published_at,featured,sample
-sample-alpine-water,alpine-water,湖上の静寂,Alpine Stillness,IT,,,1,1
-sample-northern-stillness,northern-stillness,北の残照,Northern Afterglow,SE,,,1,1
-sample-lantern-hour,lantern-hour,路地に灯るころ,Lantern Hour,JP,,,1,1
-sample-snow-fox,snow-fox,雪のまなざし,A Winter Gaze,JP,,,1,1
-sample-canal-lines,canal-lines,運河のリズム,Canal Rhythms,NL,,,1,1
-sample-first-blossom,first-blossom,春を待つ枝,First Blossom,JP,,,1,1
+ph-680e19d6f59c,pink-at-the-crossing,ピンクの壁の前で,At the Pink Crossing,US,2026-09-21,2026-11-29,1,0
+ph-583a46c1f4cb,wheel-of-blue-light,夜にひらく光の輪,A Wheel of Blue Light,US,2026-09-21,2026-11-29,1,0
+ph-f8e222e91ddc,a-globe-indoors,光の下の地球儀,A Globe Beneath the Light,US,2026-09-21,2026-11-29,1,0
+ph-cdf517bae5ea,stars-underfoot,足もとの星、通りの灯,Stars Underfoot,US,2026-09-21,2026-11-29,1,0
+ph-65cc8a709bc0,red-and-green-at-the-counter,カウンターに灯る赤と緑,Red and Green at the Counter,US,2026-09-21,2026-11-29,1,0
+ph-4a2368d026c7,a-star-for-charles-bickford,舗道に刻まれた名前,A Star for Charles Bickford,US,2026-09-21,2026-11-29,1,0
+ph-0302771cd36e,a-shadow-on-pink,ピンクに落ちる影,A Shadow on Pink,US,2026-09-21,2026-11-29,0,0
+ph-290bd0f1f37e,the-marquee-after-dark,夜に浮かぶマーキー,The Marquee After Dark,US,2026-09-21,2026-11-29,0,0
+ph-6df38e60843a,a-figure-among-the-signs,看板のあいだに立つ人,A Figure Among the Signs,US,2026-09-21,2026-11-29,0,0
+ph-4cd482ec5fb1,a-vanity-in-amber,鏡を縁取る灯り,A Mirror Framed in Light,US,2026-09-21,2026-11-29,0,0
+ph-4caaa82f9d37,beverly-in-letters,壁いっぱいのBEVERLY,Beverly in Letters,US,2026-09-21,2026-11-29,0,0

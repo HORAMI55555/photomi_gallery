@@ -19,6 +19,7 @@ PRIVATE = Path(
 if PRIVATE == ROOT or ROOT in PRIVATE.parents:
     raise ValueError("Place the private library outside the project folder.")
 DOCS = ROOT / "docs"
+CATALOG = ROOT / "site/catalog/photos.json"
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 EXIF_FIELDS = ("camera", "lens", "aperture", "iso", "shutter", "focalLength")
 PAIRS = ("title", "description", "alt", "city", "place", "story", "animal")
@@ -62,6 +63,8 @@ def validate_config(cfg):
         "instagramUrl",
         "horamiUrl",
         "toramiUrl",
+        "horamiInstagramUrl",
+        "toramiInstagramUrl",
         "contactFormUrl",
         "goatCounterEndpoint",
     ):
@@ -214,34 +217,50 @@ def public_record(r):
 
 
 def read_library():
-    records = read(PRIVATE / "library.json")
-    if records is not None:
-        return records
-    records = []
-    for public in read(DOCS / "data/photos.json", []):
-        if public.get("sample"):
+    # The local library owns drafts, edits and withdrawals. Import only previously
+    # unseen published IDs delivered by a repository update. Callers hold studio.lock.
+    library_path = PRIVATE / "library.json"
+    imported_path = PRIVATE / "imported-public-ids.json"
+    local = read(library_path)
+    seen = set(read(imported_path, [])) if local is not None else set()
+    records = list(local or [])
+    existing = {r["id"] for r in records}
+    published = read(CATALOG) if CATALOG.is_file() else read(DOCS / "data/photos.json", [])
+    imported = []
+    added_to_seen = set()
+    for public in published:
+        key = public["id"]
+        if public.get("sample") or key in seen:
             continue
+        added_to_seen.add(key)
+        if key in existing:
+            continue
+        if not re.fullmatch(r"ph-[a-f0-9]{12}", key):
+            raise ValueError("公開カタログの作品IDを確認してください。")
         r = fresh()
-        r.update(
-            public,
-            status="published",
-            locationVisibility=(
-                "place"
-                if any(public.get("place", {}).values())
-                else (
-                    "city"
-                    if any(public.get("city", {}).values())
-                    else "country" if public.get("country") else "none"
-                )
-            ),
-        )
-        for v in r["variants"]:
-            src = DOCS / v["path"]
-            dest = PRIVATE / v["path"]
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            if not dest.exists() and src.exists():
-                dest.write_bytes(src.read_bytes())
-        records.append(r)
+        r.update(public, status="published", locationVisibility=(
+            "place" if any(public.get("place", {}).values()) else
+            "city" if any(public.get("city", {}).values()) else
+            "country" if public.get("country") else "none"))
+        for variant in r["variants"]:
+            rel = variant["path"]
+            if not re.fullmatch(r"media/" + re.escape(key) + r"(?:-[a-f0-9]{12})?/[0-9]{1,4}\.webp", rel):
+                raise ValueError("公開画像のパスを確認してください。")
+            dest = PRIVATE / rel
+            if not dest.is_file():
+                source = DOCS / rel
+                content = source.read_bytes()
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as tmp:
+                    tmp.write(content)
+                os.replace(tmp.name, dest)
+        existing.add(key)
+        imported.append(r)
+    if imported:
+        records = imported + records
+        save(library_path, records)
+    if added_to_seen:
+        save(imported_path, sorted(seen | added_to_seen))
     return records
 
 

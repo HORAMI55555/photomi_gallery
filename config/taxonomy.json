@@ -1022,7 +1022,8 @@
     },
     "US": {
       "ja": "アメリカ合衆国",
-      "en": "United States"
+      "en": "United States",
+      "aliases": ["USA", "U.S.A.", "United States of America", "米国", "アメリカ"]
     },
     "UY": {
       "ja": "ウルグアイ",

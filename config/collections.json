@@ -1,35 +1,86 @@
 [
   {
-    "slug": "land-and-light",
-    "title": { "ja": "風景と光", "en": "Land & Light" },
-    "description": {
-      "ja": "水面に映る山、雪の上を移る光。自然の表情をたどる写真集。",
-      "en": "Mountains mirrored in water, light moving across snow. Landscapes seen through their changing light."
+    "slug": "los-angeles",
+    "title": {
+      "ja": "ロサンゼルス",
+      "en": "Los Angeles"
     },
-    "categories": ["nature"],
-    "cover": "northern-stillness",
+    "description": {
+      "ja": "ピンクの街角から夜の観覧車まで。ロサンゼルスで出会った色と光をたどる。",
+      "en": "From a vivid pink street corner to a wheel of blue light, a photographic walk through Los Angeles."
+    },
+    "countries": [
+      "US"
+    ],
+    "cities": [
+      "Los Angeles"
+    ],
+    "cover": "beverly-in-letters",
     "ids": []
   },
   {
     "slug": "city-stories",
-    "title": { "ja": "街の記憶", "en": "City Stories" },
-    "description": {
-      "ja": "路地の灯りや運河沿いの窓。街角に息づく暮らしを集めて。",
-      "en": "Windows along a canal and lanterns in narrow lanes. A collection about the places people make their own."
+    "title": {
+      "ja": "街の記憶",
+      "en": "City Stories"
     },
-    "categories": ["streets", "architecture"],
-    "cover": "canal-lines",
+    "description": {
+      "ja": "交差点に落ちる影、通りを照らす看板、建物の内側に続く線。街をかたちづくる風景を集めて。",
+      "en": "Crossing stripes, shop signs and lines that lead indoors. A study of the details that give a city its shape."
+    },
+    "categories": [
+      "streets",
+      "architecture"
+    ],
+    "cover": "stars-underfoot",
+    "ids": []
+  },
+  {
+    "slug": "after-dark",
+    "title": {
+      "ja": "夜の灯り",
+      "en": "After Dark"
+    },
+    "description": {
+      "ja": "日が落ちてから看板や遊具にともる灯りと、そのそばを行き交う人たち。",
+      "en": "Marquees, streets and fairground lights after dark, and the people passing through them."
+    },
+    "tags": [
+      "night"
+    ],
+    "cover": "the-marquee-after-dark",
+    "ids": []
+  },
+  {
+    "slug": "land-and-light",
+    "title": {
+      "ja": "風景と光",
+      "en": "Land & Light"
+    },
+    "description": {
+      "ja": "風景の中を移る光と、季節ごとの自然の表情をたどる写真集。",
+      "en": "Landscapes seen through changing light and the passing seasons."
+    },
+    "categories": [
+      "nature"
+    ],
+    "cover": "",
     "ids": []
   },
   {
     "slug": "wild-encounters",
-    "title": { "ja": "動物との出会い", "en": "Wild Encounters" },
-    "description": {
-      "ja": "ふと目が合う瞬間、雪に溶け込む姿。動物たちに目を向けた写真集。",
-      "en": "A glance across the snow, a shape that almost disappears. Quiet encounters with the animal world."
+    "title": {
+      "ja": "動物との出会い",
+      "en": "Wild Encounters"
     },
-    "categories": ["wildlife"],
-    "cover": "snow-fox",
+    "description": {
+      "ja": "動物たちの表情やしぐさに目を向ける写真集。",
+      "en": "A collection devoted to the expressions and movements of animals."
+    },
+    "categories": [
+      "wildlife"
+    ],
+    "cover": "",
     "ids": []
   }
 ]

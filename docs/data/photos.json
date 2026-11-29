@@ -1,169 +1,675 @@
 [
   {
-    "id": "sample-alpine-water",
-    "slug": "alpine-water",
     "title": {
-      "ja": "湖上の静寂",
-      "en": "Alpine Stillness"
+      "ja": "ピンクの壁の前で",
+      "en": "At the Pink Crossing"
     },
     "description": {
-      "ja": "山に抱かれた湖の上。舳先の向こうに、深い緑の水と岩壁が広がる。",
-      "en": "A wooden bow points across the green water of Lago di Braies towards the rock faces beyond."
+      "ja": "白い横断歩道の向こう、ピンクの壁に沿って人の列が伸びる。信号機と街灯の影が、壁にもうひとつの街角を描く。",
+      "en": "Across the white stripes of a crosswalk, a queue stretches along a pink wall. The traffic lights and their shadows give the corner a second rhythm."
     },
     "alt": {
-      "ja": "山に抱かれた湖の上。舳先の向こうに、深い緑の水と岩壁が広がる。",
-      "en": "A wooden bow points across the green water of Lago di Braies towards the rock faces beyond."
+      "ja": "横断歩道越しに見たピンクの建物。壁沿いに人が並び、手前に信号機と街灯が立つ。",
+      "en": "A line of people beside a pink building, seen across a striped crossing with a traffic light and street lamps."
     },
-    "country": "IT",
     "city": {
+      "ja": "ロサンゼルス",
+      "en": "Los Angeles"
+    },
+    "story": {
       "ja": "",
       "en": ""
     },
-    "place": {
-      "ja": "ブラーイエス湖",
-      "en": "Lago di Braies"
+    "animal": {
+      "ja": "",
+      "en": ""
     },
+    "country": "US",
+    "captureDate": "2026-09-21",
+    "publishedAt": "2026-11-29",
     "categories": [
-      "nature"
+      "streets",
+      "architecture",
+      "people"
     ],
-    "tags": [
-      "lake",
-      "mountains",
-      "reflections"
-    ],
-    "extraTags": [],
-    "animal": {},
-    "featured": true,
-    "sample": true,
-    "credit": {
-      "name": "Luca Bravo",
-      "url": "https://unsplash.com/photos/O453M2Liufs",
-      "license": "CC0 1.0"
-    },
-    "width": 1840,
-    "height": 1227,
-    "focalPoint": [
-      50,
-      50
-    ],
-    "variants": [
+    "tags": [],
+    "extraTags": [
       {
-        "w": 480,
-        "h": 320,
-        "path": "media/sample-alpine-water/480.webp"
+        "ja": "ピンクの壁",
+        "en": "pink wall"
       },
       {
-        "w": 800,
-        "h": 533,
-        "path": "media/sample-alpine-water/800.webp"
+        "ja": "交差点",
+        "en": "intersection"
       },
       {
-        "w": 1280,
-        "h": 854,
-        "path": "media/sample-alpine-water/1280.webp"
+        "ja": "横断歩道",
+        "en": "crosswalk"
       },
       {
-        "w": 1840,
-        "h": 1227,
-        "path": "media/sample-alpine-water/1840.webp"
+        "ja": "行列",
+        "en": "queue"
+      },
+      {
+        "ja": "ポール・スミス",
+        "en": "Paul Smith"
       }
-    ]
-  },
-  {
-    "id": "sample-northern-stillness",
-    "slug": "northern-stillness",
-    "title": {
-      "ja": "北の残照",
-      "en": "Northern Afterglow"
-    },
-    "description": {
-      "ja": "一面の雪に、淡い夕日を浴びた木が一本。北の空に長い余白が生まれる。",
-      "en": "A lone tree catches the last light on a snowfield under a wide northern sky."
-    },
-    "alt": {
-      "ja": "一面の雪に、淡い夕日を浴びた木が一本。北の空に長い余白が生まれる。",
-      "en": "A lone tree catches the last light on a snowfield under a wide northern sky."
-    },
-    "country": "SE",
-    "city": {
-      "ja": "キルナ",
-      "en": "Kiruna"
-    },
-    "place": {
-      "ja": "",
-      "en": ""
-    },
-    "categories": [
-      "nature"
     ],
-    "tags": [
-      "snow",
-      "winter",
-      "sunset",
-      "forest"
-    ],
-    "extraTags": [],
-    "animal": {},
     "featured": true,
-    "sample": true,
-    "credit": {
-      "name": "Max Böttinger",
-      "url": "https://unsplash.com/photos/sbVaOt_Wh54",
-      "license": "Unsplash License"
-    },
-    "width": 1920,
-    "height": 1280,
     "focalPoint": [
-      50,
-      68
+      49,
+      58
     ],
+    "exif": {
+      "camera": "SONY ILCE-7C",
+      "lens": "FE 28-60mm F4-5.6",
+      "aperture": "f/5.6",
+      "iso": "100",
+      "focalLength": "60 mm",
+      "shutter": "1/400 s"
+    },
+    "id": "ph-680e19d6f59c",
+    "slug": "pink-at-the-crossing",
     "variants": [
       {
         "w": 480,
-        "h": 320,
-        "path": "media/sample-northern-stillness/480.webp"
+        "h": 321,
+        "path": "media/ph-680e19d6f59c/480.webp"
       },
       {
         "w": 800,
-        "h": 533,
-        "path": "media/sample-northern-stillness/800.webp"
+        "h": 534,
+        "path": "media/ph-680e19d6f59c/800.webp"
       },
       {
         "w": 1280,
-        "h": 853,
-        "path": "media/sample-northern-stillness/1280.webp"
+        "h": 855,
+        "path": "media/ph-680e19d6f59c/1280.webp"
       },
       {
         "w": 1920,
-        "h": 1280,
-        "path": "media/sample-northern-stillness/1920.webp"
+        "h": 1283,
+        "path": "media/ph-680e19d6f59c/1920.webp"
       }
-    ]
+    ],
+    "width": 6024,
+    "height": 4024
   },
   {
-    "id": "sample-lantern-hour",
-    "slug": "lantern-hour",
     "title": {
-      "ja": "路地に灯るころ",
-      "en": "Lantern Hour"
+      "ja": "夜にひらく光の輪",
+      "en": "A Wheel of Blue Light"
     },
     "description": {
-      "ja": "京都の細い路地に提灯が灯り、行き交う人の輪郭が夜にほどける。",
-      "en": "Lanterns trace a narrow lane in Kyoto as the outlines of passersby soften into the evening."
+      "ja": "暗い空に、水色の光が車輪の中心から放射状に広がる。手前を横切る遊具の曲線が、光の輪に重なる。",
+      "en": "Pale blue spokes radiate into the dark sky. In the foreground a curving track cuts across the illuminated wheel."
     },
     "alt": {
-      "ja": "京都の細い路地に提灯が灯り、行き交う人の輪郭が夜にほどける。",
-      "en": "Lanterns trace a narrow lane in Kyoto as the outlines of passersby soften into the evening."
+      "ja": "青白く光る観覧車が夜空に浮かび、手前に曲がったレールと柵が見える。",
+      "en": "A Ferris wheel lit with blue-white spokes against the night sky, with a curved track and railing in front."
     },
-    "country": "JP",
     "city": {
-      "ja": "京都",
-      "en": "Kyoto"
+      "ja": "ロサンゼルス",
+      "en": "Los Angeles"
     },
-    "place": {
-      "ja": "先斗町",
-      "en": "Pontocho"
+    "story": {
+      "ja": "",
+      "en": ""
     },
+    "animal": {
+      "ja": "",
+      "en": ""
+    },
+    "country": "US",
+    "captureDate": "2026-09-21",
+    "publishedAt": "2026-11-29",
+    "categories": [
+      "streets"
+    ],
+    "tags": [
+      "night"
+    ],
+    "extraTags": [
+      {
+        "ja": "観覧車",
+        "en": "Ferris wheel"
+      },
+      {
+        "ja": "遊園地",
+        "en": "amusement park"
+      },
+      {
+        "ja": "イルミネーション",
+        "en": "illumination"
+      }
+    ],
+    "featured": true,
+    "focalPoint": [
+      50,
+      48
+    ],
+    "exif": {
+      "camera": "SONY ILCE-7C",
+      "lens": "FE 28-60mm F4-5.6",
+      "aperture": "f/4",
+      "iso": "100",
+      "focalLength": "28 mm",
+      "shutter": "1/30 s"
+    },
+    "id": "ph-583a46c1f4cb",
+    "slug": "wheel-of-blue-light",
+    "variants": [
+      {
+        "w": 480,
+        "h": 321,
+        "path": "media/ph-583a46c1f4cb/480.webp"
+      },
+      {
+        "w": 800,
+        "h": 534,
+        "path": "media/ph-583a46c1f4cb/800.webp"
+      },
+      {
+        "w": 1280,
+        "h": 855,
+        "path": "media/ph-583a46c1f4cb/1280.webp"
+      },
+      {
+        "w": 1920,
+        "h": 1283,
+        "path": "media/ph-583a46c1f4cb/1920.webp"
+      }
+    ],
+    "width": 6024,
+    "height": 4024
+  },
+  {
+    "title": {
+      "ja": "光の下の地球儀",
+      "en": "A Globe Beneath the Light"
+    },
+    "description": {
+      "ja": "天井の丸いくぼみの下に、金属の輪を重ねた球体が置かれている。奥の窓から差す光が床を照らす。",
+      "en": "A sphere made of metal rings stands beneath a circular recess in the ceiling. Window light reaches across the floor behind it."
+    },
+    "alt": {
+      "ja": "丸い天井照明の下にある格子状の金属球。右手前には小さな赤い物を並べた円筒形の展示台がある。",
+      "en": "A metal globe beneath a round ceiling light, with a cylindrical display of small red objects on the right."
+    },
+    "city": {
+      "ja": "ロサンゼルス",
+      "en": "Los Angeles"
+    },
+    "story": {
+      "ja": "",
+      "en": ""
+    },
+    "animal": {
+      "ja": "",
+      "en": ""
+    },
+    "country": "US",
+    "captureDate": "2026-09-21",
+    "publishedAt": "2026-11-29",
+    "categories": [
+      "architecture"
+    ],
+    "tags": [],
+    "extraTags": [
+      {
+        "ja": "インテリア",
+        "en": "interior"
+      },
+      {
+        "ja": "地球儀",
+        "en": "globe"
+      },
+      {
+        "ja": "金属",
+        "en": "metal"
+      },
+      {
+        "ja": "照明",
+        "en": "lighting"
+      }
+    ],
+    "featured": true,
+    "focalPoint": [
+      45,
+      48
+    ],
+    "exif": {
+      "camera": "SONY ILCE-7C",
+      "lens": "FE 28-60mm F4-5.6",
+      "aperture": "f/4",
+      "iso": "100",
+      "focalLength": "29 mm",
+      "shutter": "1/60 s"
+    },
+    "id": "ph-f8e222e91ddc",
+    "slug": "a-globe-indoors",
+    "variants": [
+      {
+        "w": 480,
+        "h": 321,
+        "path": "media/ph-f8e222e91ddc/480.webp"
+      },
+      {
+        "w": 800,
+        "h": 534,
+        "path": "media/ph-f8e222e91ddc/800.webp"
+      },
+      {
+        "w": 1280,
+        "h": 855,
+        "path": "media/ph-f8e222e91ddc/1280.webp"
+      },
+      {
+        "w": 1920,
+        "h": 1283,
+        "path": "media/ph-f8e222e91ddc/1920.webp"
+      }
+    ],
+    "width": 6024,
+    "height": 4024
+  },
+  {
+    "title": {
+      "ja": "足もとの星、通りの灯",
+      "en": "Stars Underfoot"
+    },
+    "description": {
+      "ja": "ヤシの幹の左を人が行き交い、右を車が通る。歩道に埋め込まれた星が、店先の灯りの中に続いている。",
+      "en": "Pedestrians pass on one side of a palm trunk and cars on the other. Stars set into the pavement lead past the lit storefronts."
+    },
+    "alt": {
+      "ja": "夜の歩道の中央にヤシの幹。星形の舗装の先を人々が歩き、隣の車道にはヘッドライトが並ぶ。",
+      "en": "A palm trunk divides a night street scene, with people on star-inlaid pavement on the left and headlights on the right."
+    },
+    "city": {
+      "ja": "ロサンゼルス",
+      "en": "Los Angeles"
+    },
+    "story": {
+      "ja": "",
+      "en": ""
+    },
+    "animal": {
+      "ja": "",
+      "en": ""
+    },
+    "country": "US",
+    "captureDate": "2026-09-21",
+    "publishedAt": "2026-11-29",
+    "categories": [
+      "streets",
+      "people"
+    ],
+    "tags": [
+      "night"
+    ],
+    "extraTags": [
+      {
+        "ja": "ヤシ",
+        "en": "palm tree"
+      },
+      {
+        "ja": "歩道",
+        "en": "sidewalk"
+      },
+      {
+        "ja": "ハリウッド",
+        "en": "Hollywood"
+      },
+      {
+        "ja": "街灯",
+        "en": "street lights"
+      }
+    ],
+    "featured": true,
+    "focalPoint": [
+      47,
+      56
+    ],
+    "exif": {
+      "camera": "SONY ILCE-7C",
+      "lens": "FE 28-60mm F4-5.6",
+      "aperture": "f/4",
+      "iso": "1600",
+      "focalLength": "28 mm",
+      "shutter": "1/30 s"
+    },
+    "id": "ph-cdf517bae5ea",
+    "slug": "stars-underfoot",
+    "variants": [
+      {
+        "w": 480,
+        "h": 321,
+        "path": "media/ph-cdf517bae5ea/480.webp"
+      },
+      {
+        "w": 800,
+        "h": 534,
+        "path": "media/ph-cdf517bae5ea/800.webp"
+      },
+      {
+        "w": 1280,
+        "h": 855,
+        "path": "media/ph-cdf517bae5ea/1280.webp"
+      },
+      {
+        "w": 1920,
+        "h": 1283,
+        "path": "media/ph-cdf517bae5ea/1920.webp"
+      }
+    ],
+    "width": 6024,
+    "height": 4024
+  },
+  {
+    "title": {
+      "ja": "カウンターに灯る赤と緑",
+      "en": "Red and Green at the Counter"
+    },
+    "description": {
+      "ja": "赤い「Johnny Rockets」と緑の「FOUNTAIN」。二つの看板に縁取られた店先に、銀色のスツールが並ぶ。",
+      "en": "A red Johnny Rockets sign and green FOUNTAIN lettering frame the diner front. A row of silver stools follows the counter."
+    },
+    "alt": {
+      "ja": "赤と緑の発光看板があるダイナーの窓口。左奥にスツールが並び、右に店内の照明が見える。",
+      "en": "A diner counter beneath red and green illuminated signs, with stools to the left and a lit interior visible through the windows."
+    },
+    "city": {
+      "ja": "ロサンゼルス",
+      "en": "Los Angeles"
+    },
+    "story": {
+      "ja": "",
+      "en": ""
+    },
+    "animal": {
+      "ja": "",
+      "en": ""
+    },
+    "country": "US",
+    "captureDate": "2026-09-21",
+    "publishedAt": "2026-11-29",
+    "categories": [
+      "food",
+      "architecture"
+    ],
+    "tags": [],
+    "extraTags": [
+      {
+        "ja": "ダイナー",
+        "en": "diner"
+      },
+      {
+        "ja": "ネオン",
+        "en": "neon"
+      },
+      {
+        "ja": "カウンター",
+        "en": "counter"
+      },
+      {
+        "ja": "ジョニー・ロケッツ",
+        "en": "Johnny Rockets"
+      }
+    ],
+    "featured": true,
+    "focalPoint": [
+      56,
+      38
+    ],
+    "exif": {
+      "camera": "SONY ILCE-7C",
+      "lens": "FE 28-60mm F4-5.6",
+      "aperture": "f/5",
+      "iso": "1250",
+      "focalLength": "39 mm",
+      "shutter": "1/40 s"
+    },
+    "id": "ph-65cc8a709bc0",
+    "slug": "red-and-green-at-the-counter",
+    "variants": [
+      {
+        "w": 480,
+        "h": 321,
+        "path": "media/ph-65cc8a709bc0/480.webp"
+      },
+      {
+        "w": 800,
+        "h": 534,
+        "path": "media/ph-65cc8a709bc0/800.webp"
+      },
+      {
+        "w": 1280,
+        "h": 855,
+        "path": "media/ph-65cc8a709bc0/1280.webp"
+      },
+      {
+        "w": 1920,
+        "h": 1283,
+        "path": "media/ph-65cc8a709bc0/1920.webp"
+      }
+    ],
+    "width": 6024,
+    "height": 4024
+  },
+  {
+    "title": {
+      "ja": "舗道に刻まれた名前",
+      "en": "A Star for Charles Bickford"
+    },
+    "description": {
+      "ja": "濃い色の舗道に、金色の線で縁取られた星がひとつ。中央に「CHARLES BICKFORD」の文字と映画カメラの印がある。",
+      "en": "One gold-edged star sits in the dark pavement. At its centre are the name Charles Bickford and a motion-picture camera emblem."
+    },
+    "alt": {
+      "ja": "光を反射する斑点模様の舗道に、CHARLES BICKFORDと映画カメラのマークが入ったピンク色の星。",
+      "en": "A pink pavement star with gold Charles Bickford lettering and a movie-camera medallion, surrounded by speckled terrazzo."
+    },
+    "city": {
+      "ja": "ロサンゼルス",
+      "en": "Los Angeles"
+    },
+    "story": {
+      "ja": "",
+      "en": ""
+    },
+    "animal": {
+      "ja": "",
+      "en": ""
+    },
+    "country": "US",
+    "captureDate": "2026-09-21",
+    "publishedAt": "2026-11-29",
+    "categories": [
+      "streets"
+    ],
+    "tags": [],
+    "extraTags": [
+      {
+        "ja": "ハリウッド",
+        "en": "Hollywood"
+      },
+      {
+        "ja": "星",
+        "en": "star"
+      },
+      {
+        "ja": "ウォーク・オブ・フェーム",
+        "en": "Walk of Fame"
+      },
+      {
+        "ja": "映画",
+        "en": "cinema"
+      },
+      {
+        "ja": "チャールズ・ビックフォード",
+        "en": "Charles Bickford"
+      }
+    ],
+    "featured": true,
+    "focalPoint": [
+      60,
+      49
+    ],
+    "exif": {
+      "camera": "SONY ILCE-7C",
+      "lens": "FE 28-60mm F4-5.6",
+      "aperture": "f/4",
+      "iso": "2000",
+      "focalLength": "28 mm",
+      "shutter": "1/30 s"
+    },
+    "id": "ph-4a2368d026c7",
+    "slug": "a-star-for-charles-bickford",
+    "variants": [
+      {
+        "w": 480,
+        "h": 321,
+        "path": "media/ph-4a2368d026c7/480.webp"
+      },
+      {
+        "w": 800,
+        "h": 534,
+        "path": "media/ph-4a2368d026c7/800.webp"
+      },
+      {
+        "w": 1280,
+        "h": 855,
+        "path": "media/ph-4a2368d026c7/1280.webp"
+      },
+      {
+        "w": 1920,
+        "h": 1283,
+        "path": "media/ph-4a2368d026c7/1920.webp"
+      }
+    ],
+    "width": 6024,
+    "height": 4024
+  },
+  {
+    "title": {
+      "ja": "ピンクに落ちる影",
+      "en": "A Shadow on Pink"
+    },
+    "description": {
+      "ja": "深い青空を斜めに区切る鮮やかな壁。小さな白い署名と、下から伸びる影が広い色面に浮かぶ。",
+      "en": "A vivid wall cuts diagonally across a deep blue sky. A small white signature and the shadow rising from below punctuate the expanse of pink."
+    },
+    "alt": {
+      "ja": "濃い青空の下のピンクの外壁。Paul Smithの白い筆記体と、丸い先端の影が見える。",
+      "en": "A pink façade under a deep blue sky, with the white Paul Smith signature and a round-tipped shadow on the wall."
+    },
+    "city": {
+      "ja": "ロサンゼルス",
+      "en": "Los Angeles"
+    },
+    "story": {
+      "ja": "",
+      "en": ""
+    },
+    "animal": {
+      "ja": "",
+      "en": ""
+    },
+    "country": "US",
+    "captureDate": "2026-09-21",
+    "publishedAt": "2026-11-29",
+    "categories": [
+      "architecture",
+      "streets"
+    ],
+    "tags": [],
+    "extraTags": [
+      {
+        "ja": "ピンクの壁",
+        "en": "pink wall"
+      },
+      {
+        "ja": "影",
+        "en": "shadow"
+      },
+      {
+        "ja": "青空",
+        "en": "blue sky"
+      },
+      {
+        "ja": "ポール・スミス",
+        "en": "Paul Smith"
+      }
+    ],
+    "featured": false,
+    "focalPoint": [
+      53,
+      42
+    ],
+    "exif": {
+      "camera": "SONY ILCE-7C",
+      "lens": "FE 28-60mm F4-5.6",
+      "aperture": "f/5.6",
+      "iso": "100",
+      "focalLength": "51 mm",
+      "shutter": "1/1000 s"
+    },
+    "id": "ph-0302771cd36e",
+    "slug": "a-shadow-on-pink",
+    "variants": [
+      {
+        "w": 480,
+        "h": 321,
+        "path": "media/ph-0302771cd36e/480.webp"
+      },
+      {
+        "w": 800,
+        "h": 534,
+        "path": "media/ph-0302771cd36e/800.webp"
+      },
+      {
+        "w": 1280,
+        "h": 855,
+        "path": "media/ph-0302771cd36e/1280.webp"
+      },
+      {
+        "w": 1920,
+        "h": 1283,
+        "path": "media/ph-0302771cd36e/1920.webp"
+      }
+    ],
+    "width": 6024,
+    "height": 4024
+  },
+  {
+    "title": {
+      "ja": "夜に浮かぶマーキー",
+      "en": "The Marquee After Dark"
+    },
+    "description": {
+      "ja": "背の高い建物の前で、エル・キャピタンの看板が色とりどりに光る。暗い画面の下半分には、広場に映った光が残る。",
+      "en": "The El Capitan marquee glows in front of a tall, dark building. Below it, pools of reflected light spread across the pavement."
+    },
+    "alt": {
+      "ja": "縦構図の夜景。右に「EL CAPITAN」の光る看板、左にGhirardelliの文字、下に歩道に映る灯り。",
+      "en": "A vertical night view with the illuminated El Capitan marquee on the right, Ghirardelli lettering on the left and light reflected below."
+    },
+    "city": {
+      "ja": "ロサンゼルス",
+      "en": "Los Angeles"
+    },
+    "story": {
+      "ja": "",
+      "en": ""
+    },
+    "animal": {
+      "ja": "",
+      "en": ""
+    },
+    "country": "US",
+    "captureDate": "2026-09-21",
+    "publishedAt": "2026-11-29",
     "categories": [
       "streets",
       "architecture"
@@ -171,256 +677,336 @@
     "tags": [
       "night"
     ],
-    "extraTags": [],
-    "animal": {},
-    "featured": true,
-    "sample": true,
-    "credit": {
-      "name": "Stefan Szankowski",
-      "url": "https://unsplash.com/photos/gUg3rDj81ck",
-      "license": "Unsplash License"
-    },
-    "width": 1535,
-    "height": 2300,
-    "focalPoint": [
-      50,
-      50
+    "extraTags": [
+      {
+        "ja": "劇場",
+        "en": "theatre"
+      },
+      {
+        "ja": "マーキー",
+        "en": "marquee"
+      },
+      {
+        "ja": "エル・キャピタン",
+        "en": "El Capitan"
+      },
+      {
+        "ja": "ハリウッド",
+        "en": "Hollywood"
+      },
+      {
+        "ja": "ネオン",
+        "en": "neon"
+      }
     ],
+    "featured": false,
+    "focalPoint": [
+      55,
+      51
+    ],
+    "exif": {
+      "camera": "SONY ILCE-7C",
+      "lens": "FE 28-60mm F4-5.6",
+      "aperture": "f/4.5",
+      "iso": "320",
+      "focalLength": "33 mm",
+      "shutter": "1/40 s"
+    },
+    "id": "ph-290bd0f1f37e",
+    "slug": "the-marquee-after-dark",
     "variants": [
       {
         "w": 480,
         "h": 719,
-        "path": "media/sample-lantern-hour/480.webp"
+        "path": "media/ph-290bd0f1f37e/480.webp"
       },
       {
         "w": 800,
-        "h": 1199,
-        "path": "media/sample-lantern-hour/800.webp"
+        "h": 1198,
+        "path": "media/ph-290bd0f1f37e/800.webp"
       },
       {
         "w": 1280,
-        "h": 1918,
-        "path": "media/sample-lantern-hour/1280.webp"
+        "h": 1916,
+        "path": "media/ph-290bd0f1f37e/1280.webp"
       },
       {
-        "w": 1535,
-        "h": 2300,
-        "path": "media/sample-lantern-hour/1535.webp"
+        "w": 1920,
+        "h": 2874,
+        "path": "media/ph-290bd0f1f37e/1920.webp"
       }
-    ]
+    ],
+    "width": 4024,
+    "height": 6024
   },
   {
-    "id": "sample-snow-fox",
-    "slug": "snow-fox",
     "title": {
-      "ja": "雪のまなざし",
-      "en": "A Winter Gaze"
+      "ja": "看板のあいだに立つ人",
+      "en": "A Figure Among the Signs"
     },
     "description": {
-      "ja": "白い雪に体を沈めたキツネの、まっすぐな視線。",
-      "en": "A fox rests low in the white snow, its warm coat and watchful eyes filling the frame."
+      "ja": "黒い帽子の人物が、明るい店の看板を背に立つ。白い車と赤いコーンが、暗い歩道の手前に浮かぶ。",
+      "en": "A figure in a dark hat stands against a row of illuminated signs. White cars and a red cone pick out the edge of the dark pavement."
     },
     "alt": {
-      "ja": "白い雪に体を沈めたキツネの、まっすぐな視線。",
-      "en": "A fox rests low in the white snow, its warm coat and watchful eyes filling the frame."
+      "ja": "夜の歩道に立つ帽子姿の人影。後方には車と明るい店舗看板が並び、手前に赤いコーンがある。",
+      "en": "A silhouetted figure in a hat on a night sidewalk, with cars and illuminated shop signs behind and a red cone in front."
     },
-    "country": "JP",
     "city": {
+      "ja": "ロサンゼルス",
+      "en": "Los Angeles"
+    },
+    "story": {
       "ja": "",
       "en": ""
     },
-    "place": {
-      "ja": "北海道",
-      "en": "Hokkaido"
-    },
-    "categories": [
-      "wildlife"
-    ],
-    "tags": [
-      "snow",
-      "winter",
-      "animals",
-      "fox"
-    ],
-    "extraTags": [],
     "animal": {
-      "ja": "キツネ",
-      "en": "Fox"
-    },
-    "featured": true,
-    "sample": true,
-    "credit": {
-      "name": "TERRA",
-      "url": "https://unsplash.com/photos/zzFVh8Da1-w",
-      "license": "Unsplash License"
-    },
-    "width": 1535,
-    "height": 2300,
-    "focalPoint": [
-      50,
-      54
-    ],
-    "variants": [
-      {
-        "w": 480,
-        "h": 719,
-        "path": "media/sample-snow-fox/480.webp"
-      },
-      {
-        "w": 800,
-        "h": 1199,
-        "path": "media/sample-snow-fox/800.webp"
-      },
-      {
-        "w": 1280,
-        "h": 1918,
-        "path": "media/sample-snow-fox/1280.webp"
-      },
-      {
-        "w": 1535,
-        "h": 2300,
-        "path": "media/sample-snow-fox/1535.webp"
-      }
-    ]
-  },
-  {
-    "id": "sample-canal-lines",
-    "slug": "canal-lines",
-    "title": {
-      "ja": "運河のリズム",
-      "en": "Canal Rhythms"
-    },
-    "description": {
-      "ja": "運河に並ぶ切妻屋根。窓の列が水面の揺れに映る。",
-      "en": "Gabled houses line an Amsterdam canal, their rows of windows repeated in the ripples."
-    },
-    "alt": {
-      "ja": "運河に並ぶ切妻屋根。窓の列が水面の揺れに映る。",
-      "en": "Gabled houses line an Amsterdam canal, their rows of windows repeated in the ripples."
-    },
-    "country": "NL",
-    "city": {
-      "ja": "アムステルダム",
-      "en": "Amsterdam"
-    },
-    "place": {
       "ja": "",
       "en": ""
     },
+    "country": "US",
+    "captureDate": "2026-09-21",
+    "publishedAt": "2026-11-29",
     "categories": [
       "streets",
-      "architecture"
+      "people"
     ],
     "tags": [
-      "reflections"
+      "night"
     ],
-    "extraTags": [],
-    "animal": {},
-    "featured": true,
-    "sample": true,
-    "credit": {
-      "name": "Mathias Reding",
-      "url": "https://unsplash.com/photos/jBsCkm7r6Vc",
-      "license": "Unsplash License"
-    },
-    "width": 1920,
-    "height": 1280,
+    "extraTags": [
+      {
+        "ja": "人影",
+        "en": "silhouette"
+      },
+      {
+        "ja": "看板",
+        "en": "storefront signs"
+      },
+      {
+        "ja": "歩道",
+        "en": "sidewalk"
+      }
+    ],
+    "featured": false,
     "focalPoint": [
-      50,
-      50
+      47,
+      54
     ],
+    "exif": {
+      "camera": "SONY ILCE-7C",
+      "lens": "FE 28-60mm F4-5.6",
+      "aperture": "f/5.6",
+      "iso": "1600",
+      "focalLength": "44 mm",
+      "shutter": "1/50 s"
+    },
+    "id": "ph-6df38e60843a",
+    "slug": "a-figure-among-the-signs",
     "variants": [
       {
         "w": 480,
-        "h": 320,
-        "path": "media/sample-canal-lines/480.webp"
+        "h": 321,
+        "path": "media/ph-6df38e60843a/480.webp"
       },
       {
         "w": 800,
-        "h": 533,
-        "path": "media/sample-canal-lines/800.webp"
+        "h": 534,
+        "path": "media/ph-6df38e60843a/800.webp"
       },
       {
         "w": 1280,
-        "h": 853,
-        "path": "media/sample-canal-lines/1280.webp"
+        "h": 855,
+        "path": "media/ph-6df38e60843a/1280.webp"
       },
       {
         "w": 1920,
-        "h": 1280,
-        "path": "media/sample-canal-lines/1920.webp"
+        "h": 1283,
+        "path": "media/ph-6df38e60843a/1920.webp"
       }
-    ]
+    ],
+    "width": 6024,
+    "height": 4024
   },
   {
-    "id": "sample-first-blossom",
-    "slug": "first-blossom",
     "title": {
-      "ja": "春を待つ枝",
-      "en": "First Blossom"
+      "ja": "鏡を縁取る灯り",
+      "en": "A Mirror Framed in Light"
     },
     "description": {
-      "ja": "春の青空に、幾重にも重なるピンクの桜。",
-      "en": "Layers of pink cherry blossoms reach into the blue spring sky."
+      "ja": "鏡の両脇に丸い電球が並ぶ。クリーム色のカウンターから奥の窓まで、室内がやわらかな琥珀色に包まれている。",
+      "en": "Round bulbs line the edges of a mirror. From the cream counter to the windows beyond, the room is bathed in amber light."
     },
     "alt": {
-      "ja": "春の青空に、幾重にも重なるピンクの桜。",
-      "en": "Layers of pink cherry blossoms reach into the blue spring sky."
+      "ja": "球形の電球で縁取られた鏡と、その前に小物が並ぶ淡い色のカウンターを斜めから写した室内。",
+      "en": "An angled view of a pale display counter with small objects in front of a mirror edged with round bulbs."
     },
-    "country": "JP",
     "city": {
-      "ja": "東京",
-      "en": "Tokyo"
+      "ja": "ロサンゼルス",
+      "en": "Los Angeles"
     },
-    "place": {
+    "story": {
       "ja": "",
       "en": ""
     },
+    "animal": {
+      "ja": "",
+      "en": ""
+    },
+    "country": "US",
+    "captureDate": "2026-09-21",
+    "publishedAt": "2026-11-29",
     "categories": [
-      "nature",
+      "architecture",
       "everyday"
     ],
-    "tags": [
-      "flowers",
-      "spring",
-      "sakura"
+    "tags": [],
+    "extraTags": [
+      {
+        "ja": "インテリア",
+        "en": "interior"
+      },
+      {
+        "ja": "鏡",
+        "en": "mirror"
+      },
+      {
+        "ja": "照明",
+        "en": "lighting"
+      },
+      {
+        "ja": "カウンター",
+        "en": "counter"
+      }
     ],
-    "extraTags": [],
-    "animal": {},
-    "featured": true,
-    "sample": true,
-    "credit": {
-      "name": "Simon Ma",
-      "url": "https://unsplash.com/photos/oLUoFDIfXzE",
-      "license": "Unsplash License"
-    },
-    "width": 1920,
-    "height": 1280,
+    "featured": false,
     "focalPoint": [
-      50,
-      50
+      58,
+      54
     ],
+    "exif": {
+      "camera": "SONY ILCE-7C",
+      "lens": "FE 28-60mm F4-5.6",
+      "aperture": "f/4",
+      "iso": "160",
+      "focalLength": "29 mm",
+      "shutter": "1/30 s"
+    },
+    "id": "ph-4cd482ec5fb1",
+    "slug": "a-vanity-in-amber",
     "variants": [
       {
         "w": 480,
-        "h": 320,
-        "path": "media/sample-first-blossom/480.webp"
+        "h": 321,
+        "path": "media/ph-4cd482ec5fb1/480.webp"
       },
       {
         "w": 800,
-        "h": 533,
-        "path": "media/sample-first-blossom/800.webp"
+        "h": 534,
+        "path": "media/ph-4cd482ec5fb1/800.webp"
       },
       {
         "w": 1280,
-        "h": 853,
-        "path": "media/sample-first-blossom/1280.webp"
+        "h": 855,
+        "path": "media/ph-4cd482ec5fb1/1280.webp"
       },
       {
         "w": 1920,
-        "h": 1280,
-        "path": "media/sample-first-blossom/1920.webp"
+        "h": 1283,
+        "path": "media/ph-4cd482ec5fb1/1920.webp"
       }
-    ]
+    ],
+    "width": 6024,
+    "height": 4024
+  },
+  {
+    "title": {
+      "ja": "壁いっぱいのBEVERLY",
+      "en": "Beverly in Letters"
+    },
+    "description": {
+      "ja": "明るい壁に「BEVERLY」の文字が一文字ずつ並ぶ。床の白い矢印は、文字の列とは反対に左を向いている。",
+      "en": "BEVERLY stretches across a pale wall, one letter at a time. On the floor a white arrow points back to the left."
+    },
+    "alt": {
+      "ja": "白っぽい壁に黒い大文字で並ぶBEVERLYの文字。手前の通路に白い矢印と黄色い線がある。",
+      "en": "Large dark letters spelling BEVERLY across a light wall, above a passage marked with a white arrow and a yellow line."
+    },
+    "city": {
+      "ja": "ロサンゼルス",
+      "en": "Los Angeles"
+    },
+    "story": {
+      "ja": "",
+      "en": ""
+    },
+    "animal": {
+      "ja": "",
+      "en": ""
+    },
+    "country": "US",
+    "captureDate": "2026-09-21",
+    "publishedAt": "2026-11-29",
+    "categories": [
+      "architecture"
+    ],
+    "tags": [],
+    "extraTags": [
+      {
+        "ja": "サイン",
+        "en": "signage"
+      },
+      {
+        "ja": "タイポグラフィ",
+        "en": "typography"
+      },
+      {
+        "ja": "ビバリー",
+        "en": "Beverly"
+      },
+      {
+        "ja": "インテリア",
+        "en": "interior"
+      }
+    ],
+    "featured": false,
+    "focalPoint": [
+      51,
+      53
+    ],
+    "exif": {
+      "camera": "SONY ILCE-7C",
+      "lens": "FE 28-60mm F4-5.6",
+      "aperture": "f/4",
+      "iso": "100",
+      "focalLength": "28 mm",
+      "shutter": "1/50 s"
+    },
+    "id": "ph-4caaa82f9d37",
+    "slug": "beverly-in-letters",
+    "variants": [
+      {
+        "w": 480,
+        "h": 321,
+        "path": "media/ph-4caaa82f9d37/480.webp"
+      },
+      {
+        "w": 800,
+        "h": 534,
+        "path": "media/ph-4caaa82f9d37/800.webp"
+      },
+      {
+        "w": 1280,
+        "h": 855,
+        "path": "media/ph-4caaa82f9d37/1280.webp"
+      },
+      {
+        "w": 1920,
+        "h": 1283,
+        "path": "media/ph-4caaa82f9d37/1920.webp"
+      }
+    ],
+    "width": 6024,
+    "height": 4024
   }
 ]

@@ -18,8 +18,8 @@
       return null;
     }
   }
-  store("photomi.language", lang);
   const switcher = document.querySelector("#language");
+  switcher.addEventListener("click", () => store("photomi.language", switcher.hreflang));
   function syncLanguage() {
     const next = new URL(switcher.href);
     next.search = location.search;
@@ -30,6 +30,7 @@
   syncLanguage();
   document.addEventListener("photomi:filters", syncLanguage);
   window.addEventListener("popstate", syncLanguage);
+  window.addEventListener("hashchange", syncLanguage);
   const trigger = document.querySelector("#menu-trigger");
   const menu = document.querySelector("#main-menu");
   function openMenu(show) {
@@ -45,11 +46,11 @@
       trigger.focus();
     }
   });
-  document.addEventListener("click", (e) => {
-    if (!menu.contains(e.target) && !trigger.contains(e.target))
+  document.addEventListener("pointerdown", (e) => {
+    if (menu.classList.contains("open") && !menu.contains(e.target) && !trigger.contains(e.target))
       openMenu(false);
   });
-  matchMedia("(max-width:700px)").addEventListener("change", () =>
+  matchMedia("(max-width:1099px)").addEventListener("change", () =>
     openMenu(false),
   );
 
@@ -162,20 +163,21 @@
       first,
       ...document.querySelectorAll("template[data-slide]"),
     ];
+    const dots = [...document.querySelectorAll("[data-slide-index]")];
     let index = 0;
-    document.querySelectorAll("[data-slide-dir]").forEach((button) =>
-      button.addEventListener("click", () => {
-        index =
-          (index + Number(button.dataset.slideDir) + slides.length) %
-          slides.length;
-        const slide = slides[index].content.cloneNode(true);
-        slide.querySelector("img").loading = "eager";
-        content.replaceChildren(slide);
-        document.querySelector("#slide-num").textContent = String(
-          index + 1,
-        ).padStart(2, "0");
-      }),
-    );
+    function showSlide(next) {
+      if (next === index) return;
+      index = (next + slides.length) % slides.length;
+      const slide = slides[index].content.cloneNode(true);
+      slide.querySelector("img").loading = "eager";
+      content.replaceChildren(slide);
+      document.querySelector("#slide-num").textContent = String(index + 1).padStart(2, "0");
+      dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === index)));
+    }
+    for (const button of document.querySelectorAll("[data-slide-dir]")) {
+      button.addEventListener("click", () => showSlide(index + Number(button.dataset.slideDir)));
+    }
+    dots.forEach((dot, i) => dot.addEventListener("click", () => showSlide(i)));
   }
   const light = document.querySelector("#lightbox");
   if (light) {

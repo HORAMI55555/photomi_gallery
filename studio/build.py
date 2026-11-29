@@ -15,6 +15,7 @@ from xml.etree import ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from model import (
     ROOT,
+    CATALOG,
     PRIVATE,
     DOCS,
     LANGS,
@@ -31,7 +32,7 @@ from pages import Page, members, cover, json_html
 
 SAMPLES = ROOT.parent / "preview_samples"
 FONTS = ROOT / "site/assets/fonts"
-CARD_VERSION = "photomi-print-3"
+CARD_VERSION = "photomi-aurora-2"
 
 
 @contextlib.contextmanager
@@ -54,23 +55,21 @@ def hashfile(path):
 
 
 def og(image_path, title, credit="", brand=False):
-    im = Image.new("RGB", (1200, 630), "#e8f6f3")
+    brand_dir = ROOT / "site/assets/brand"
+    with Image.open(brand_dir / "aurora.webp") as sky:
+        im = ImageOps.fit(sky.convert("RGB"), (1200, 630), centering=(0.5, 0.16))
     d = ImageDraw.Draw(im)
     serif = lambda size: ImageFont.truetype(str(FONTS / "cormorant.ttf"), size)
     sans = lambda size: ImageFont.truetype(str(FONTS / "dm-sans.ttf"), size)
+    with Image.open(brand_dir / "wordmark.webp") as logo:
+        mark = logo.convert("RGBA").resize((382, 85), Image.Resampling.LANCZOS)
+        im.paste(mark, (37, 75), mark)
     with Image.open(image_path) as pic:
-        fit = ImageOps.fit(
-            pic.convert("RGB"), (666, 544), method=Image.Resampling.LANCZOS
-        )
-    d.rounded_rectangle(
-        (500, 26, 1190, 598), radius=12, fill="#fafefd", outline="#b6d1cd", width=2
-    )
-    im.paste(fit, (512, 39))
-    d.line((32, 58, 89, 58), fill="#4e9290", width=2)
-    d.text((101, 45), "PHOTOGRAPHY", font=sans(20), fill="#37676a")
-    d.text((32, 122), "PHOTOMI", font=serif(82), fill="#244d53")
-    d.text((39, 218), "G A L L E R Y", font=sans(23), fill="#36696a")
-    d.line((36, 289, 439, 289), fill="#b6cfca", width=2)
+        fit = ImageOps.contain(pic.convert("RGB"), (674, 544), method=Image.Resampling.LANCZOS)
+    x, y = 846 - fit.width // 2, 315 - fit.height // 2
+    d.rounded_rectangle((x-5, y-5, x+fit.width+4, y+fit.height+4), radius=6, fill="#f6faff")
+    im.paste(fit, (x, y))
+    d.line((39, 227, 435, 227), fill="#91aec4", width=2)
     text = "The world through my lens." if brand else title
     font = serif(49)
     lines = []
@@ -87,11 +86,11 @@ def og(image_path, title, credit="", brand=False):
     for i, line in enumerate(lines[:3]):
         while d.textlength(line, font=font) > 422 and len(line) > 1:
             line = line[:-2] + "…"
-        d.text((36, 319 + i * 51), line, font=font, fill="#204c53")
+        d.text((39, 265 + i * 51), line, font=font, fill="#2d506c")
     if credit:
-        d.text((36, 540), "SAMPLE / " + credit, font=sans(18), fill="#456766")
+        d.text((36, 540), "SAMPLE / " + credit, font=sans(18), fill="#365771")
     else:
-        d.text((36, 540), "PHOTOMI GALLERY", font=sans(17), fill="#456766")
+        d.text((36, 540), "PHOTOMI GALLERY", font=sans(17), fill="#365771")
     data = io.BytesIO()
     im.save(data, "JPEG", quality=88, optimize=True)
     return data.getvalue()
@@ -186,13 +185,16 @@ def generate():
         if r["status"] == "published"
     ]
     real.sort(key=lambda x: x.get("publishedAt", ""), reverse=True)
-    sample = (
-        not real
-        and not base
-        and cfg["showPreviewSamples"]
-        and (SAMPLES / "examples.json").exists()
-    )
-    photos = read(SAMPLES / "examples.json") if sample else real
+    photos, media_root = real, PRIVATE
+    # A fresh clone already contains the credited public examples, even when
+    # the optional sample pack from the first delivery isn't beside the repo.
+    if not real and not base and cfg["showPreviewSamples"]:
+        if (SAMPLES / "examples.json").is_file():
+            photos, media_root = read(SAMPLES / "examples.json"), SAMPLES
+        else:
+            photos = [p for p in read(DOCS / "data/photos.json", []) if p.get("sample")]
+            media_root = DOCS
+    sample = bool(photos) and media_root != PRIVATE
     for p in photos:
         if p["slug"] in seen:
             raise ValueError("作品URLが重複しています。")
@@ -204,7 +206,6 @@ def generate():
         "photos": photos,
         "sample": bool(sample),
     }
-    media_root = SAMPLES if sample else PRIVATE
     stage = Path(tempfile.mkdtemp(prefix=".photomi-stage-", dir=ROOT))
     out = Output(stage)
     cache = {}
@@ -307,7 +308,7 @@ def generate():
             ),
         ]:
             data = io.StringIO(newline="")
-            writer = csv.writer(data)
+            writer = csv.writer(data, lineterminator="\n")
             writer.writerow(header)
             writer.writerows(rows)
             out.put("data/" + name + ".csv", data.getvalue())
@@ -384,6 +385,8 @@ def generate():
                 raise
             if backup.exists():
                 shutil.rmtree(backup)
+        if not sample and read(CATALOG) != real:
+            save(CATALOG, real)
         if prior != cache:
             save(PRIVATE / "share-cache.json", cache)
         return {
