@@ -1,0 +1,145 @@
+/* Each percentage is registered to the 1122 by 1402 approved artwork. */
+.photo-capsule-machine {
+  isolation: isolate;
+  position: relative;
+  width: min(100%, 27rem);
+  margin-inline: auto;
+  aspect-ratio: 1122 / 1402;
+  line-height: 0;
+}
+.capsule-body {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.capsule-outlet {
+  position: absolute;
+  z-index: 1;
+  left: 30.92692%;
+  top: 67.97432%;
+  width: 38.32442%;
+  height: 25.89158%;
+  background: url("outlet.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.photo-capsule-machine .capsule-handle {
+  appearance: none;
+  position: absolute;
+  z-index: 2;
+  left: 50.17825%;
+  top: 61.26961%;
+  width: 30.30303%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: grab;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.capsule-handle::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  border-radius: inherit;
+  background: url("handle.webp") center / 100% 100% no-repeat;
+  transform-origin: 50% 50%;
+}
+.photo-capsule-machine .capsule-handle:active { cursor: grabbing; }
+.photo-capsule-machine .capsule-handle:disabled { opacity: 1; cursor: default; }
+.photo-capsule-machine .capsule-handle:focus-visible {
+  outline: 3px solid #354873;
+  outline-offset: -4px;
+}
+.photo-capsule-machine[data-phase="turning"] .capsule-handle::before {
+  animation: capsule-turn 850ms cubic-bezier(.36, .08, .25, 1) both;
+}
+.capsule-prize {
+  display: block;
+  visibility: hidden;
+  position: absolute;
+  z-index: 3;
+  left: 49.8%;
+  bottom: 11.58%;
+  width: 19.7%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.capsule-prize::before,
+.capsule-top,
+.capsule-bottom {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.capsule-prize::before {
+  content: "";
+  background-image: url("capsule.webp");
+}
+.capsule-top,
+.capsule-bottom { visibility: hidden; }
+.capsule-top { background-image: url("shell-top.webp"); transform-origin: 23% 60%; }
+.capsule-bottom { background-image: url("shell-bottom.webp"); transform-origin: 75% 78%; }
+.photo-capsule-machine[data-phase="dispensing"] .capsule-prize {
+  visibility: visible;
+  animation: capsule-drop 700ms both;
+}
+.photo-capsule-machine:is([data-phase="opening"], [data-phase="revealed"]) .capsule-prize {
+  visibility: visible;
+}
+.photo-capsule-machine:is([data-phase="opening"], [data-phase="revealed"]) .capsule-prize::before {
+  visibility: hidden;
+}
+.photo-capsule-machine:is([data-phase="opening"], [data-phase="revealed"]) :is(.capsule-top, .capsule-bottom) {
+  visibility: visible;
+}
+.photo-capsule-machine[data-phase="opening"] .capsule-top {
+  animation: capsule-lid-open 550ms cubic-bezier(.22, .76, .3, 1) both;
+}
+.photo-capsule-machine[data-phase="opening"] .capsule-bottom {
+  animation: capsule-shell-open 550ms ease-out both;
+}
+.photo-capsule-machine[data-phase="revealed"] .capsule-top { transform: translate(-15%, -35%) rotate(-17deg); }
+.photo-capsule-machine[data-phase="revealed"] .capsule-bottom { transform: translate(6%, 5%) rotate(6deg); }
+
+@keyframes capsule-turn {
+  0% { transform: rotate(0deg); }
+  13% { transform: rotate(-10deg); }
+  82% { transform: rotate(365deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes capsule-drop {
+  0% { opacity: 0; transform: translate(-46%, -51%) scale(.52) rotate(-25deg); }
+  15% { opacity: 1; }
+  54% { transform: translate(-50%, 2%) scale(.96) rotate(9deg); }
+  70% { transform: translate(-51%, -8%) scale(.99) rotate(-5deg); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(0); }
+}
+@keyframes capsule-lid-open {
+  from { transform: none; }
+  to { transform: translate(-15%, -35%) rotate(-17deg); }
+}
+@keyframes capsule-shell-open {
+  from { transform: none; }
+  to { transform: translate(6%, 5%) rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-capsule-machine[data-phase] .capsule-handle::before,
+  .photo-capsule-machine[data-phase] .capsule-prize,
+  .photo-capsule-machine[data-phase] .capsule-top,
+  .photo-capsule-machine[data-phase] .capsule-bottom { animation: none; }
+  .photo-capsule-machine[data-phase="opening"] .capsule-top { transform: translate(-15%, -35%) rotate(-17deg); }
+  .photo-capsule-machine[data-phase="opening"] .capsule-bottom { transform: translate(6%, 5%) rotate(6deg); }
+}

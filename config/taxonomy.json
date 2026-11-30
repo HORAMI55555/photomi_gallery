@@ -473,6 +473,66 @@
     "beverly": {
       "ja": "ビバリー",
       "en": "Beverly"
+    },
+    "aurora": {
+      "ja": "オーロラ",
+      "en": "Aurora"
+    },
+    "autumn-foliage": {
+      "ja": "紅葉",
+      "en": "Autumn foliage"
+    },
+    "autumn": {
+      "ja": "秋",
+      "en": "Autumn"
+    },
+    "snow-covered-trees": {
+      "ja": "雪に覆われた木々",
+      "en": "Snow-covered trees"
+    },
+    "land-horizon": {
+      "ja": "地平線",
+      "en": "Land horizon"
+    },
+    "skiing": {
+      "ja": "スキー",
+      "en": "Skiing"
+    },
+    "orange": {
+      "ja": "オレンジ",
+      "en": "Orange"
+    },
+    "night-sky": {
+      "ja": "夜空",
+      "en": "Night sky"
+    },
+    "green": {
+      "ja": "緑",
+      "en": "Green"
+    },
+    "stars": {
+      "ja": "星",
+      "en": "Stars"
+    },
+    "starry-sky": {
+      "ja": "星空",
+      "en": "Starry sky"
+    },
+    "lights": {
+      "ja": "灯り",
+      "en": "Lights"
+    },
+    "roof": {
+      "ja": "屋根",
+      "en": "Roof"
+    },
+    "sun": {
+      "ja": "太陽",
+      "en": "Sun"
+    },
+    "lens-flare": {
+      "ja": "レンズフレア",
+      "en": "Lens flare"
     }
   },
   "countries": {
@@ -1544,6 +1604,87 @@
     "warm": {
       "ja": "温かみ",
       "en": "Warm"
+    }
+  },
+  "services": {
+    "hotels-resorts": {
+      "ja": "ホテル・リゾート",
+      "en": "Hotels & Resorts"
+    },
+    "tourism-destinations": {
+      "ja": "観光・旅行先",
+      "en": "Tourism & Destinations"
+    },
+    "brand-photography": {
+      "ja": "ブランド撮影",
+      "en": "Brand Photography"
+    },
+    "photo-licensing": {
+      "ja": "写真提供",
+      "en": "Photo Licensing"
+    },
+    "content-creation": {
+      "ja": "コンテンツ制作",
+      "en": "Content Creation"
+    }
+  },
+  "aliases": {
+    "trips": {
+      "cancun": [
+        "Cancún",
+        "Cancun",
+        "カンクン"
+      ],
+      "los-angeles": [
+        "Los Angeles",
+        "LA",
+        "L.A.",
+        "ロサンゼルス"
+      ],
+      "levi": [
+        "Levi",
+        "レヴィ",
+        "レビ"
+      ],
+      "turku": [
+        "Turku",
+        "トゥルク"
+      ]
+    },
+    "tags": {
+      "aurora": [
+        "Northern lights",
+        "aurora borealis",
+        "オーロラ"
+      ],
+      "forest": [
+        "森"
+      ],
+      "night": [
+        "夜"
+      ],
+      "snow-covered-trees": [
+        "樹氷"
+      ],
+      "twilight": [
+        "薄明"
+      ],
+      "land-horizon": [
+        "horizon"
+      ],
+      "streetscape": [
+        "cityscape"
+      ],
+      "stars": [
+        "星"
+      ],
+      "starry-sky": [
+        "星空"
+      ],
+      "sun": [
+        "sunlight",
+        "太陽光"
+      ]
     }
   }
 }

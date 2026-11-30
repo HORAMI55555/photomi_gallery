@@ -53,18 +53,60 @@
   );
 
   const event = name => window.photomiEvent?.(name);
-  const surprise = document.getElementById("surprise");
-  if (surprise) {
-    const data = JSON.parse(document.getElementById("explorer-data").textContent);
-    surprise.addEventListener("click", () => {
-      const previous = stored("photomi.lastSurprise");
-      const pool = data.photos.length > 1 ? data.photos.filter(p => p.id !== previous) : data.photos;
-      if (!pool.length) return;
-      const photo = pool[Math.floor(Math.random() * pool.length)];
-      store("photomi.lastSurprise", photo.id);
-      location.assign(document.body.dataset.base + lang + "/photos/" + photo.slug + "/");
-    });
+  const key = "photomi.favorites.v1";
+  function readFavorites() {
+    try {
+      const list = JSON.parse(stored(key) || "[]");
+      return new Set(Array.isArray(list) ? list.filter(id => typeof id === "string") : []);
+    } catch { return new Set(); }
   }
+  let favorites = readFavorites();
+  window.photomiFavorites = {has: id => favorites.has(id)};
+  function paint(button) {
+    const saved = favorites.has(button.dataset.save);
+    const label = saved ? (ja ? "お気に入りから外す" : "Remove from favorites") : (ja ? "お気に入りに保存" : "Save to favorites");
+    button.hidden = false;
+    button.setAttribute("aria-pressed", String(saved));
+    button.setAttribute("aria-label", button.dataset.title + " · " + label);
+    const caption = button.querySelector("span");
+    if (caption) caption.textContent = label;
+  }
+  const saveButtons = Array.from(document.querySelectorAll("[data-save]"));
+  function refresh() {
+    saveButtons.forEach(paint);
+    document.dispatchEvent(new Event("photomi:favorites"));
+  }
+  saveButtons.forEach(paint);
+  document.addEventListener("click", e => {
+    const button = e.target.closest("[data-save]");
+    if (!button) return;
+    const id = button.dataset.save;
+    const saved = favorites.has(id);
+    if (saved) favorites.delete(id); else favorites.add(id);
+    store(key, JSON.stringify(Array.from(favorites)));
+    refresh();
+    event((saved ? "favorite_remove/" : "favorite_add/") + id);
+  });
+  window.addEventListener("storage", e => {
+    if (e.key === key || !e.key) { favorites = readFavorites(); refresh(); }
+  });
+  window.addEventListener("pageshow", e => {
+    if (e.persisted) { favorites = readFavorites(); refresh(); }
+  });
+  const copyEmail = document.querySelector("[data-copy-email]");
+  copyEmail?.addEventListener("click", async () => {
+    const feedback = document.getElementById("copy-status");
+    try {
+      await navigator.clipboard.writeText(copyEmail.dataset.copyEmail);
+      feedback.textContent = ja ? "アドレスをコピーしました。" : "Email address copied.";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(copyEmail.closest(".contact-actions").querySelector("strong"));
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      feedback.textContent = ja ? "選択したアドレスをコピーしてください。" : "Copy the selected email address.";
+    }
+  });
 
   const share = document.getElementById("share");
   if (share) share.addEventListener("click", async () => {
@@ -86,6 +128,26 @@
 
   const light = document.querySelector("#lightbox");
   if (light) {
+    try {
+      const list = JSON.parse(sessionStorage.getItem("photomi.list") || "null");
+      const slug = location.pathname.split("/").filter(Boolean).pop();
+      const index = list?.ids?.indexOf(slug) ?? -1;
+      const listUrl = list && new URL(list.url);
+      const project = new URL(document.body.dataset.base,location.href);
+      if (index >= 0 && listUrl.origin === location.origin && listUrl.pathname.startsWith(project.pathname + lang + "/")) {
+        const back = document.querySelector(".crumb a");
+        back.href = listUrl.href;
+        back.addEventListener("click", () => sessionStorage.setItem("photomi.return",JSON.stringify(list)));
+        if (list.ids.length > 1) for (const [dir,step] of [["prev",-1],["next",1]]) {
+          const next = list.ids[(index+step+list.ids.length)%list.ids.length];
+          if (!/^[a-z0-9][a-z0-9-]*$/.test(next)) continue;
+          for (const key of ["art","light"]) {
+            const arrow = document.getElementById(key+"-"+dir);
+            if (arrow) arrow.href = "../"+next+"/"+(key === "light" ? "?view=zoom" : "");
+          }
+        }
+      }
+    } catch {}
     const opener = document.querySelector("#open-light");
     function open() {
       const img = light.querySelector("img");
@@ -156,15 +218,19 @@
     });
   }
   const contact = document.querySelector("#contact-form");
-  const photoId = /^ph-[a-f0-9]{12}$/.test(params.get("photo") || "")
-    ? params.get("photo")
-    : "";
+  const photoId = cfg.photoIds?.includes(params.get("photo")) ? params.get("photo") : "";
   const externalPhoto = document.querySelector("#contact-photo");
   if (externalPhoto && photoId) {
     externalPhoto.hidden = false;
     externalPhoto.textContent = (ja ? "お問い合わせ作品ID：" : "Photograph ID: ") + photoId;
     const mail = document.getElementById("contact-mail");
-    if (mail) mail.href += "?subject=" + encodeURIComponent("PHOTOMI GALLERY · " + photoId);
+    if (mail) {
+      const url = new URL(mail.href);
+      const query = new URLSearchParams(url.search);
+      query.set("subject", "PHOTOMI GALLERY · " + photoId);
+      url.search = query.toString().replace(/\+/g,"%20");
+      mail.href = url.href;
+    }
   }
   if (contact) {
     const mode = contact.dataset.mode;

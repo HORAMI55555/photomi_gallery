@@ -16,9 +16,9 @@
   const collator = new Intl.Collator(lang, {numeric: true, sensitivity: "base"});
   const small = matchMedia("(max-width: 700px)");
   const sort = $("#sort");
-  const pageSize = 24;
+  const pageSize = isHome ? 9 : 24;
   const fields = ["q", "area", "country", "city", "trip", "year", "tag"];
-  const groups = ["cat", "mood"];
+  const groups = ["cat", "mood", "motif"];
   const choice = name => form.elements.namedItem(name);
   const buttons = $$("button[data-panel]");
   const panels = $$("[data-filter-panel]");
@@ -30,7 +30,7 @@
   const text = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase().replace(/[\u00c0-\u024f]/gu, c => c.normalize("NFD").replace(/\p{M}/gu, "")).trim();
   const values = item => Object.values(item || {});
   const tracked = name => window.photomiEvent?.(name);
-  const blankLabels = new Map(["country", "city"].map(key => [
+  const blankLabels = new Map(["country", "city", "trip"].map(key => [
     key, choice(key).options[0]?.text || (ja ? "すべて" : "All")
   ]));
 
@@ -45,11 +45,15 @@
       for (const id of photo[key] || []) terms.push(id, ...values(data[key]?.[id]));
     }
     for (const tag of photo.extraTags || []) terms.push(...values(tag));
+    terms.push(...(data.aliases?.trips?.[photo.trip] || []));
+    for (const tag of photo.tags || []) terms.push(...(data.aliases?.tags?.[tag] || []));
     searchIndex.set(photo.id, text(terms.filter(Boolean).join(" ")));
   }
 
   const frontOrder = new Map((data.homeOrder || []).map((id, i) => [id, i]));
   const columns = $$(".masonry-col");
+  const favoriteToggle = $("[data-favorites]");
+  let favoritesOnly = false;
   let visibleCount = pageSize;
   let filteredPhotos = [];
   let showDrop = false;
@@ -72,7 +76,7 @@
     select.value = entries.has(selected) ? selected : "";
     select.disabled = !entries.size;
   }
-  function places(wantedCountry, wantedCity) {
+  function places(wantedCountry, wantedCity, wantedTrip = choice("trip").value) {
     const inRegion = photos.filter(photo => inArea(photo, choice("area").value));
     const countries = new Map();
     for (const photo of inRegion) {
@@ -80,9 +84,16 @@
     }
     setOptions("country", countries, wantedCountry);
     const country = choice("country").value;
+    const availableTrips = new Map();
+    const regionPhotos = inRegion.filter(photo => !country || country === photo.country);
+    for (const photo of regionPhotos) {
+      if (photo.trip) availableTrips.set(photo.trip, local(data.trips[photo.trip]) || photo.trip);
+    }
+    setOptions("trip", availableTrips, wantedTrip);
+    const trip = choice("trip").value;
     const cities = new Map();
     for (const photo of inRegion) {
-      if ((!country || photo.country === country) && photo.city?.en) cities.set(photo.city.en, local(photo.city));
+      if ((!country || photo.country === country) && (!trip || trip === photo.trip) && photo.city?.en) cities.set(photo.city.en, local(photo.city));
     }
     setOptions("city", cities, wantedCity);
   }
@@ -100,7 +111,9 @@
     for (const key of [...fields, ...groups, "sort", "latest"]) url.searchParams.delete(key);
     for (const key of fields) if (state[key]) url.searchParams.set(key, state[key]);
     for (const key of groups) for (const value of state[key]) url.searchParams.append(key, value);
-    if (explicitSort || sort.value !== "new") url.searchParams.set("sort", sort.value);
+    url.searchParams.delete("favorites");
+    if (favoritesOnly) url.searchParams.set("favorites","1");
+    if (explicitSort || sort.value !== "curated") url.searchParams.set("sort", sort.value);
     if (url.href === location.href) return false;
     if (replace) history.replaceState(history.state, "", url);
     else history.pushState(null, "", url);
@@ -113,21 +126,32 @@
     const query = new URLSearchParams(location.search);
     form.reset();
     for (const key of fields) choice(key).value = query.get(key) || "";
-    places(query.get("country"), query.get("city"));
+    places(query.get("country"), query.get("city"), query.get("trip"));
+    favoritesOnly = !!favoriteToggle && query.get("favorites") === "1";
     for (const key of groups) {
       const checked = new Set(query.getAll(key));
       for (const input of form.querySelectorAll('input[name="' + key + '"]')) input.checked = checked.has(input.value);
     }
     const value = query.get("sort") || (query.get("latest") === "1" ? "new" : "");
     explicitSort = Array.from(sort.options).some(option => option.value === value);
-    sort.value = explicitSort ? value : "new";
+    sort.value = explicitSort ? value : "curated";
     lastConfirmed = text(choice("q").value);
-    visibleCount = pageSize;
+    visibleCount = Math.max(pageSize, history.state?.photomiCount || 0);
     closePanel();
     render();
+    if (history.state?.photomiScroll) requestAnimationFrame(() => scrollTo(0, history.state.photomiScroll));
   }
   function matches(photo, state, words) {
-    return inArea(photo, state.area) &&
+    const query = text(state.q);
+    const exactTrip = Object.entries(data.aliases?.trips || {}).find(([,aliases]) => aliases.some(alias => text(alias) === query));
+    const exactTag = Object.entries(data.aliases?.tags || {}).find(([,aliases]) => aliases.some(alias => text(alias) === query));
+    const wordMatches = word => {
+      const trip = Object.entries(data.aliases?.trips || {}).find(([,aliases]) => aliases.some(alias => text(alias) === word));
+      return trip ? photo.trip === trip[0] : searchIndex.get(photo.id).includes(word);
+    };
+    return (!favoritesOnly || window.photomiFavorites?.has(photo.id)) &&
+      state.motif.every(tag => photo.tags.includes(tag)) &&
+      inArea(photo, state.area) &&
       (!state.country || photo.country === state.country) &&
       (!state.city || photo.city?.en === state.city) &&
       (!state.trip || photo.trip === state.trip) &&
@@ -135,7 +159,7 @@
       (!state.tag || photo.tags?.includes(state.tag) || photo.extraTags?.some(tag => "custom:" + tag.en === state.tag)) &&
       (!state.cat.length || state.cat.some(id => photo.categories?.includes(id))) &&
       (!state.mood.length || state.mood.some(id => photo.moods?.includes(id))) &&
-      words.every(word => searchIndex.get(photo.id).includes(word));
+      (exactTrip ? photo.trip === exactTrip[0] : exactTag ? photo.tags.includes(exactTag[0]) : words.every(wordMatches));
   }
   function compare(a, b) {
     if (sort.value === "title") return collator.compare(local(a.title), local(b.title));
@@ -203,13 +227,20 @@
     const state = selections();
     const words = text(state.q).split(/\s+/u).filter(Boolean);
     const filtered = fields.some(key => !!state[key]) || groups.some(key => state[key].length);
-    const customized = filtered || explicitSort;
+    const customized = filtered || explicitSort || favoritesOnly;
     showDrop = isHome && !!drop && !customized;
     filteredPhotos = photos.filter(photo => matches(photo, state, words));
-    if (isHome && !customized && frontOrder.size) filteredPhotos.sort((a, b) => rank(a) - rank(b));
+    if (sort.value === "curated" && frontOrder.size) filteredPhotos.sort((a, b) => rank(a) - rank(b));
     else filteredPhotos.sort(compare);
     layout();
 
+    if (favoriteToggle) favoriteToggle.setAttribute("aria-pressed", String(favoritesOnly));
+    $(".favorite-note").hidden = !favoritesOnly;
+    for (const a of document.querySelectorAll("[data-gallery-link]")) {
+      const target = new URL(a.href);
+      target.search = location.search;
+      a.href = target.href;
+    }
     const amount = filteredPhotos.length;
     $("#result-count").textContent = ja ? amount + "作品" : amount + (amount === 1 ? " photograph" : " photographs");
     $("#no-results").hidden = amount !== 0;
@@ -223,11 +254,11 @@
       addChip(label || state[key], () => {
         input.value = "";
         if (key === "q") lastConfirmed = "";
-        if (key === "area" || key === "country") places(choice("country").value, choice("city").value);
+        if (key === "area" || key === "country" || key === "trip") places(choice("country").value, choice("city").value);
       });
     }
     for (const key of groups) {
-      const dictionary = key === "cat" ? data.categories : data.moods;
+      const dictionary = key === "cat" ? data.categories : key === "motif" ? data.tags : data.moods;
       for (const input of checks(key)) addChip(local(dictionary[input.value]) || input.value, () => {input.checked = false;});
     }
     const pressed = {
@@ -236,7 +267,7 @@
       destinations: !!(state.area || state.country || state.city || state.trip),
       subjects: !!state.cat.length,
       moods: !!state.mood.length,
-      advanced: !!(state.year || state.tag)
+      advanced: !!(state.year || state.tag || state.motif.length)
     };
     for (const button of $$("button[data-action],button[data-panel]")) {
       const on = !!pressed[button.dataset.action || button.dataset.panel];
@@ -255,7 +286,8 @@
     closePanel();
     form.reset();
     places("", "");
-    sort.value = "new";
+    favoritesOnly = false;
+    sort.value = "curated";
     explicitSort = false;
     lastConfirmed = "";
     const changed = $("#reset-filters").hidden === false;
@@ -311,7 +343,7 @@
     const input = event.target;
     const name = input.name;
     if (name === "q" || ![...fields, ...groups].includes(name)) return;
-    if (name === "area" || name === "country") places(choice("country").value, choice("city").value);
+    if (name === "area" || name === "country" || name === "trip") places(choice("country").value, choice("city").value);
     change();
     // An arbitrary city name or a freeform studio tag never enters an analytics path.
     const value = !input.value ? "all" : ["city", "tag"].includes(name) ? "selected" : input.value;
@@ -353,8 +385,26 @@
     layout();
     if (first) tiles.get(first.id)?.querySelector("a")?.focus({preventScroll: true});
   });
+  favoriteToggle?.addEventListener("click", () => {
+    favoritesOnly = !favoritesOnly;
+    change();
+    if (favoritesOnly) tracked("cta/favorites");
+  });
+  document.addEventListener("photomi:favorites", render);
+  grid.addEventListener("click", e => {
+    if (!e.target.closest(".photo-tile a")) return;
+    history.replaceState({...history.state, photomiCount: visibleCount, photomiScroll: window.scrollY}, "");
+    try { sessionStorage.setItem("photomi.list", JSON.stringify({url:location.href, count:visibleCount, y:window.scrollY, ids:filteredPhotos.map(p => p.slug)})); } catch {}
+  });
   small.addEventListener("change", layout);
   window.addEventListener("popstate", restore);
   for (const key of ["year", "tag"]) choice(key).disabled = choice(key).options.length < 2;
+  try {
+    const handoff = JSON.parse(sessionStorage.getItem("photomi.return") || "null");
+    sessionStorage.removeItem("photomi.return");
+    if (handoff?.url === location.href) {
+      history.replaceState({...history.state,photomiCount:handoff.count,photomiScroll:handoff.y},"");
+    }
+  } catch {}
   restore();
 })();

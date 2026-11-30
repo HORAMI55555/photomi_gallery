@@ -1,5 +1,51 @@
 [
   {
+    "slug": "finland-northern-light",
+    "status": "published",
+    "country": "FI",
+    "collection": "northern-light",
+    "cover": "northern-img4849",
+    "heading": {
+      "ja": "フィンランド",
+      "en": "Finland"
+    },
+    "title": {
+      "ja": "フィンランド、空の光をたどって",
+      "en": "Finland — Light Across the Sky"
+    },
+    "description": {
+      "ja": "トゥルクの街に架かる虹から、レヴィの雪原と木々の上に揺れるオーロラまで。フィンランドの空を写した写真エッセイ。",
+      "en": "From a rainbow above the town of Turku to a blue snowfield and green aurora in Levi, a photographic essay on the skies of Finland."
+    },
+    "intro": {
+      "ja": "街の屋根、森の輪郭、雪をまとった枝。写真の下の方に目を向けると、空の色がどれほど違うかが見えてくる。",
+      "en": "Look at the lower edge of each frame. A roof, a line of trees or the snowy tips of branches gives the colors overhead something to stand against."
+    },
+    "sections": [
+      {
+        "photo": "northern-img1178",
+        "text": {
+          "ja": "トゥルクでは、黄葉の向こうに街の屋根が並ぶ。淡い虹は建物のすぐ上から伸び、街と空を斜めの線でつないでいる。",
+          "en": "In Turku, rooftops rise beyond a band of golden foliage. A pale rainbow climbs from just above the buildings, drawing a diagonal through the sky."
+        }
+      },
+      {
+        "photo": "northern-img4718",
+        "text": {
+          "ja": "レヴィの雪原には、空の淡い青が移っている。遠くの森が細い帯になり、空と雪の境目をそっと区切る。",
+          "en": "In Levi, the snowfield picks up the pale blue of the sky. The distant forest appears as a thin band, just enough to separate the two."
+        }
+      },
+      {
+        "photo": "northern-img4846",
+        "text": {
+          "ja": "同じレヴィでも、夜の森の色は一変する。手前の枝に暖色の光が当たり、その上では緑のオーロラが星々を横切っている。",
+          "en": "The forest in Levi takes on different colors at night. Warm light picks out the branches in the foreground while a green arc crosses the stars overhead."
+        }
+      }
+    ]
+  },
+  {
     "slug": "cancun-colors-of-water",
     "status": "published",
     "collection": "cancun",

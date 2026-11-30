@@ -21,6 +21,7 @@ if PRIVATE == ROOT or ROOT in PRIVATE.parents:
 DOCS = ROOT / "docs"
 CATALOG = ROOT / "site/catalog/photos.json"
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+PHOTO_ID = re.compile(r"(?:ph-[a-f0-9]{12}|northern-img[0-9]{4})")
 EXIF_FIELDS = ("camera", "lens", "aperture", "iso", "shutter", "focalLength")
 PAIRS = ("title", "description", "alt", "city", "place", "story", "animal")
 LANGS = ("ja", "en")
@@ -125,6 +126,8 @@ def fresh():
         moods=[],
         tags=[],
         extraTags=[],
+        homeOrder=None,
+        serviceTags=[],
         featured=False,
         status="draft",
         locationVisibility="country",
@@ -151,7 +154,7 @@ def scrub(record, taxonomy):
     ):
         r[key] = str(record.get(key, "")).strip()
     if (
-        not re.fullmatch(r"ph-[a-f0-9]{12}", r["id"])
+        not PHOTO_ID.fullmatch(r["id"])
         or not SLUG.fullmatch(r["slug"])
         or len(r["slug"]) > 72
         or r["slug"].startswith("sample-")
@@ -186,6 +189,15 @@ def scrub(record, taxonomy):
     r["extraTags"] = [
         pair(x) for x in record.get("extraTags", []) if x.get("ja") or x.get("en")
     ]
+    services = record.get("serviceTags") or []
+    if not isinstance(services, list) or any(key not in taxonomy.get("services", {}) for key in services):
+        raise ValueError("ポートフォリオの種別を確認してください。")
+    r["serviceTags"] = list(dict.fromkeys(services))
+    order = record.get("homeOrder")
+    if order not in (None, ""):
+        if isinstance(order, bool) or not str(order).isdigit() or int(order) < 1:
+            raise ValueError("表示順には1以上の整数を指定してください。")
+        r["homeOrder"] = int(order)
     r["featured"] = bool(record.get("featured"))
     r["exif"] = {
         k: str(v).strip()[:120]
@@ -252,6 +264,10 @@ def read_library():
     migrated = False
     for record in records:
         catalog = public_by_id.get(record["id"], {})
+        for key in ("homeOrder", "serviceTags"):
+            if key not in record and key in catalog:
+                record[key] = catalog[key]
+                migrated = True
         if "trip" not in record and catalog.get("trip"):
             for key in ("trip", "region", "moods", "seo", "captureDateBasis"):
                 if key in catalog:
@@ -279,7 +295,7 @@ def read_library():
         added_to_seen.add(key)
         if key in existing:
             continue
-        if not re.fullmatch(r"ph-[a-f0-9]{12}", key):
+        if not PHOTO_ID.fullmatch(key):
             raise ValueError("公開カタログの作品IDを確認してください。")
         r = fresh()
         r.update(public, status="published", locationVisibility=location_level(public))

@@ -12,7 +12,8 @@
 
   const base = new URL(cfg.base);
   if (location.protocol !== "https:" || location.origin !== base.origin ||
-      location.pathname.replace(/index\.html$/, "") !== new URL(cfg.route, base).pathname ||
+      (location.pathname.replace(/index\.html$/, "") !== new URL(cfg.route, base).pathname &&
+       !(document.body.dataset.page === "404" && cfg.route === "ja/404/" && location.pathname.startsWith(base.pathname))) ||
       !cfg.route.startsWith(lang + "/") || window.top !== window.self ||
       /(^|\.)localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.|^\[::1\]$/.test(location.hostname) ||
       navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
@@ -21,7 +22,8 @@
   } catch { return; }
 
   // Only the generator's route or immutable work ID identifies a page.
-  const workId = /^ph-[a-f0-9]{12}$/.test(cfg.workId) ? cfg.workId : "";
+  const photoId = /^(?:ph-[a-f0-9]{12}|northern-img[0-9]{4})$/;
+  const workId = photoId.test(cfg.workId) ? cfg.workId : "";
   const pagePath = "/" + (workId ? lang + "/photos/" + workId + "/" : cfg.route);
   const pageTitle = document.body.dataset.page || "page";
   const parameters = new URLSearchParams(location.search);
@@ -48,9 +50,11 @@
     } catch { return ""; }
   }
 
-  const knownAxes = new Set(["area", "country", "city", "cat", "subject", "mood", "tag", "year", "collection", "destination", "trip"]);
+  const knownAxes = new Set(["area", "country", "city", "cat", "subject", "mood", "tag", "year", "collection", "destination", "trip", "favorites", "motif"]);
   const singleEvents = new Set(["search", "filter_reset", "filter_remove", "surprise_me", "latest_drop",
-    "instagram_click", "work_click", "story_share", "inquiry_click", "share_click"]);
+    "instagram_click", "work_click", "story_share", "inquiry_click", "share_click", "capsule_draw"]);
+  const photoActions = new Set(["favorite_add", "favorite_remove", "capsule_open", "capsule_detail", "capsule_related", "related_click"]);
+  const services = new Set(["hotels-resorts", "tourism-destinations", "brand-photography", "photo-licensing", "content-creation"]);
   const referrer = referral();
   const pending = [];
   let ready = false;
@@ -77,12 +81,17 @@
       const suffix = state === "on" || state === "off" ? "/" + state : "";
       return action + "/" + axis + "/" + publicOption(axis, value) + suffix;
     }
+    if (photoActions.has(action) && photoId.test(axis) && value === undefined) return action + "/" + axis;
+    if (action === "cta" && ["gallery", "capsule", "favorites"].includes(axis) && value === undefined) return name;
+    if (action === "service_click" && services.has(axis) && value === undefined) return name;
     if (action === "share_click" && axis === workId && workId) return "share_click/" + workId;
     if (action === "latest_drop" && axis) return "latest_drop";
-    if (action === "sort" && ["new", "latest", "capture", "date", "taken", "title", "featured"].includes(axis)) return action + "/" + axis;
-    if (action === "sister_click" && ["horami", "torami"].includes(axis))
-      return action + "/" + axis + (value === "instagram" ? "/instagram" : "");
-    if (action === "inquiry_click" && ["email", "work", "photo", "contact", "form", "submit", "instagram"].includes(axis)) return action + "/" + axis;
+    if (action === "sort" && ["curated", "new", "latest", "capture", "date", "taken", "title", "featured"].includes(axis)) return action + "/" + axis;
+    if (action === "sister_click" && ["horami", "torami"].includes(axis) && state === undefined) {
+      if (value === undefined) return action + "/" + axis;
+      if (value === "site" || value === "instagram") return name;
+    }
+    if (action === "inquiry_click" && ["email", "copy", "work", "photo", "contact", "form", "submit", "instagram"].includes(axis)) return action + "/" + axis;
     if (name === "inquiry_success" && document.querySelector('#contact-form[data-mode="post"]')) return name;
     return "";
   }

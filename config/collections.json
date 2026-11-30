@@ -3,8 +3,8 @@
     "slug": "cancun",
     "kind": "trip",
     "title": {
-      "ja": "カンクン",
-      "en": "Cancún"
+      "ja": "カンクンとその周辺",
+      "en": "Cancún & surroundings"
     },
     "description": {
       "ja": "セノーテに落ちる水、ユカタンの石の遺跡、カリブ海の青。カンクンの旅にまつわる写真を集めました。",
@@ -50,8 +50,8 @@
   {
     "slug": "los-angeles",
     "title": {
-      "ja": "ロサンゼルス",
-      "en": "Los Angeles"
+      "ja": "ロサンゼルスとその周辺",
+      "en": "Los Angeles & surroundings"
     },
     "description": {
       "ja": "ピンクの街角からサンタモニカの夜の観覧車まで。ロサンゼルスを巡る旅で出会った色と光。",
@@ -73,7 +73,7 @@
     ],
     "kind": "trip",
     "subtitle": {
-      "ja": "A City of Color & Light",
+      "ja": "色と光の街",
       "en": "A City of Color & Light"
     },
     "displayOrder": [
@@ -131,8 +131,8 @@
       "en": "After Dark"
     },
     "description": {
-      "ja": "日が落ちてから看板や遊具にともる灯りと、そのそばを行き交う人たち。",
-      "en": "Marquees, streets and fairground lights after dark, and the people passing through them."
+      "ja": "夜空にひろがるオーロラ、街角を照らす看板、遊園地の灯り。暗がりに見えてくる色と形。",
+      "en": "Aurora in the night sky, signs at a street corner and lights at a fairground. Color and form emerge after dark."
     },
     "tags": [
       "night"
@@ -143,7 +143,12 @@
       "ph-65cc8a709bc0",
       "ph-290bd0f1f37e",
       "ph-6df38e60843a",
-      "ph-583a46c1f4cb"
+      "ph-583a46c1f4cb",
+      "northern-img4849",
+      "northern-img4846",
+      "northern-img4851",
+      "northern-img4868",
+      "northern-img4763"
     ]
   },
   {
@@ -175,7 +180,17 @@
       "ph-0c3f017bb3c7",
       "ph-e87d02682274",
       "ph-c89dc7e1683b",
-      "ph-291a8ed5edd7"
+      "ph-291a8ed5edd7",
+      "northern-img1178",
+      "northern-img4727",
+      "northern-img4718",
+      "northern-img4731",
+      "northern-img4849",
+      "northern-img4846",
+      "northern-img4851",
+      "northern-img4868",
+      "northern-img4763",
+      "northern-img3855"
     ]
   },
   {
@@ -257,5 +272,78 @@
       "ph-e87d02682274",
       "ph-c89dc7e1683b"
     ]
+  },
+  {
+    "slug": "levi",
+    "kind": "trip",
+    "title": {
+      "ja": "レヴィ",
+      "en": "Levi"
+    },
+    "description": {
+      "ja": "雪をまとう森、夜空を渡るオーロラ。フィンランドのリゾート地レヴィで写した風景。",
+      "en": "Snow settles on the forest and green aurora crosses the night sky in the Finnish resort area of Levi."
+    },
+    "cover": "northern-img4727",
+    "countries": [
+      "FI"
+    ],
+    "ids": [
+      "northern-img4727",
+      "northern-img4718",
+      "northern-img4731",
+      "northern-img4849",
+      "northern-img4846",
+      "northern-img4851",
+      "northern-img4868",
+      "northern-img4763",
+      "northern-img3855"
+    ]
+  },
+  {
+    "slug": "turku",
+    "kind": "trip",
+    "title": {
+      "ja": "トゥルク",
+      "en": "Turku"
+    },
+    "description": {
+      "ja": "フィンランドのトゥルクで撮影した、紅葉と街に架かる虹。",
+      "en": "In the Finnish city of Turku, a rainbow arcs over autumn trees and buildings."
+    },
+    "cover": "northern-img1178",
+    "countries": [
+      "FI"
+    ],
+    "ids": [
+      "northern-img1178"
+    ]
+  },
+  {
+    "slug": "northern-light",
+    "kind": "editorial",
+    "title": {
+      "ja": "北の光",
+      "en": "Northern Light"
+    },
+    "description": {
+      "ja": "トゥルクの秋の虹、レヴィの雪景色とオーロラ。空と地上のあいだで変わるフィンランドの光をたどる。",
+      "en": "An autumn rainbow over Turku, snow in Levi and green aurora above the trees. A study of light across Finland."
+    },
+    "cover": "northern-img4849",
+    "ids": [
+      "northern-img1178",
+      "northern-img4727",
+      "northern-img4718",
+      "northern-img4731",
+      "northern-img4849",
+      "northern-img4846",
+      "northern-img4851",
+      "northern-img4868",
+      "northern-img4763",
+      "northern-img3855"
+    ],
+    "featureNewArrivals": true,
+    "featureCover": "northern-img4727"
   }
 ]

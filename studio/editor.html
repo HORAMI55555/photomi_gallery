@@ -45,12 +45,7 @@
         <summary>公開URL・連絡先・解析の設定</summary>
         <form id="setting-form" class="studio-form">
           <div id="settings-fields" class="field-pair"></div>
-          <label class="checkbox"
-            ><input
-              type="checkbox"
-              name="showPreviewSamples"
-            />作品・公開URLが未登録のときだけ仮展示を表示</label
-          ><button class="button secondary">設定を保存</button>
+          <button class="button secondary">設定を保存</button>
         </form>
       </details>
       <div class="studio-grid">
@@ -119,6 +114,8 @@
               ><label>撮影日<input name="captureDate" type="date" /></label
               ><label>投稿日<input name="publishedAt" type="date" /></label>
             </div>
+            <label>おすすめ表示順（1から順に）<input name="homeOrder" type="number" min="1" step="1"></label>
+            <fieldset><legend>仕事依頼・作品の用途</legend><div id="serviceTags" class="check-list"></div></fieldset>
             <label>旅行先写真集（スラッグ）<input name="trip" placeholder="cancun"></label>
             <label>撮影日の根拠<select name="captureDateBasis"><option value="">指定なし</option><option value="exif">カメラのEXIF記録</option><option value="confirmed">確認済み</option></select></label>
             <fieldset>

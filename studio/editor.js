@@ -113,6 +113,7 @@
     checks("categories", state.taxonomy.categories);
     checks("tags", state.taxonomy.tags);
     checks("moods", state.taxonomy.moods);
+    checks("serviceTags", state.taxonomy.services);
     edit.elements.country.add(new Option("未入力", ""));
     Object.entries(state.taxonomy.countries)
       .sort((a, b) => a[1].ja.localeCompare(b[1].ja, "ja"))
@@ -128,8 +129,6 @@
       null,
       2,
     );
-    setting.elements.showPreviewSamples.checked =
-      state.config.showPreviewSamples;
     settingsDirty = false;
   }
   function dirtyOK() {
@@ -161,6 +160,7 @@
       "captureDateBasis",
     ])
       edit.elements[k].value = p[k] || "";
+    edit.elements.homeOrder.value = p.homeOrder ?? "";
     edit.elements.slug.readOnly = p.status === "published";
     edit.elements.featured.checked = p.featured;
     edit.elements.extraTags.value = (p.extraTags || [])
@@ -171,9 +171,9 @@
         edit.elements[k + "-" + l].value = p[k]?.[l] || "";
     for (const k of Object.keys(optics))
       edit.elements[k].value = p.exif?.[k] || "";
-    for (const k of ["tags", "categories", "moods"])
+    for (const k of ["tags", "categories", "moods", "serviceTags"])
       for (const c of edit.querySelectorAll("[name=" + k + "]"))
-        c.checked = p[k].includes(c.value);
+        c.checked = (p[k] || []).includes(c.value);
     [edit.elements.focalX.value, edit.elements.focalY.value] = p.focalPoint || [
       50, 50,
     ];
@@ -256,6 +256,8 @@
       );
       p.categories = d.getAll("categories");
       p.tags = d.getAll("tags");
+      p.homeOrder = d.get("homeOrder") || null;
+      p.serviceTags = d.getAll("serviceTags");
       p.moods = d.getAll("moods");
       p.featured = d.has("featured");
       p.focalPoint = [Number(d.get("focalX")), Number(d.get("focalY"))];
@@ -369,7 +371,7 @@
         p = Object.fromEntries(
           Object.keys(configLabels).map((k) => [k, d.get(k).trim()]),
         );
-      p.showPreviewSamples = d.has("showPreviewSamples");
+      p.showPreviewSamples = false;
       try {
         p.campaignValues = JSON.parse(d.get("campaignValues"));
       } catch {
@@ -400,7 +402,6 @@
           "書き出し完了 · " +
             r.photos +
             "作品" +
-            (r.samples ? "（仮展示）" : "") +
             " / 日英" +
             r.pages +
             "ページ。変更 " +

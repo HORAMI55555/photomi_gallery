@@ -6,6 +6,7 @@ import fcntl
 import hashlib
 import html
 import io
+import json
 import os
 import re
 from pathlib import Path
@@ -30,7 +31,6 @@ from model import (
 )
 from pages import Page, make_groups
 
-SAMPLES = ROOT.parent / "preview_samples"
 FONTS = ROOT / "site/assets/fonts"
 CARD_VERSION = "photomi-crystal-v7"
 
@@ -155,9 +155,10 @@ def home_alias(base):
     return doc.replace("BASE", html.escape(base or "./", quote=True))
 
 
-def not_found(base):
+def not_found(base, cfg):
     url = html.escape(base or "./", quote=True)
-    return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 · PHOTOMI GALLERY</title><link rel="stylesheet" href="{url}assets/style.css"></head><body><div class="aurora-backdrop" aria-hidden="true"></div><main class="wrap intro"><a href="{url}"><img class="error-brand" src="{url}assets/brand/photomi-header-lockup.webp" width="703" height="178" alt="PHOTOMI GALLERY"></a><p class="kicker">Page not found</p><h1>404</h1><p>ページが見つかりません。<br><span lang="en">This page could not be found.</span></p><div class="hero-actions"><a class="button" href="{url}ja/gallery/">ギャラリーへ</a><a class="button" href="{url}en/gallery/" lang="en">Open gallery</a></div></main></body></html>"""
+    config=json.dumps({"route":"ja/404/","base":base,"endpoint":cfg["goatCounterEndpoint"]},ensure_ascii=True).replace("<","\\u003c")
+    return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>404 · PHOTOMI GALLERY</title><link rel="stylesheet" href="{url}assets/style.css"><script type="application/json" id="page-config">{config}</script><script defer src="{url}assets/analytics.js"></script></head><body data-page="404"><div class="aurora-backdrop" aria-hidden="true"></div><main class="wrap intro"><a href="{url}"><img class="error-brand" src="{url}assets/brand/photomi-header-lockup.webp" width="703" height="178" alt="PHOTOMI GALLERY"></a><p class="kicker">Page not found</p><h1>404</h1><p>ページが見つかりません。<br><span lang="en">This page could not be found.</span></p><div class="hero-actions"><a class="button" href="{url}ja/gallery/">ギャラリーへ</a><a class="button" href="{url}en/gallery/" lang="en">Open gallery</a></div></main></body></html>"""
 
 
 def generate():
@@ -186,15 +187,6 @@ def generate():
     ]
     real.sort(key=lambda x: x.get("publishedAt", ""), reverse=True)
     photos, media_root = real, PRIVATE
-    # A fresh clone already contains the credited public examples, even when
-    # the optional sample pack from the first delivery isn't beside the repo.
-    if not real and not base and cfg["showPreviewSamples"]:
-        if (SAMPLES / "examples.json").is_file():
-            photos, media_root = read(SAMPLES / "examples.json"), SAMPLES
-        else:
-            photos = [p for p in read(DOCS / "data/photos.json", []) if p.get("sample")]
-            media_root = DOCS
-    sample = bool(photos) and media_root != PRIVATE
     for p in photos:
         if p["slug"] in seen:
             raise ValueError("作品URLが重複しています。")
@@ -222,7 +214,6 @@ def generate():
         "tax": tax,
         "collections": cols,
         "photos": photos,
-        "sample": bool(sample),
     }
     stage = Path(tempfile.mkdtemp(prefix=".photomi-stage-", dir=ROOT))
     out = Output(stage)
@@ -290,7 +281,7 @@ def generate():
         )
         out.put(".nojekyll", "")
         out.put("index.html", home_alias(base))
-        out.put("404.html", not_found(base))
+        out.put("404.html", not_found(base,cfg))
         for name, header, rows in [
             (
                 "works",
@@ -337,6 +328,12 @@ def generate():
                     for k in p["categories"]
                 ],
             ),
+            ("work-services", ["photo_id", "service_code", "service_ja", "service_en"],
+             [(p["id"], code, tax["services"][code]["ja"], tax["services"][code]["en"])
+              for p in photos for code in p.get("serviceTags", [])]),
+            ("work-tags", ["photo_id", "tag_code", "tag_ja", "tag_en"],
+             [(p["id"], code, tax["tags"][code]["ja"], tax["tags"][code]["en"])
+              for p in photos for code in p["tags"]]),
             ("work-moods", ["photo_id", "mood_code", "mood_ja", "mood_en"],
              [(p["id"], code, tax["moods"][code]["ja"], tax["moods"][code]["en"]) for p in photos for code in p["moods"]]),
             ("work-collections", ["photo_id", "kind", "route", "label_ja", "label_en"],
@@ -365,8 +362,11 @@ def generate():
                 ("work-with-me", "work"),
                 ("contact", "contact"),
                 ("privacy", "privacy"),
+                ("capsule", "capsule"),
             ]:
                 page(route, method)
+            for service in tax["services"]:
+                page("work-with-me/" + service, "service", service)
             for route, group in groups.items():
                 page(route, "group", group)
             for story in stories:
@@ -424,7 +424,7 @@ def generate():
                 raise
             if backup.exists():
                 shutil.rmtree(backup)
-        if not sample and read(CATALOG) != real:
+        if read(CATALOG) != real:
             save(CATALOG, real)
         if prior != cache:
             save(PRIVATE / "share-cache.json", cache)
@@ -432,7 +432,7 @@ def generate():
             "changed": out.changed,
             "removed": removed,
             "photos": len(photos),
-            "samples": bool(sample),
+            "samples": False,
             "pages": len(routes),
             "base": base,
         }

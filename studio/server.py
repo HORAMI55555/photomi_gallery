@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 from PIL import Image, UnidentifiedImageError
 from model import (
     ROOT,
+    PHOTO_ID,
     PRIVATE,
     DOCS,
     read,
@@ -243,7 +244,7 @@ class Handler(BaseHTTPRequestHandler):
                     },
                 )
         if re.fullmatch(
-            r"/studio/media/ph-[a-f0-9]{12}(?:-[a-f0-9]{12})?/[0-9]{1,4}\.webp", path
+            r"/studio/media/" + PHOTO_ID.pattern + r"(?:-[a-f0-9]{12})?/[0-9]{1,4}\.webp", path
         ):
             return self.file(PRIVATE, path.removeprefix("/studio/"))
         if path == "/studio/export.json":
@@ -276,7 +277,7 @@ class Handler(BaseHTTPRequestHandler):
             with lock():
                 if path == "/studio/api/import":
                     reply = import_image(raw)
-                elif re.fullmatch(r"/studio/api/replace/ph-[a-f0-9]{12}", path):
+                elif re.fullmatch(r"/studio/api/replace/" + PHOTO_ID.pattern, path):
                     reply = import_image(
                         raw, path.split("/")[-1], self.headers.get("X-Photomi-Revision")
                     )
