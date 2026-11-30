@@ -3,9 +3,7 @@
   const cfg = JSON.parse(document.querySelector("#page-config").textContent);
   const lang = document.documentElement.lang;
   const ja = lang === "ja";
-  const page = document.body.dataset.page;
   const params = new URLSearchParams(location.search);
-  const base = cfg.base ? new URL(cfg.base) : null;
   function store(key, value) {
     try {
       localStorage.setItem(key, value);
@@ -50,135 +48,42 @@
     if (menu.classList.contains("open") && !menu.contains(e.target) && !trigger.contains(e.target))
       openMenu(false);
   });
-  matchMedia("(max-width:1099px)").addEventListener("change", () =>
+  matchMedia("(max-width:825px)").addEventListener("change", () =>
     openMenu(false),
   );
 
-  const canCount =
-    base &&
-    location.protocol === "https:" &&
-    location.origin === base.origin &&
-    location.pathname.startsWith(base.pathname) &&
-    !/^(localhost|127\.|0\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|\[::1\])/.test(
-      location.hostname,
-    ) &&
-    window.top === window.self &&
-    !navigator.webdriver &&
-    !navigator.globalPrivacyControl &&
-    navigator.doNotTrack !== "1" &&
-    stored("skipgc") !== "t" &&
-    /^https:\/\/[a-z0-9-]+\.goatcounter\.com\/count$/.test(cfg.endpoint) &&
-    cfg.endpoint !== "https://horami-cinema.goatcounter.com/count";
-  function safeReferrer() {
-    if (!document.referrer) return "";
+  const event = name => window.photomiEvent?.(name);
+  const surprise = document.getElementById("surprise");
+  if (surprise) {
+    const data = JSON.parse(document.getElementById("explorer-data").textContent);
+    surprise.addEventListener("click", () => {
+      const previous = stored("photomi.lastSurprise");
+      const pool = data.photos.length > 1 ? data.photos.filter(p => p.id !== previous) : data.photos;
+      if (!pool.length) return;
+      const photo = pool[Math.floor(Math.random() * pool.length)];
+      store("photomi.lastSurprise", photo.id);
+      location.assign(document.body.dataset.base + lang + "/photos/" + photo.slug + "/");
+    });
+  }
+
+  const share = document.getElementById("share");
+  if (share) share.addEventListener("click", async () => {
+    const url = document.querySelector('link[rel="canonical"]').href;
+    const status = document.getElementById("share-status");
     try {
-      const r = new URL(document.referrer);
-      for (const [brand, address] of Object.entries(cfg.sisters || {})) {
-        const sibling = new URL(address);
-        if (
-          r.origin === sibling.origin &&
-          r.pathname.startsWith(sibling.pathname)
-        )
-          return brand;
+      if (navigator.share) {
+        await navigator.share({title: document.title, url});
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        status.textContent = ja ? "URLをコピーしました。" : "Link copied.";
+      } else {
+        status.textContent = url;
       }
-      if (r.origin === location.origin && base) {
-        if (!r.pathname.startsWith(base.pathname)) return "same-host";
-        const parts = r.pathname.slice(base.pathname.length).split("/");
-        const allowed = [
-          "gallery",
-          "collections",
-          "photos",
-          "work-with-me",
-          "contact",
-          "about",
-          "privacy",
-        ];
-        return ["ja", "en"].includes(parts[0])
-          ? "internal/" +
-              parts[0] +
-              "/" +
-              (allowed.includes(parts[1]) ? parts[1] : "home")
-          : "internal/home";
-      }
-      if (/(^|\.)instagram\.com$/.test(r.hostname))
-        return "https://www.instagram.com/";
-      if (
-        /^(www\.)?(google\.[a-z.]+|bing\.com|duckduckgo\.com)$/.test(r.hostname)
-      )
-        return "search-engine";
-      return "external";
-    } catch {
-      return "";
+    } catch (err) {
+      if (err.name !== "AbortError") status.textContent = url;
     }
-  }
-  const approvedUtm = new URLSearchParams();
-  for (const [key, allowed] of Object.entries(cfg.campaignValues)) {
-    const value = params.get(key);
-    if (allowed.includes(value)) approvedUtm.set(key, value);
-  }
-  function count(path, event = false) {
-    if (!canCount || document.prerendering) return;
-    const url = new URL(cfg.endpoint);
-    url.searchParams.set("p", path);
-    url.searchParams.set("t", event ? path.split("/")[0] : page);
-    if (event) url.searchParams.set("e", "true");
-    const ref = safeReferrer();
-    if (ref) url.searchParams.set("r", ref);
-    if (!event && approvedUtm.size)
-      url.searchParams.set("q", "?" + approvedUtm.toString());
-    url.searchParams.set("rnd", Math.random().toString(36).slice(2, 10));
-    fetch(url, {
-      mode: "no-cors",
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      keepalive: true,
-      cache: "no-store",
-    }).catch(() => {});
-  }
-  let viewed = false;
-  function pageview() {
-    if (viewed || document.prerendering) return;
-    viewed = true;
-    count(
-      "/" + (cfg.workId ? lang + "/photos/" + cfg.workId + "/" : cfg.route),
-    );
-  }
-  if (document.prerendering)
-    document.addEventListener("prerenderingchange", pageview, { once: true });
-  else pageview();
-  function event(name) {
-    count(name + "/" + lang, true);
-  }
-  window.photomiEvent = event;
-  document.addEventListener("click", (e) => {
-    const el = e.target.closest("[data-event]");
-    if (el) event(el.dataset.event);
   });
 
-  const content = document.querySelector("#slide-content");
-  if (content) {
-    const first = document.createElement("template");
-    first.innerHTML = content.innerHTML;
-    const slides = [
-      first,
-      ...document.querySelectorAll("template[data-slide]"),
-    ];
-    const dots = [...document.querySelectorAll("[data-slide-index]")];
-    let index = 0;
-    function showSlide(next) {
-      if (next === index) return;
-      index = (next + slides.length) % slides.length;
-      const slide = slides[index].content.cloneNode(true);
-      slide.querySelector("img").loading = "eager";
-      content.replaceChildren(slide);
-      document.querySelector("#slide-num").textContent = String(index + 1).padStart(2, "0");
-      dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === index)));
-    }
-    for (const button of document.querySelectorAll("[data-slide-dir]")) {
-      button.addEventListener("click", () => showSlide(index + Number(button.dataset.slideDir)));
-    }
-    dots.forEach((dot, i) => dot.addEventListener("click", () => showSlide(i)));
-  }
   const light = document.querySelector("#lightbox");
   if (light) {
     const opener = document.querySelector("#open-light");
@@ -187,7 +92,7 @@
       img.src = img.dataset.src;
       light.showModal();
     }
-    opener.addEventListener("click", (e) => {
+    for (const trigger of [opener, document.getElementById("zoom-button")]) trigger.addEventListener("click", (e) => {
       if (light.showModal) {
         e.preventDefault();
         open();
@@ -227,26 +132,27 @@
       }
     });
     if (params.get("view") === "zoom" && light.showModal) open();
-    document.querySelector("#share").addEventListener("click", async () => {
-      event("share_click/" + cfg.workId);
-      const url = new URL(document.querySelector("link[rel=canonical]").href);
-      url.search = "";
-      url.hash = "";
-      const status = document.querySelector("#share-status");
-      try {
-        if (navigator.share) {
-          await navigator.share({ title: document.title, url: url.href });
-          return;
-        }
-        await navigator.clipboard.writeText(url.href);
-        status.textContent = ja
-          ? "作品URLをコピーしました。"
-          : "Photograph link copied.";
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          status.textContent = (ja ? "共有用URL：" : "Share link: ") + url.href;
-        }
-      }
+
+    let start;
+    const art = document.querySelector(".art-image");
+    for (const surface of [light, art]) {
+      surface.addEventListener("touchstart", e => {
+        start = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+      }, {passive:true});
+      surface.addEventListener("touchend", e => {
+        if (!start || e.touches.length || !e.changedTouches.length || window.visualViewport?.scale > 1) return;
+        const dx = e.changedTouches[0].clientX - start[0], dy = e.changedTouches[0].clientY - start[1];
+        start = null;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < 1.7 * Math.abs(dy)) return;
+        const link = document.getElementById((surface === light ? "light-" : "art-") + (dx < 0 ? "next" : "prev"));
+        if (link) location.assign(link.href);
+      }, {passive:true});
+      surface.addEventListener("touchcancel", () => { start = null; });
+    }
+    document.addEventListener("keydown", e => {
+      if (light.open || e.altKey || e.metaKey || e.ctrlKey || !["ArrowLeft","ArrowRight"].includes(e.key)) return;
+      const link = document.getElementById(e.key === "ArrowLeft" ? "art-prev" : "art-next");
+      if (link) { e.preventDefault(); location.assign(link.href); }
     });
   }
   const contact = document.querySelector("#contact-form");
@@ -256,8 +162,9 @@
   const externalPhoto = document.querySelector("#contact-photo");
   if (externalPhoto && photoId) {
     externalPhoto.hidden = false;
-    externalPhoto.textContent =
-      (ja ? "フォームに記入する作品ID：" : "Photo ID for the form: ") + photoId;
+    externalPhoto.textContent = (ja ? "お問い合わせ作品ID：" : "Photograph ID: ") + photoId;
+    const mail = document.getElementById("contact-mail");
+    if (mail) mail.href += "?subject=" + encodeURIComponent("PHOTOMI GALLERY · " + photoId);
   }
   if (contact) {
     const mode = contact.dataset.mode;

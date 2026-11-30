@@ -1,0 +1,108 @@
+[
+  {
+    "slug": "cancun-colors-of-water",
+    "status": "published",
+    "collection": "cancun",
+    "country": "MX",
+    "cover": "ph-291a8ed5edd7",
+    "title": {
+      "ja": "カンクンの旅、水の色をたどって",
+      "en": "Cancún — The Colors of Water"
+    },
+    "description": {
+      "ja": "岩壁の下のセノーテ、船窓のターコイズ、夕暮れの水面。カンクン旅行の写真集から、水の表情をたどる。",
+      "en": "A cenote beneath rock walls, turquoise water through a boat window and gold on the water at dusk. A photo essay from the Cancún travel album."
+    },
+    "intro": {
+      "ja": "岩壁の下のセノーテ、船窓のターコイズ、夕暮れの水面。カンクン旅行の写真集から、水の表情をたどる。",
+      "en": "A cenote beneath rock walls, turquoise water through a boat window and gold on the water at dusk. A photo essay from the Cancún travel album."
+    },
+    "sections": [
+      {
+        "photo": "ph-291a8ed5edd7",
+        "text": {
+          "ja": "淡い砂浜から青緑の海、さらに深い青へと色が重なる。遠くの船と雲が静かな奥行きをつくる。",
+          "en": "Pale sand gives way to turquoise and deeper blue water, with distant boats beneath a clouded sky."
+        }
+      },
+      {
+        "photo": "ph-3ad008ca9b44",
+        "text": {
+          "ja": "岩壁から垂れる緑の蔓と細い水の流れ。深い水面に差し込む光が、セノーテの神秘を引き立てる。",
+          "en": "Long green vines and falling water descend against rock walls, with light illuminating the deep cenote pool."
+        }
+      },
+      {
+        "photo": "ph-76b657fee34c",
+        "text": {
+          "ja": "船の座席と屋根に切り取られた海。遠くの陸地まで広がる青が旅の途中を物語る。",
+          "en": "The boat’s seat and roof frame blue water extending toward distant land, capturing a moment in transit."
+        }
+      },
+      {
+        "photo": "ph-e87d02682274",
+        "text": {
+          "ja": "雲の切れ間から夕日が海へ光の道を伸ばす。右手の船が夕景に奥行きを加える。",
+          "en": "The setting sun casts a golden path across the sea, with a boat silhouetted near the right edge."
+        }
+      }
+    ],
+    "heading": {
+      "ja": "カンクンの旅",
+      "en": "Cancún"
+    }
+  },
+  {
+    "slug": "los-angeles-color-and-light",
+    "status": "published",
+    "country": "US",
+    "collection": "los-angeles",
+    "cover": "ph-680e19d6f59c",
+    "title": {
+      "ja": "ロサンゼルス、色と光のかたち",
+      "en": "Los Angeles — A City of Color & Light"
+    },
+    "description": {
+      "ja": "ピンクの交差点からサンタモニカの観覧車まで、ロサンゼルス旅行の4枚から街の色と光をたどる。",
+      "en": "From a pink intersection to Santa Monica’s Ferris wheel, four photographs from the Los Angeles trip trace the shapes of color and light."
+    },
+    "intro": {
+      "ja": "ロサンゼルスの街角では、ピンクの壁が交差点の端から端まで続く。室内の窓辺では、細い金属の輪に光が集まる。街の大きな色面から夜空の細い光まで、四つの場面をたどる。",
+      "en": "At one Los Angeles intersection, a pink wall stretches the length of the corner. Inside, light catches the thin metal rings of a globe. Across four photographs, color goes from a wall-sized expanse to a handful of lines in the night sky."
+    },
+    "sections": [
+      {
+        "photo": "ph-680e19d6f59c",
+        "text": {
+          "ja": "手前の横断歩道には太い白線。向こう側には、ピンクの壁に沿って並ぶ人たち。壁をよく見ると、街灯の影まで列に加わっている。",
+          "en": "Broad white stripes cross the foreground. On the far side of the road, people queue against a pink wall. Look just above their heads and the streetlights have joined the line as shadows."
+        }
+      },
+      {
+        "photo": "ph-f8e222e91ddc",
+        "text": {
+          "ja": "天井の丸いくぼみの下に、金属の輪を組み合わせた地球儀がある。輪の隙間から奥の窓がのぞき、その明るさが台座のまわりの床にまで届く。",
+          "en": "A globe of interlocking metal rings sits beneath a circle cut into the ceiling. A bright window shows through the gaps. Its light reaches the floor around the base."
+        }
+      },
+      {
+        "photo": "ph-65cc8a709bc0",
+        "text": {
+          "ja": "緑の「FOUNTAIN」の文字から店先を目でたどると、奥に赤い「Johnny Rockets」の筆記体が見える。看板の下では、銀色のスツールがカウンターに沿って小さく連なる。",
+          "en": "Follow the counter from the green FOUNTAIN lettering and a red Johnny Rockets signature comes into view at the far end. Beneath the signs, silver stools pick up the light in a row of small glints."
+        }
+      },
+      {
+        "photo": "ph-583a46c1f4cb",
+        "text": {
+          "ja": "夜空を背に、水色の線がひとつの中心から広がる。その輪を横切るのは、手前を走る暗いレール。光がいったん途切れるところで、観覧車の大きさが見えてくる。",
+          "en": "Against the night sky, lines of pale blue light fan out from a single point. A dark track cuts across the wheel in the foreground. Where the glowing spokes disappear behind it, the scale of the wheel comes into focus."
+        }
+      }
+    ],
+    "heading": {
+      "ja": "ロサンゼルス",
+      "en": "Los Angeles"
+    }
+  }
+]

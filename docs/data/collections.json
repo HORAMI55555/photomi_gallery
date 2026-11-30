@@ -1,22 +1,92 @@
 [
   {
+    "slug": "cancun",
+    "kind": "trip",
+    "title": {
+      "ja": "カンクン",
+      "en": "Cancún"
+    },
+    "description": {
+      "ja": "セノーテに落ちる水、ユカタンの石の遺跡、カリブ海の青。カンクンの旅にまつわる写真を集めました。",
+      "en": "Falling water in cenotes, ancient stone in Yucatán and layers of Caribbean blue from the Cancún trip."
+    },
+    "subtitle": {
+      "ja": "水の色をたどる旅",
+      "en": "The Colors of Water"
+    },
+    "cover": "layers-of-caribbean-blue",
+    "ids": [
+      "ph-3ad008ca9b44",
+      "ph-d9d7d09ebb7d",
+      "ph-3568e3c8dfea",
+      "ph-6292f5185729",
+      "ph-8bf689a9c336",
+      "ph-49103a0894ec",
+      "ph-c03a57ed9f7e",
+      "ph-c1103ce2e534",
+      "ph-76b657fee34c",
+      "ph-6cab4d0f76ec",
+      "ph-c0708d816e32",
+      "ph-498e2c8dece5",
+      "ph-077e817124bc",
+      "ph-0c3f017bb3c7",
+      "ph-e87d02682274",
+      "ph-c89dc7e1683b",
+      "ph-291a8ed5edd7"
+    ],
+    "countries": [
+      "MX"
+    ],
+    "displayOrder": [
+      "stairway-to-the-ancient-sky",
+      "a-rainbow-over-ancient-stones",
+      "gold-on-the-water",
+      "a-table-with-an-ocean-view",
+      "steps-in-every-color",
+      "at-the-clear-waters-edge",
+      "beyond-the-green-veil"
+    ]
+  },
+  {
     "slug": "los-angeles",
     "title": {
       "ja": "ロサンゼルス",
       "en": "Los Angeles"
     },
     "description": {
-      "ja": "ピンクの街角から夜の観覧車まで。ロサンゼルスで出会った色と光をたどる。",
-      "en": "From a vivid pink street corner to a wheel of blue light, a photographic walk through Los Angeles."
+      "ja": "ピンクの街角からサンタモニカの夜の観覧車まで。ロサンゼルスを巡る旅で出会った色と光。",
+      "en": "From a pink street corner to a Ferris wheel in Santa Monica, color and light from the Los Angeles trip."
     },
+    "cover": "beverly-in-letters",
+    "ids": [
+      "ph-4cd482ec5fb1",
+      "ph-f8e222e91ddc",
+      "ph-0302771cd36e",
+      "ph-680e19d6f59c",
+      "ph-cdf517bae5ea",
+      "ph-4a2368d026c7",
+      "ph-65cc8a709bc0",
+      "ph-290bd0f1f37e",
+      "ph-6df38e60843a",
+      "ph-583a46c1f4cb",
+      "ph-4caaa82f9d37"
+    ],
+    "kind": "trip",
+    "subtitle": {
+      "ja": "A City of Color & Light",
+      "en": "A City of Color & Light"
+    },
+    "displayOrder": [
+      "pink-at-the-crossing",
+      "red-and-green-at-the-counter",
+      "a-star-for-charles-bickford",
+      "a-globe-indoors",
+      "wheel-of-blue-light",
+      "the-marquee-after-dark"
+    ],
     "countries": [
       "US"
-    ],
-    "cities": [
-      "Los Angeles"
-    ],
-    "cover": "beverly-in-letters",
-    "ids": []
+    ]
   },
   {
     "slug": "city-stories",
@@ -33,7 +103,26 @@
       "architecture"
     ],
     "cover": "stars-underfoot",
-    "ids": []
+    "ids": [
+      "ph-3568e3c8dfea",
+      "ph-6292f5185729",
+      "ph-8bf689a9c336",
+      "ph-49103a0894ec",
+      "ph-c1103ce2e534",
+      "ph-498e2c8dece5",
+      "ph-077e817124bc",
+      "ph-4cd482ec5fb1",
+      "ph-f8e222e91ddc",
+      "ph-0302771cd36e",
+      "ph-680e19d6f59c",
+      "ph-cdf517bae5ea",
+      "ph-4a2368d026c7",
+      "ph-65cc8a709bc0",
+      "ph-290bd0f1f37e",
+      "ph-6df38e60843a",
+      "ph-583a46c1f4cb",
+      "ph-4caaa82f9d37"
+    ]
   },
   {
     "slug": "after-dark",
@@ -49,7 +138,13 @@
       "night"
     ],
     "cover": "the-marquee-after-dark",
-    "ids": []
+    "ids": [
+      "ph-cdf517bae5ea",
+      "ph-65cc8a709bc0",
+      "ph-290bd0f1f37e",
+      "ph-6df38e60843a",
+      "ph-583a46c1f4cb"
+    ]
   },
   {
     "slug": "land-and-light",
@@ -65,7 +160,23 @@
       "nature"
     ],
     "cover": "",
-    "ids": []
+    "ids": [
+      "ph-3ad008ca9b44",
+      "ph-d9d7d09ebb7d",
+      "ph-6292f5185729",
+      "ph-8bf689a9c336",
+      "ph-49103a0894ec",
+      "ph-c03a57ed9f7e",
+      "ph-c1103ce2e534",
+      "ph-76b657fee34c",
+      "ph-6cab4d0f76ec",
+      "ph-c0708d816e32",
+      "ph-498e2c8dece5",
+      "ph-0c3f017bb3c7",
+      "ph-e87d02682274",
+      "ph-c89dc7e1683b",
+      "ph-291a8ed5edd7"
+    ]
   },
   {
     "slug": "wild-encounters",
@@ -82,5 +193,69 @@
     ],
     "cover": "",
     "ids": []
+  },
+  {
+    "slug": "coastal-escapes",
+    "kind": "editorial",
+    "title": {
+      "ja": "海辺の記憶",
+      "en": "Coastal Escapes"
+    },
+    "description": {
+      "ja": "海に面したテラスや砂浜、船からのぞく水平線。海辺の風景を集めた写真集。",
+      "en": "Seaside terraces, stretches of white sand and horizons framed from a boat."
+    },
+    "cover": "layers-of-caribbean-blue",
+    "ids": [
+      "ph-8bf689a9c336",
+      "ph-49103a0894ec",
+      "ph-c03a57ed9f7e",
+      "ph-c1103ce2e534",
+      "ph-76b657fee34c",
+      "ph-6cab4d0f76ec",
+      "ph-c0708d816e32",
+      "ph-498e2c8dece5",
+      "ph-0c3f017bb3c7",
+      "ph-e87d02682274",
+      "ph-c89dc7e1683b",
+      "ph-291a8ed5edd7"
+    ]
+  },
+  {
+    "slug": "history-and-culture",
+    "kind": "editorial",
+    "title": {
+      "ja": "歴史と文化",
+      "en": "History & Culture"
+    },
+    "description": {
+      "ja": "石の階段から劇場の看板まで、土地の文化が形に残る風景をたどります。",
+      "en": "Stone stairways, theatre signs and traces of cultural history in the built landscape."
+    },
+    "cover": "stairway-to-the-ancient-sky",
+    "ids": [
+      "ph-3568e3c8dfea",
+      "ph-6292f5185729",
+      "ph-077e817124bc",
+      "ph-4a2368d026c7",
+      "ph-290bd0f1f37e"
+    ]
+  },
+  {
+    "slug": "golden-hour",
+    "kind": "editorial",
+    "title": {
+      "ja": "夕景",
+      "en": "Golden Hour"
+    },
+    "description": {
+      "ja": "海に伸びる金色の光と、水平線に残る赤い夕映え。",
+      "en": "Golden light across the sea and the last crimson glow on the horizon."
+    },
+    "cover": "gold-on-the-water",
+    "ids": [
+      "ph-e87d02682274",
+      "ph-c89dc7e1683b"
+    ]
   }
 ]

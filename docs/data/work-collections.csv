@@ -1,0 +1,121 @@
+photo_id,kind,route,label_ja,label_en
+ph-3ad008ca9b44,trip,collections/cancun,カンクン,Cancún
+ph-d9d7d09ebb7d,trip,collections/cancun,カンクン,Cancún
+ph-3568e3c8dfea,trip,collections/cancun,カンクン,Cancún
+ph-6292f5185729,trip,collections/cancun,カンクン,Cancún
+ph-8bf689a9c336,trip,collections/cancun,カンクン,Cancún
+ph-49103a0894ec,trip,collections/cancun,カンクン,Cancún
+ph-c03a57ed9f7e,trip,collections/cancun,カンクン,Cancún
+ph-c1103ce2e534,trip,collections/cancun,カンクン,Cancún
+ph-76b657fee34c,trip,collections/cancun,カンクン,Cancún
+ph-6cab4d0f76ec,trip,collections/cancun,カンクン,Cancún
+ph-c0708d816e32,trip,collections/cancun,カンクン,Cancún
+ph-498e2c8dece5,trip,collections/cancun,カンクン,Cancún
+ph-077e817124bc,trip,collections/cancun,カンクン,Cancún
+ph-0c3f017bb3c7,trip,collections/cancun,カンクン,Cancún
+ph-e87d02682274,trip,collections/cancun,カンクン,Cancún
+ph-c89dc7e1683b,trip,collections/cancun,カンクン,Cancún
+ph-291a8ed5edd7,trip,collections/cancun,カンクン,Cancún
+ph-680e19d6f59c,trip,collections/los-angeles,ロサンゼルス,Los Angeles
+ph-583a46c1f4cb,trip,collections/los-angeles,ロサンゼルス,Los Angeles
+ph-f8e222e91ddc,trip,collections/los-angeles,ロサンゼルス,Los Angeles
+ph-cdf517bae5ea,trip,collections/los-angeles,ロサンゼルス,Los Angeles
+ph-65cc8a709bc0,trip,collections/los-angeles,ロサンゼルス,Los Angeles
+ph-4a2368d026c7,trip,collections/los-angeles,ロサンゼルス,Los Angeles
+ph-0302771cd36e,trip,collections/los-angeles,ロサンゼルス,Los Angeles
+ph-290bd0f1f37e,trip,collections/los-angeles,ロサンゼルス,Los Angeles
+ph-6df38e60843a,trip,collections/los-angeles,ロサンゼルス,Los Angeles
+ph-4cd482ec5fb1,trip,collections/los-angeles,ロサンゼルス,Los Angeles
+ph-4caaa82f9d37,trip,collections/los-angeles,ロサンゼルス,Los Angeles
+ph-3568e3c8dfea,editorial,collections/city-stories,街の記憶,City Stories
+ph-6292f5185729,editorial,collections/city-stories,街の記憶,City Stories
+ph-8bf689a9c336,editorial,collections/city-stories,街の記憶,City Stories
+ph-49103a0894ec,editorial,collections/city-stories,街の記憶,City Stories
+ph-c1103ce2e534,editorial,collections/city-stories,街の記憶,City Stories
+ph-498e2c8dece5,editorial,collections/city-stories,街の記憶,City Stories
+ph-077e817124bc,editorial,collections/city-stories,街の記憶,City Stories
+ph-4cd482ec5fb1,editorial,collections/city-stories,街の記憶,City Stories
+ph-f8e222e91ddc,editorial,collections/city-stories,街の記憶,City Stories
+ph-0302771cd36e,editorial,collections/city-stories,街の記憶,City Stories
+ph-680e19d6f59c,editorial,collections/city-stories,街の記憶,City Stories
+ph-cdf517bae5ea,editorial,collections/city-stories,街の記憶,City Stories
+ph-4a2368d026c7,editorial,collections/city-stories,街の記憶,City Stories
+ph-65cc8a709bc0,editorial,collections/city-stories,街の記憶,City Stories
+ph-290bd0f1f37e,editorial,collections/city-stories,街の記憶,City Stories
+ph-6df38e60843a,editorial,collections/city-stories,街の記憶,City Stories
+ph-583a46c1f4cb,editorial,collections/city-stories,街の記憶,City Stories
+ph-4caaa82f9d37,editorial,collections/city-stories,街の記憶,City Stories
+ph-cdf517bae5ea,editorial,collections/after-dark,夜の灯り,After Dark
+ph-65cc8a709bc0,editorial,collections/after-dark,夜の灯り,After Dark
+ph-290bd0f1f37e,editorial,collections/after-dark,夜の灯り,After Dark
+ph-6df38e60843a,editorial,collections/after-dark,夜の灯り,After Dark
+ph-583a46c1f4cb,editorial,collections/after-dark,夜の灯り,After Dark
+ph-3ad008ca9b44,editorial,collections/land-and-light,風景と光,Land & Light
+ph-d9d7d09ebb7d,editorial,collections/land-and-light,風景と光,Land & Light
+ph-6292f5185729,editorial,collections/land-and-light,風景と光,Land & Light
+ph-8bf689a9c336,editorial,collections/land-and-light,風景と光,Land & Light
+ph-49103a0894ec,editorial,collections/land-and-light,風景と光,Land & Light
+ph-c03a57ed9f7e,editorial,collections/land-and-light,風景と光,Land & Light
+ph-c1103ce2e534,editorial,collections/land-and-light,風景と光,Land & Light
+ph-76b657fee34c,editorial,collections/land-and-light,風景と光,Land & Light
+ph-6cab4d0f76ec,editorial,collections/land-and-light,風景と光,Land & Light
+ph-c0708d816e32,editorial,collections/land-and-light,風景と光,Land & Light
+ph-498e2c8dece5,editorial,collections/land-and-light,風景と光,Land & Light
+ph-0c3f017bb3c7,editorial,collections/land-and-light,風景と光,Land & Light
+ph-e87d02682274,editorial,collections/land-and-light,風景と光,Land & Light
+ph-c89dc7e1683b,editorial,collections/land-and-light,風景と光,Land & Light
+ph-291a8ed5edd7,editorial,collections/land-and-light,風景と光,Land & Light
+ph-8bf689a9c336,editorial,collections/coastal-escapes,海辺の記憶,Coastal Escapes
+ph-49103a0894ec,editorial,collections/coastal-escapes,海辺の記憶,Coastal Escapes
+ph-c03a57ed9f7e,editorial,collections/coastal-escapes,海辺の記憶,Coastal Escapes
+ph-c1103ce2e534,editorial,collections/coastal-escapes,海辺の記憶,Coastal Escapes
+ph-76b657fee34c,editorial,collections/coastal-escapes,海辺の記憶,Coastal Escapes
+ph-6cab4d0f76ec,editorial,collections/coastal-escapes,海辺の記憶,Coastal Escapes
+ph-c0708d816e32,editorial,collections/coastal-escapes,海辺の記憶,Coastal Escapes
+ph-498e2c8dece5,editorial,collections/coastal-escapes,海辺の記憶,Coastal Escapes
+ph-0c3f017bb3c7,editorial,collections/coastal-escapes,海辺の記憶,Coastal Escapes
+ph-e87d02682274,editorial,collections/coastal-escapes,海辺の記憶,Coastal Escapes
+ph-c89dc7e1683b,editorial,collections/coastal-escapes,海辺の記憶,Coastal Escapes
+ph-291a8ed5edd7,editorial,collections/coastal-escapes,海辺の記憶,Coastal Escapes
+ph-3568e3c8dfea,editorial,collections/history-and-culture,歴史と文化,History & Culture
+ph-6292f5185729,editorial,collections/history-and-culture,歴史と文化,History & Culture
+ph-077e817124bc,editorial,collections/history-and-culture,歴史と文化,History & Culture
+ph-4a2368d026c7,editorial,collections/history-and-culture,歴史と文化,History & Culture
+ph-290bd0f1f37e,editorial,collections/history-and-culture,歴史と文化,History & Culture
+ph-e87d02682274,editorial,collections/golden-hour,夕景,Golden Hour
+ph-c89dc7e1683b,editorial,collections/golden-hour,夕景,Golden Hour
+ph-3ad008ca9b44,country,destinations/mx,メキシコ,Mexico
+ph-d9d7d09ebb7d,country,destinations/mx,メキシコ,Mexico
+ph-3568e3c8dfea,country,destinations/mx,メキシコ,Mexico
+ph-6292f5185729,country,destinations/mx,メキシコ,Mexico
+ph-8bf689a9c336,country,destinations/mx,メキシコ,Mexico
+ph-49103a0894ec,country,destinations/mx,メキシコ,Mexico
+ph-c03a57ed9f7e,country,destinations/mx,メキシコ,Mexico
+ph-c1103ce2e534,country,destinations/mx,メキシコ,Mexico
+ph-76b657fee34c,country,destinations/mx,メキシコ,Mexico
+ph-6cab4d0f76ec,country,destinations/mx,メキシコ,Mexico
+ph-c0708d816e32,country,destinations/mx,メキシコ,Mexico
+ph-498e2c8dece5,country,destinations/mx,メキシコ,Mexico
+ph-077e817124bc,country,destinations/mx,メキシコ,Mexico
+ph-0c3f017bb3c7,country,destinations/mx,メキシコ,Mexico
+ph-e87d02682274,country,destinations/mx,メキシコ,Mexico
+ph-c89dc7e1683b,country,destinations/mx,メキシコ,Mexico
+ph-291a8ed5edd7,country,destinations/mx,メキシコ,Mexico
+ph-680e19d6f59c,country,destinations/us,アメリカ合衆国,United States
+ph-583a46c1f4cb,country,destinations/us,アメリカ合衆国,United States
+ph-f8e222e91ddc,country,destinations/us,アメリカ合衆国,United States
+ph-cdf517bae5ea,country,destinations/us,アメリカ合衆国,United States
+ph-65cc8a709bc0,country,destinations/us,アメリカ合衆国,United States
+ph-4a2368d026c7,country,destinations/us,アメリカ合衆国,United States
+ph-0302771cd36e,country,destinations/us,アメリカ合衆国,United States
+ph-290bd0f1f37e,country,destinations/us,アメリカ合衆国,United States
+ph-6df38e60843a,country,destinations/us,アメリカ合衆国,United States
+ph-4cd482ec5fb1,country,destinations/us,アメリカ合衆国,United States
+ph-4caaa82f9d37,country,destinations/us,アメリカ合衆国,United States
+ph-680e19d6f59c,city,destinations/us/los-angeles,ロサンゼルス,Los Angeles
+ph-cdf517bae5ea,city,destinations/us/los-angeles,ロサンゼルス,Los Angeles
+ph-4a2368d026c7,city,destinations/us/los-angeles,ロサンゼルス,Los Angeles
+ph-0302771cd36e,city,destinations/us/los-angeles,ロサンゼルス,Los Angeles
+ph-290bd0f1f37e,city,destinations/us/los-angeles,ロサンゼルス,Los Angeles
+ph-6df38e60843a,city,destinations/us/los-angeles,ロサンゼルス,Los Angeles
+ph-583a46c1f4cb,city,destinations/us/santa-monica,サンタモニカ,Santa Monica

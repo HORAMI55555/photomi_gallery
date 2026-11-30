@@ -112,15 +112,22 @@
                 >撮影地の公開範囲<select name="locationVisibility">
                   <option value="none">場所を表示しない</option>
                   <option value="country">国まで</option>
+                  <option value="region">地域まで</option>
                   <option value="city">都市まで</option>
                   <option value="place">スポットまで</option>
                 </select></label
               ><label>撮影日<input name="captureDate" type="date" /></label
               ><label>投稿日<input name="publishedAt" type="date" /></label>
             </div>
+            <label>旅行先写真集（スラッグ）<input name="trip" placeholder="cancun"></label>
+            <label>撮影日の根拠<select name="captureDateBasis"><option value="">指定なし</option><option value="exif">カメラのEXIF記録</option><option value="confirmed">確認済み</option></select></label>
             <fieldset>
               <legend>カテゴリー（複数可）</legend>
               <div id="categories" class="check-list"></div>
+            </fieldset>
+            <fieldset>
+              <legend>ムード</legend>
+              <div id="moods" class="check-list"></div>
             </fieldset>
             <fieldset>
               <legend>タグ</legend>

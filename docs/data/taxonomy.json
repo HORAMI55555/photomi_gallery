@@ -31,6 +31,14 @@
     "other": {
       "ja": "その他",
       "en": "Other"
+    },
+    "art-and-culture": {
+      "ja": "芸術・文化",
+      "en": "Art & culture"
+    },
+    "transportation": {
+      "ja": "交通・乗り物",
+      "en": "Transportation"
     }
   },
   "tags": {
@@ -89,9 +97,389 @@
     "sakura": {
       "ja": "桜",
       "en": "Cherry blossoms"
+    },
+    "pink": {
+      "ja": "ピンク",
+      "en": "Pink"
+    },
+    "blue": {
+      "ja": "青",
+      "en": "Blue"
+    },
+    "shadows": {
+      "ja": "影",
+      "en": "Shadows"
+    },
+    "interiors": {
+      "ja": "室内",
+      "en": "Interiors"
+    },
+    "warm-light": {
+      "ja": "暖色の光",
+      "en": "Warm light"
+    },
+    "signage": {
+      "ja": "看板",
+      "en": "Signage"
+    },
+    "lettering": {
+      "ja": "タイポグラフィ",
+      "en": "Lettering"
+    },
+    "circles": {
+      "ja": "円形",
+      "en": "Circles"
+    },
+    "water": {
+      "ja": "水",
+      "en": "Water"
+    },
+    "cenote": {
+      "ja": "セノーテ",
+      "en": "cenote"
+    },
+    "vines": {
+      "ja": "蔓",
+      "en": "vines"
+    },
+    "rock-walls": {
+      "ja": "岩壁",
+      "en": "rock walls"
+    },
+    "light": {
+      "ja": "光",
+      "en": "light"
+    },
+    "natural-pool": {
+      "ja": "天然の泉",
+      "en": "natural pool"
+    },
+    "waterfall": {
+      "ja": "水しぶき",
+      "en": "waterfall"
+    },
+    "water-surface": {
+      "ja": "水面",
+      "en": "water surface"
+    },
+    "rock": {
+      "ja": "岩",
+      "en": "rock"
+    },
+    "history-culture": {
+      "ja": "歴史・文化",
+      "en": "History & Culture"
+    },
+    "chichen-itza": {
+      "ja": "チチェン・イッツァ",
+      "en": "Chichén Itzá"
+    },
+    "kukulcan": {
+      "ja": "ククルカン",
+      "en": "Kukulcán"
+    },
+    "pyramid": {
+      "ja": "ピラミッド",
+      "en": "pyramid"
+    },
+    "maya": {
+      "ja": "マヤ",
+      "en": "Maya"
+    },
+    "ruins": {
+      "ja": "遺跡",
+      "en": "ruins"
+    },
+    "unesco-world-heritage": {
+      "ja": "世界遺産",
+      "en": "UNESCO World Heritage"
+    },
+    "sky": {
+      "ja": "空",
+      "en": "Sky"
+    },
+    "rainbow": {
+      "ja": "虹",
+      "en": "rainbow"
+    },
+    "clouds": {
+      "ja": "雲",
+      "en": "clouds"
+    },
+    "seaside": {
+      "ja": "海辺",
+      "en": "seaside"
+    },
+    "restaurant": {
+      "ja": "レストラン",
+      "en": "restaurant"
+    },
+    "terrace": {
+      "ja": "テラス",
+      "en": "terrace"
+    },
+    "resort": {
+      "ja": "リゾート",
+      "en": "resort"
+    },
+    "parasols": {
+      "ja": "パラソル",
+      "en": "parasols"
+    },
+    "sandy-beach": {
+      "ja": "砂浜",
+      "en": "sandy beach"
+    },
+    "beach": {
+      "ja": "ビーチ",
+      "en": "Beach"
+    },
+    "sand": {
+      "ja": "砂浜",
+      "en": "sand"
+    },
+    "white-furniture": {
+      "ja": "白い家具",
+      "en": "white furniture"
+    },
+    "horizon": {
+      "ja": "水平線",
+      "en": "horizon"
+    },
+    "coast": {
+      "ja": "海岸",
+      "en": "coast"
+    },
+    "railing": {
+      "ja": "手すり",
+      "en": "railing"
+    },
+    "blue-sky": {
+      "ja": "青空",
+      "en": "blue sky"
+    },
+    "boats": {
+      "ja": "船",
+      "en": "boat"
+    },
+    "boat-trip": {
+      "ja": "船旅",
+      "en": "boat trip"
+    },
+    "transport": {
+      "ja": "移動",
+      "en": "transport"
+    },
+    "turquoise": {
+      "ja": "ターコイズ",
+      "en": "turquoise"
+    },
+    "umbrellas": {
+      "ja": "パラソル",
+      "en": "umbrellas"
+    },
+    "street-people": {
+      "ja": "街と人",
+      "en": "Street & People"
+    },
+    "caribbean": {
+      "ja": "カリブ海",
+      "en": "Caribbean"
+    },
+    "swimmers": {
+      "ja": "海水浴",
+      "en": "swimmers"
+    },
+    "stairs": {
+      "ja": "階段",
+      "en": "stairs"
+    },
+    "streetscape": {
+      "ja": "街並み",
+      "en": "streetscape"
+    },
+    "spanish": {
+      "ja": "スペイン語",
+      "en": "Spanish"
+    },
+    "shoreline": {
+      "ja": "波打ち際",
+      "en": "shoreline"
+    },
+    "clear-water": {
+      "ja": "透明な海",
+      "en": "clear water"
+    },
+    "white-sand": {
+      "ja": "白砂",
+      "en": "white sand"
+    },
+    "tranquility": {
+      "ja": "静けさ",
+      "en": "tranquility"
+    },
+    "golden-hour": {
+      "ja": "夕焼け",
+      "en": "golden hour"
+    },
+    "afterglow": {
+      "ja": "夕焼け",
+      "en": "afterglow"
+    },
+    "red-sky": {
+      "ja": "赤い空",
+      "en": "red sky"
+    },
+    "silhouette": {
+      "ja": "シルエット",
+      "en": "silhouette"
+    },
+    "twilight": {
+      "ja": "薄暮",
+      "en": "twilight"
+    },
+    "shopping": {
+      "ja": "ショッピング",
+      "en": "Shopping"
+    },
+    "beauty": {
+      "ja": "ビューティー",
+      "en": "beauty"
+    },
+    "retail": {
+      "ja": "店舗",
+      "en": "retail"
+    },
+    "mirrors": {
+      "ja": "鏡",
+      "en": "mirrors"
+    },
+    "lighting": {
+      "ja": "照明",
+      "en": "lighting"
+    },
+    "art-design": {
+      "ja": "アート・デザイン",
+      "en": "Art & Design"
+    },
+    "globe": {
+      "ja": "地球儀",
+      "en": "globe"
+    },
+    "sculpture": {
+      "ja": "彫刻",
+      "en": "sculpture"
+    },
+    "design": {
+      "ja": "デザイン",
+      "en": "design"
+    },
+    "paul-smith": {
+      "ja": "ポール・スミス",
+      "en": "Paul Smith"
+    },
+    "pink-wall": {
+      "ja": "ピンクウォール",
+      "en": "pink wall"
+    },
+    "melrose-avenue": {
+      "ja": "メルローズ",
+      "en": "Melrose Avenue"
+    },
+    "architecture": {
+      "ja": "建築",
+      "en": "architecture"
+    },
+    "intersection": {
+      "ja": "交差点",
+      "en": "intersection"
+    },
+    "street-corner": {
+      "ja": "街角",
+      "en": "street corner"
+    },
+    "hollywood": {
+      "ja": "ハリウッド",
+      "en": "Hollywood"
+    },
+    "neon": {
+      "ja": "ネオン",
+      "en": "neon"
+    },
+    "palm-tree": {
+      "ja": "ヤシの木",
+      "en": "palm tree"
+    },
+    "walk-of-fame": {
+      "ja": "ウォーク・オブ・フェーム",
+      "en": "Walk of Fame"
+    },
+    "charles-bickford": {
+      "ja": "チャールズ・ビックフォード",
+      "en": "Charles Bickford"
+    },
+    "star": {
+      "ja": "星",
+      "en": "star"
+    },
+    "cinema": {
+      "ja": "映画",
+      "en": "cinema"
+    },
+    "johnny-rockets": {
+      "ja": "ジョニー・ロケッツ",
+      "en": "Johnny Rockets"
+    },
+    "diner": {
+      "ja": "ダイナー",
+      "en": "diner"
+    },
+    "retro": {
+      "ja": "レトロ",
+      "en": "retro"
+    },
+    "el-capitan-theatre": {
+      "ja": "エル・キャピタン",
+      "en": "El Capitan Theatre"
+    },
+    "ghirardelli": {
+      "ja": "ギラデリ",
+      "en": "Ghirardelli"
+    },
+    "cars": {
+      "ja": "車",
+      "en": "cars"
+    },
+    "entertainment": {
+      "ja": "エンターテインメント",
+      "en": "Entertainment"
+    },
+    "ferris-wheel": {
+      "ja": "観覧車",
+      "en": "Ferris wheel"
+    },
+    "santa-monica": {
+      "ja": "サンタモニカ",
+      "en": "Santa Monica"
+    },
+    "pier": {
+      "ja": "ピア",
+      "en": "pier"
+    },
+    "amusement-park": {
+      "ja": "遊園地",
+      "en": "amusement park"
+    },
+    "beverly": {
+      "ja": "ビバリー",
+      "en": "Beverly"
     }
   },
   "countries": {
+    "MX": {
+      "ja": "メキシコ",
+      "en": "Mexico"
+    },
     "US": {
       "ja": "アメリカ合衆国",
       "en": "United States",
@@ -102,6 +490,72 @@
         "米国",
         "アメリカ"
       ]
+    }
+  },
+  "moods": {
+    "dreamy": {
+      "ja": "幻想的",
+      "en": "Dreamy"
+    },
+    "cinematic": {
+      "ja": "映画のような",
+      "en": "Cinematic"
+    },
+    "serene": {
+      "ja": "静けさ",
+      "en": "Serene"
+    },
+    "romantic": {
+      "ja": "ロマンティック",
+      "en": "Romantic"
+    },
+    "vibrant": {
+      "ja": "鮮やか",
+      "en": "Vibrant"
+    },
+    "nostalgic": {
+      "ja": "ノスタルジック",
+      "en": "Nostalgic"
+    },
+    "mystical": {
+      "ja": "神秘的",
+      "en": "Mystical"
+    },
+    "majestic": {
+      "ja": "壮大",
+      "en": "Majestic"
+    },
+    "sunny": {
+      "ja": "晴れやか",
+      "en": "Sunny"
+    },
+    "relaxed": {
+      "ja": "リラックス",
+      "en": "Relaxed"
+    },
+    "elegant": {
+      "ja": "上品",
+      "en": "Elegant"
+    },
+    "adventurous": {
+      "ja": "冒険",
+      "en": "Adventurous"
+    },
+    "minimal": {
+      "ja": "ミニマル",
+      "en": "Minimal"
+    },
+    "golden-hour": {
+      "ja": "夕景",
+      "en": "Golden Hour"
+    },
+    "dramatic": {
+      "ja": "ドラマチック",
+      "en": "Dramatic"
+    },
+    "warm": {
+      "ja": "温かみ",
+      "en": "Warm"
     }
   }
 }

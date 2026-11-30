@@ -94,7 +94,8 @@ def import_image(binary, existing_id=None, expected=None):
     r = dict(old) if old else {**fresh(), "id": key, "slug": "photo-" + digest[:12]}
     key = (old["id"] + "-" + digest[:12]) if old else key
     r.update(
-        digest=digest, width=rgb.width, height=rgb.height, exif=exif, captureDate=when
+        digest=digest, width=rgb.width, height=rgb.height, exif=exif, captureDate=when,
+        captureDateBasis="exif" if when else ""
     )
     with tempfile.TemporaryDirectory(dir=PRIVATE) as temp:
         here = Path(temp)

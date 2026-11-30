@@ -28,11 +28,11 @@ from model import (
     validate_config,
     SLUG,
 )
-from pages import Page, members, cover, json_html
+from pages import Page, make_groups
 
 SAMPLES = ROOT.parent / "preview_samples"
 FONTS = ROOT / "site/assets/fonts"
-CARD_VERSION = "photomi-aurora-2"
+CARD_VERSION = "photomi-crystal-v7"
 
 
 @contextlib.contextmanager
@@ -56,13 +56,13 @@ def hashfile(path):
 
 def og(image_path, title, credit="", brand=False):
     brand_dir = ROOT / "site/assets/brand"
-    with Image.open(brand_dir / "aurora.webp") as sky:
+    with Image.open(brand_dir / "aurora-desktop.webp") as sky:
         im = ImageOps.fit(sky.convert("RGB"), (1200, 630), centering=(0.5, 0.16))
     d = ImageDraw.Draw(im)
     serif = lambda size: ImageFont.truetype(str(FONTS / "cormorant.ttf"), size)
     sans = lambda size: ImageFont.truetype(str(FONTS / "dm-sans.ttf"), size)
-    with Image.open(brand_dir / "wordmark.webp") as logo:
-        mark = logo.convert("RGBA").resize((382, 85), Image.Resampling.LANCZOS)
+    with Image.open(brand_dir / "photomi-header-lockup.webp") as logo:
+        mark = ImageOps.contain(logo.convert("RGBA"), (390, 106), Image.Resampling.LANCZOS)
         im.paste(mark, (37, 75), mark)
     with Image.open(image_path) as pic:
         fit = ImageOps.contain(pic.convert("RGB"), (674, 544), method=Image.Resampling.LANCZOS)
@@ -157,7 +157,7 @@ def home_alias(base):
 
 def not_found(base):
     url = html.escape(base or "./", quote=True)
-    return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 · PHOTOMI GALLERY</title><style>body{{font:18px/1.8 Georgia,serif;background:#eaf8f6;color:#20545b;max-width:700px;margin:12vh auto;padding:24px}}h1{{font-weight:400;font-size:3em}}a{{display:inline-block;color:inherit;padding:10px}}</style></head><body><main><p>PHOTOMI GALLERY</p><h1>404</h1><p>ページが見つかりません。<br><span lang="en">This page could not be found.</span></p><a data-l="ja" href="{url}ja/gallery/">ギャラリーへ</a> <a data-l="en" href="{url}en/gallery/" lang="en">Open gallery</a></main></body></html>"""
+    return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 · PHOTOMI GALLERY</title><link rel="stylesheet" href="{url}assets/style.css"></head><body><div class="aurora-backdrop" aria-hidden="true"></div><main class="wrap intro"><a href="{url}"><img class="error-brand" src="{url}assets/brand/photomi-header-lockup.webp" width="703" height="178" alt="PHOTOMI GALLERY"></a><p class="kicker">Page not found</p><h1>404</h1><p>ページが見つかりません。<br><span lang="en">This page could not be found.</span></p><div class="hero-actions"><a class="button" href="{url}ja/gallery/">ギャラリーへ</a><a class="button" href="{url}en/gallery/" lang="en">Open gallery</a></div></main></body></html>"""
 
 
 def generate():
@@ -199,7 +199,25 @@ def generate():
         if p["slug"] in seen:
             raise ValueError("作品URLが重複しています。")
         seen.add(p["slug"])
+    by_id = {p["id"]:p for p in photos}
+    if len(by_id) != len(photos):
+        raise ValueError("公開作品のIDが重複しています。")
+    groups = make_groups(photos, cols, tax)
+    stories = []
+    story_slugs = set()
+    for s in read(ROOT / "config/stories.json", []):
+        if s.get("status") != "published":
+            continue
+        if not SLUG.fullmatch(s["slug"]) or s["slug"] in story_slugs:
+            raise ValueError("フォトストーリーのURLを確認してください。")
+        if s.get("cover") not in by_id or not s.get("sections") or any(v["photo"] not in by_id for v in s["sections"]):
+            continue  # A withdrawn image also withdraws its illustrated article.
+        stories.append(s)
+        story_slugs.add(s["slug"])
     ctx = {
+        "by_id": by_id,
+        "groups": groups,
+        "stories": stories,
         "cfg": cfg,
         "tax": tax,
         "collections": cols,
@@ -232,6 +250,10 @@ def generate():
                 cache,
                 prior,
             )
+        for story in stories:
+            src = by_id[story["cover"]]
+            out.image("share/story-" + story["slug"] + ".jpg", media_root / src["variants"][-1]["path"],
+                      story["title"]["en"], "", cache, prior)
         featured = next(
             (p for p in photos if p.get("featured")), photos[0] if photos else None
         )
@@ -252,6 +274,7 @@ def generate():
         )
         out.put("data/photos.json", json_text(photos))
         out.put("data/collections.json", json_text(cols))
+        out.put("data/stories.json", json_text(stories))
         out.put(
             "data/taxonomy.json",
             json_text(
@@ -281,6 +304,8 @@ def generate():
                     "published_at",
                     "featured",
                     "sample",
+                    "country_ja", "country_en", "city_ja", "city_en", "region_ja", "region_en",
+                    "trip_collection", "capture_date_basis", "pageview_ja", "pageview_en",
                 ],
                 [
                     (
@@ -293,6 +318,12 @@ def generate():
                         p.get("publishedAt", ""),
                         int(p.get("featured", False)),
                         int(p.get("sample", False)),
+                        tax["countries"].get(p.get("country"),{}).get("ja",""),
+                        tax["countries"].get(p.get("country"),{}).get("en",""),
+                        p.get("city",{}).get("ja",""), p.get("city",{}).get("en",""),
+                        p.get("region",{}).get("ja",""), p.get("region",{}).get("en",""),
+                        p.get("trip",""), p.get("captureDateBasis",""),
+                        "/ja/photos/"+p["id"]+"/", "/en/photos/"+p["id"]+"/",
                     )
                     for p in photos
                 ],
@@ -306,6 +337,11 @@ def generate():
                     for k in p["categories"]
                 ],
             ),
+            ("work-moods", ["photo_id", "mood_code", "mood_ja", "mood_en"],
+             [(p["id"], code, tax["moods"][code]["ja"], tax["moods"][code]["en"]) for p in photos for code in p["moods"]]),
+            ("work-collections", ["photo_id", "kind", "route", "label_ja", "label_en"],
+             [(p["id"], g["kind"], route, g["title"]["ja"], g["title"]["en"]) for route,g in groups.items()
+              if g["kind"] in ("trip","city","country","editorial") for p in g["items"]]),
         ]:
             data = io.StringIO(newline="")
             writer = csv.writer(data, lineterminator="\n")
@@ -325,13 +361,16 @@ def generate():
                 ("gallery", "gallery"),
                 ("collections", "collection"),
                 ("about", "about"),
+                ("stories", "stories_index"),
                 ("work-with-me", "work"),
                 ("contact", "contact"),
                 ("privacy", "privacy"),
             ]:
                 page(route, method)
-            for c in cols:
-                page("collections/" + c["slug"], "collection", c)
+            for route, group in groups.items():
+                page(route, "group", group)
+            for story in stories:
+                page("stories/"+story["slug"], "story", story)
             for p in photos:
                 page("photos/" + p["slug"], "detail", p)
         ET.register_namespace("", "http://www.sitemaps.org/schemas/sitemap/0.9")

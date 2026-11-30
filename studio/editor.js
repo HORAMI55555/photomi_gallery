@@ -13,7 +13,8 @@
     title: "タイトル",
     description: "作品説明",
     alt: "代替テキスト（写真に写っているもの）",
-    city: "都市",
+    city: "撮影都市（確認済みのみ）",
+    region: "州・地域（確認済みのみ）",
     place: "スポット",
     animal: "動物名",
     story: "撮影エピソード",
@@ -111,6 +112,7 @@
     $("#settings-fields").append(campaigns);
     checks("categories", state.taxonomy.categories);
     checks("tags", state.taxonomy.tags);
+    checks("moods", state.taxonomy.moods);
     edit.elements.country.add(new Option("未入力", ""));
     Object.entries(state.taxonomy.countries)
       .sort((a, b) => a[1].ja.localeCompare(b[1].ja, "ja"))
@@ -155,6 +157,8 @@
       "captureDate",
       "publishedAt",
       "locationVisibility",
+      "trip",
+      "captureDateBasis",
     ])
       edit.elements[k].value = p[k] || "";
     edit.elements.slug.readOnly = p.status === "published";
@@ -167,7 +171,7 @@
         edit.elements[k + "-" + l].value = p[k]?.[l] || "";
     for (const k of Object.keys(optics))
       edit.elements[k].value = p.exif?.[k] || "";
-    for (const k of ["tags", "categories"])
+    for (const k of ["tags", "categories", "moods"])
       for (const c of edit.querySelectorAll("[name=" + k + "]"))
         c.checked = p[k].includes(c.value);
     [edit.elements.focalX.value, edit.elements.focalY.value] = p.focalPoint || [
@@ -239,6 +243,8 @@
         "status",
         "country",
         "locationVisibility",
+        "trip",
+        "captureDateBasis",
         "captureDate",
         "publishedAt",
       ])
@@ -250,6 +256,7 @@
       );
       p.categories = d.getAll("categories");
       p.tags = d.getAll("tags");
+      p.moods = d.getAll("moods");
       p.featured = d.has("featured");
       p.focalPoint = [Number(d.get("focalX")), Number(d.get("focalY"))];
       p.extraTags = d

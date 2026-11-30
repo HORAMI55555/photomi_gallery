@@ -106,13 +106,23 @@ def validate_config(cfg):
     return cfg
 
 
+def location_level(photo):
+    for key in ("place", "city", "region"):
+        if any((photo.get(key) or {}).values()):
+            return key
+    return "country" if photo.get("country") else "none"
+
+
 def fresh():
     return dict(
         {k: {"ja": "", "en": ""} for k in PAIRS},
         country="",
+        region={"ja": "", "en": ""},
+        trip="", captureDateBasis="", seo={},
         captureDate="",
         publishedAt="",
         categories=[],
+        moods=[],
         tags=[],
         extraTags=[],
         featured=False,
@@ -152,17 +162,27 @@ def scrub(record, taxonomy):
     if r["status"] not in ("draft", "published") or r["locationVisibility"] not in (
         "none",
         "country",
+        "region",
         "city",
         "place",
     ):
         raise ValueError("公開状態または撮影地の公開範囲を確認してください。")
     if r["country"] and r["country"] not in taxonomy["countries"]:
         raise ValueError("国・地域のコードを確認してください。")
-    for key in ("tags", "categories"):
+    for key in ("tags", "categories", "moods"):
         values = record.get(key, [])
         if not isinstance(values, list) or any(v not in taxonomy[key] for v in values):
             raise ValueError("分類に未登録の値が含まれています。")
         r[key] = list(dict.fromkeys(values))
+    r["region"] = pair(record.get("region") or {})
+    r["trip"] = str(record.get("trip") or "")
+    if r["trip"] and not SLUG.fullmatch(r["trip"]):
+        raise ValueError("旅行先の写真集には英数字のスラッグを指定してください。")
+    r["captureDateBasis"] = record.get("captureDateBasis") or ""
+    if r["captureDateBasis"] not in ("", "exif", "confirmed"):
+        raise ValueError("撮影日の根拠を確認してください。")
+    r["seo"] = {key: pair(labels) for key, labels in (record.get("seo") or {}).items()
+                if key in ("title", "description") and isinstance(labels, dict) and all(labels.get(l) for l in LANGS)}
     r["extraTags"] = [
         pair(x) for x in record.get("extraTags", []) if x.get("ja") or x.get("en")
     ]
@@ -211,6 +231,8 @@ def public_record(r):
         p.pop("place", None)
     if level not in ("place", "city"):
         p.pop("city", None)
+    if level not in ("region", "city", "place"):
+        p.pop("region", None)
     if level == "none":
         p.pop("country", None)
     return p
@@ -226,6 +248,28 @@ def read_library():
     records = list(local or [])
     existing = {r["id"] for r in records}
     published = read(CATALOG) if CATALOG.is_file() else read(DOCS / "data/photos.json", [])
+    public_by_id = {p["id"]: p for p in published}
+    migrated = False
+    for record in records:
+        catalog = public_by_id.get(record["id"], {})
+        if "trip" not in record and catalog.get("trip"):
+            for key in ("trip", "region", "moods", "seo", "captureDateBasis"):
+                if key in catalog:
+                    record[key] = catalog[key]
+            for key in ("tags", "categories", "extraTags"):
+                for value in catalog.get(key, []):
+                    if value not in record.setdefault(key, []):
+                        record[key].append(value)
+            # The previous LA batch used the travel album as its city. Apply the
+            # verified location once, preserving an explicitly hidden location.
+            legacy_city = (record.get("city") or {}).get("en", "")
+            local_place = any((record.get("place") or {}).values())
+            if (record.get("locationVisibility") in ("city", "place") and not local_place
+                    and legacy_city == "Los Angeles" and catalog["trip"] == "los-angeles"):
+                for key in ("city", "place"):
+                    record[key] = catalog.get(key, {"ja":"", "en":""})
+                record["locationVisibility"] = location_level(catalog)
+            migrated = True
     imported = []
     added_to_seen = set()
     for public in published:
@@ -238,10 +282,7 @@ def read_library():
         if not re.fullmatch(r"ph-[a-f0-9]{12}", key):
             raise ValueError("公開カタログの作品IDを確認してください。")
         r = fresh()
-        r.update(public, status="published", locationVisibility=(
-            "place" if any(public.get("place", {}).values()) else
-            "city" if any(public.get("city", {}).values()) else
-            "country" if public.get("country") else "none"))
+        r.update(public, status="published", locationVisibility=location_level(public))
         for variant in r["variants"]:
             rel = variant["path"]
             if not re.fullmatch(r"media/" + re.escape(key) + r"(?:-[a-f0-9]{12})?/[0-9]{1,4}\.webp", rel):
@@ -258,6 +299,7 @@ def read_library():
         imported.append(r)
     if imported:
         records = imported + records
+    if imported or migrated:
         save(library_path, records)
     if added_to_seen:
         save(imported_path, sorted(seen | added_to_seen))

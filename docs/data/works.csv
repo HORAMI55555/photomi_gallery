@@ -1,12 +1,29 @@
-photo_id,slug,title_ja,title_en,country_code,capture_date,published_at,featured,sample
-ph-680e19d6f59c,pink-at-the-crossing,ピンクの壁の前で,At the Pink Crossing,US,2026-09-21,2026-11-29,1,0
-ph-583a46c1f4cb,wheel-of-blue-light,夜にひらく光の輪,A Wheel of Blue Light,US,2026-09-21,2026-11-29,1,0
-ph-f8e222e91ddc,a-globe-indoors,光の下の地球儀,A Globe Beneath the Light,US,2026-09-21,2026-11-29,1,0
-ph-cdf517bae5ea,stars-underfoot,足もとの星、通りの灯,Stars Underfoot,US,2026-09-21,2026-11-29,1,0
-ph-65cc8a709bc0,red-and-green-at-the-counter,カウンターに灯る赤と緑,Red and Green at the Counter,US,2026-09-21,2026-11-29,1,0
-ph-4a2368d026c7,a-star-for-charles-bickford,舗道に刻まれた名前,A Star for Charles Bickford,US,2026-09-21,2026-11-29,1,0
-ph-0302771cd36e,a-shadow-on-pink,ピンクに落ちる影,A Shadow on Pink,US,2026-09-21,2026-11-29,0,0
-ph-290bd0f1f37e,the-marquee-after-dark,夜に浮かぶマーキー,The Marquee After Dark,US,2026-09-21,2026-11-29,0,0
-ph-6df38e60843a,a-figure-among-the-signs,看板のあいだに立つ人,A Figure Among the Signs,US,2026-09-21,2026-11-29,0,0
-ph-4cd482ec5fb1,a-vanity-in-amber,鏡を縁取る灯り,A Mirror Framed in Light,US,2026-09-21,2026-11-29,0,0
-ph-4caaa82f9d37,beverly-in-letters,壁いっぱいのBEVERLY,Beverly in Letters,US,2026-09-21,2026-11-29,0,0
+photo_id,slug,title_ja,title_en,country_code,capture_date,published_at,featured,sample,country_ja,country_en,city_ja,city_en,region_ja,region_en,trip_collection,capture_date_basis,pageview_ja,pageview_en
+ph-3ad008ca9b44,beyond-the-green-veil,緑のヴェールの奥へ,Beyond the Green Veil,MX,2026-09-23,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-3ad008ca9b44/,/en/photos/ph-3ad008ca9b44/
+ph-d9d7d09ebb7d,where-light-meets-water,水面に落ちる光,Where Light Meets Water,MX,2026-09-23,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-d9d7d09ebb7d/,/en/photos/ph-d9d7d09ebb7d/
+ph-3568e3c8dfea,stairway-to-the-ancient-sky,空へ続く古代の階段,Stairway to the Ancient Sky,MX,2026-09-23,2026-11-29,0,0,メキシコ,Mexico,,,ユカタン州,Yucatán,cancun,exif,/ja/photos/ph-3568e3c8dfea/,/en/photos/ph-3568e3c8dfea/
+ph-6292f5185729,a-rainbow-over-ancient-stones,古代の空に架かる虹,A Rainbow over Ancient Stones,MX,2026-09-23,2026-11-29,0,0,メキシコ,Mexico,,,ユカタン州,Yucatán,cancun,exif,/ja/photos/ph-6292f5185729/,/en/photos/ph-6292f5185729/
+ph-8bf689a9c336,a-table-with-an-ocean-view,海を眺めるテーブル,A Table with an Ocean View,MX,2026-09-25,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-8bf689a9c336/,/en/photos/ph-8bf689a9c336/
+ph-49103a0894ec,terrace-in-the-sea-breeze,海風のテラス,Terrace in the Sea Breeze,MX,2026-09-25,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-49103a0894ec/,/en/photos/ph-49103a0894ec/
+ph-c03a57ed9f7e,room-for-the-horizon,白い砂浜の余白,Room for the Horizon,MX,2026-09-25,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-c03a57ed9f7e/,/en/photos/ph-c03a57ed9f7e/
+ph-c1103ce2e534,along-the-curving-shore,海岸線に沿って,Along the Curving Shore,MX,2026-09-25,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-c1103ce2e534/,/en/photos/ph-c1103ce2e534/
+ph-76b657fee34c,blue-through-the-boat,船窓の青,Blue through the Boat,MX,2026-09-25,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-76b657fee34c/,/en/photos/ph-76b657fee34c/
+ph-6cab4d0f76ec,a-turquoise-passage,ターコイズの航路,A Turquoise Passage,MX,2026-09-25,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-6cab4d0f76ec/,/en/photos/ph-6cab4d0f76ec/
+ph-c0708d816e32,clouds-above-the-sand,雲が描くビーチ,Clouds above the Sand,MX,2026-09-25,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-c0708d816e32/,/en/photos/ph-c0708d816e32/
+ph-498e2c8dece5,a-caribbean-day,カリブの休日,A Caribbean Day,MX,2026-09-25,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-498e2c8dece5/,/en/photos/ph-498e2c8dece5/
+ph-077e817124bc,steps-in-every-color,虹色の階段,Steps in Every Color,MX,2026-09-25,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-077e817124bc/,/en/photos/ph-077e817124bc/
+ph-0c3f017bb3c7,at-the-clear-waters-edge,透明な波打ち際,At the Clear Water’s Edge,MX,2026-09-25,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-0c3f017bb3c7/,/en/photos/ph-0c3f017bb3c7/
+ph-e87d02682274,gold-on-the-water,金色に沈む太陽,Gold on the Water,MX,2026-09-25,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-e87d02682274/,/en/photos/ph-e87d02682274/
+ph-c89dc7e1683b,afterglow-in-crimson,赤い空の余韻,Afterglow in Crimson,MX,2026-09-25,2026-11-29,0,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-c89dc7e1683b/,/en/photos/ph-c89dc7e1683b/
+ph-291a8ed5edd7,layers-of-caribbean-blue,青のグラデーション,Layers of Caribbean Blue,MX,2026-09-25,2026-11-29,1,0,メキシコ,Mexico,,,,,cancun,exif,/ja/photos/ph-291a8ed5edd7/,/en/photos/ph-291a8ed5edd7/
+ph-680e19d6f59c,pink-at-the-crossing,ピンクの壁の前で,At the Pink Crossing,US,2026-09-21,2026-11-29,1,0,アメリカ合衆国,United States,ロサンゼルス,Los Angeles,カリフォルニア州,California,los-angeles,exif,/ja/photos/ph-680e19d6f59c/,/en/photos/ph-680e19d6f59c/
+ph-583a46c1f4cb,wheel-of-blue-light,夜にひらく光の輪,A Wheel of Blue Light,US,2026-09-21,2026-11-29,1,0,アメリカ合衆国,United States,サンタモニカ,Santa Monica,カリフォルニア州,California,los-angeles,exif,/ja/photos/ph-583a46c1f4cb/,/en/photos/ph-583a46c1f4cb/
+ph-f8e222e91ddc,a-globe-indoors,光の下の地球儀,A Globe Beneath the Light,US,2026-09-21,2026-11-29,1,0,アメリカ合衆国,United States,,,カリフォルニア州,California,los-angeles,exif,/ja/photos/ph-f8e222e91ddc/,/en/photos/ph-f8e222e91ddc/
+ph-cdf517bae5ea,stars-underfoot,足もとの星、通りの灯,Stars Underfoot,US,2026-09-21,2026-11-29,1,0,アメリカ合衆国,United States,ロサンゼルス,Los Angeles,カリフォルニア州,California,los-angeles,exif,/ja/photos/ph-cdf517bae5ea/,/en/photos/ph-cdf517bae5ea/
+ph-65cc8a709bc0,red-and-green-at-the-counter,カウンターに灯る赤と緑,Red and Green at the Counter,US,2026-09-21,2026-11-29,1,0,アメリカ合衆国,United States,,,カリフォルニア州,California,los-angeles,exif,/ja/photos/ph-65cc8a709bc0/,/en/photos/ph-65cc8a709bc0/
+ph-4a2368d026c7,a-star-for-charles-bickford,舗道に刻まれた名前,A Star for Charles Bickford,US,2026-09-21,2026-11-29,1,0,アメリカ合衆国,United States,ロサンゼルス,Los Angeles,カリフォルニア州,California,los-angeles,exif,/ja/photos/ph-4a2368d026c7/,/en/photos/ph-4a2368d026c7/
+ph-0302771cd36e,a-shadow-on-pink,ピンクに落ちる影,A Shadow on Pink,US,2026-09-21,2026-11-29,0,0,アメリカ合衆国,United States,ロサンゼルス,Los Angeles,カリフォルニア州,California,los-angeles,exif,/ja/photos/ph-0302771cd36e/,/en/photos/ph-0302771cd36e/
+ph-290bd0f1f37e,the-marquee-after-dark,夜に浮かぶマーキー,The Marquee After Dark,US,2026-09-21,2026-11-29,0,0,アメリカ合衆国,United States,ロサンゼルス,Los Angeles,カリフォルニア州,California,los-angeles,exif,/ja/photos/ph-290bd0f1f37e/,/en/photos/ph-290bd0f1f37e/
+ph-6df38e60843a,a-figure-among-the-signs,看板のあいだに立つ人,A Figure Among the Signs,US,2026-09-21,2026-11-29,0,0,アメリカ合衆国,United States,ロサンゼルス,Los Angeles,カリフォルニア州,California,los-angeles,exif,/ja/photos/ph-6df38e60843a/,/en/photos/ph-6df38e60843a/
+ph-4cd482ec5fb1,a-vanity-in-amber,鏡を縁取る灯り,A Mirror Framed in Light,US,2026-09-21,2026-11-29,0,0,アメリカ合衆国,United States,,,カリフォルニア州,California,los-angeles,exif,/ja/photos/ph-4cd482ec5fb1/,/en/photos/ph-4cd482ec5fb1/
+ph-4caaa82f9d37,beverly-in-letters,壁いっぱいのBEVERLY,Beverly in Letters,US,2026-09-21,2026-11-29,0,0,アメリカ合衆国,United States,,,カリフォルニア州,California,los-angeles,exif,/ja/photos/ph-4caaa82f9d37/,/en/photos/ph-4caaa82f9d37/

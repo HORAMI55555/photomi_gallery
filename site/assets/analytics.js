@@ -1,0 +1,153 @@
+(() => {
+  "use strict";
+  if (window.photomiEvent) return;
+  window.photomiEvent = () => {};
+
+  const cfg = JSON.parse(document.getElementById("page-config").textContent);
+  const lang = document.documentElement.lang;
+  const endpoint = cfg.endpoint;
+  if (!cfg.base || !/^(ja|en)$/.test(lang) ||
+      !/^https:\/\/[a-z0-9-]+\.goatcounter\.com\/count$/.test(endpoint) ||
+      endpoint === "https://horami-cinema.goatcounter.com/count") return;
+
+  const base = new URL(cfg.base);
+  if (location.protocol !== "https:" || location.origin !== base.origin ||
+      location.pathname.replace(/index\.html$/, "") !== new URL(cfg.route, base).pathname ||
+      !cfg.route.startsWith(lang + "/") || window.top !== window.self ||
+      /(^|\.)localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.|^\[::1\]$/.test(location.hostname) ||
+      navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
+  try {
+    if (localStorage.getItem("skipgc") === "t" && location.hash !== "#toggle-goatcounter") return;
+  } catch { return; }
+
+  // Only the generator's route or immutable work ID identifies a page.
+  const workId = /^ph-[a-f0-9]{12}$/.test(cfg.workId) ? cfg.workId : "";
+  const pagePath = "/" + (workId ? lang + "/photos/" + workId + "/" : cfg.route);
+  const pageTitle = document.body.dataset.page || "page";
+  const parameters = new URLSearchParams(location.search);
+  const campaign = new URLSearchParams();
+  for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
+    const value = parameters.get(key);
+    if (cfg.campaignValues?.[key]?.includes(value)) campaign.set(key, value);
+  }
+
+  const campaignQuery = campaign.toString();
+
+  function referral() {
+    if (!document.referrer) return "";
+    try {
+      const r = new URL(document.referrer);
+      for (const [code, href] of Object.entries(cfg.sisters || {})) {
+        const sister = new URL(href);
+        if (r.origin === sister.origin && r.pathname.startsWith(sister.pathname)) return code;
+      }
+      if (r.origin === base.origin) return r.pathname.startsWith(base.pathname) ? "internal" : "same-host";
+      if (/(^|\.)instagram\.com$/.test(r.hostname)) return "https://www.instagram.com/";
+      if (/^(www\.)?(google\.[a-z.]+|bing\.com|duckduckgo\.com)$/.test(r.hostname)) return "search-engine";
+      return "external";
+    } catch { return ""; }
+  }
+
+  const knownAxes = new Set(["area", "country", "city", "cat", "subject", "mood", "tag", "year", "collection", "destination", "trip"]);
+  const singleEvents = new Set(["search", "filter_reset", "filter_remove", "surprise_me", "latest_drop",
+    "instagram_click", "work_click", "story_share", "inquiry_click", "share_click"]);
+  const referrer = referral();
+  const pending = [];
+  let ready = false;
+  let viewed = false;
+
+  function publicOption(axis, value) {
+    if (!value || value === "all") return "all";
+    if (value === "selected") return value;
+    if (!/^[a-zA-Z0-9_-]{1,80}$/.test(value)) return "selected";
+    if (cfg.analyticsValues?.[axis]?.includes(value)) return value;
+    const fields = document.querySelectorAll(
+      'select[name="' + axis + '"] option,input[type="checkbox"][name="' + axis + '"],input[type="radio"][name="' + axis + '"]'
+    );
+    return Array.from(fields).some(field => field.value === value) ? value : "selected";
+  }
+
+  // Event dimensions may come from fixed controls or the catalogue. Never use search/form text.
+  function eventPath(name) {
+    if (typeof name !== "string") return "";
+    if (singleEvents.has(name)) return name;
+    const [action, axis, value, state, ...rest] = name.split("/");
+    if (rest.length) return "";
+    if (action === "filter_apply" && knownAxes.has(axis)) {
+      const suffix = state === "on" || state === "off" ? "/" + state : "";
+      return action + "/" + axis + "/" + publicOption(axis, value) + suffix;
+    }
+    if (action === "share_click" && axis === workId && workId) return "share_click/" + workId;
+    if (action === "latest_drop" && axis) return "latest_drop";
+    if (action === "sort" && ["new", "latest", "capture", "date", "taken", "title", "featured"].includes(axis)) return action + "/" + axis;
+    if (action === "sister_click" && ["horami", "torami"].includes(axis))
+      return action + "/" + axis + (value === "instagram" ? "/instagram" : "");
+    if (action === "inquiry_click" && ["email", "work", "photo", "contact", "form", "submit", "instagram"].includes(axis)) return action + "/" + axis;
+    if (name === "inquiry_success" && document.querySelector('#contact-form[data-mode="post"]')) return name;
+    return "";
+  }
+
+  function flush() {
+    if (!ready || document.prerendering || document.visibilityState === "prerender") return;
+    if (!viewed) {
+      if (document.visibilityState === "hidden") return;
+      viewed = true;
+      window.goatcounter.count({path: pagePath, title: pageTitle, referrer});
+    }
+    for (const path of pending.splice(0))
+      window.goatcounter.count({path: path + "/" + lang, title: path.split("/")[0], event: true, no_session: true, referrer: ""});
+  }
+
+  window.photomiEvent = name => {
+    const path = eventPath(name);
+    if (path && pending.length < 50) {
+      pending.push(path);
+      flush();
+    }
+  };
+  function click(event) {
+    const link = event.target.closest?.("[data-event], a[href]");
+    if (!link) return;
+    if (link.dataset.event) {
+      window.photomiEvent(link.dataset.event);
+      return;
+    }
+    if (link.matches("a[href]")) {
+      const url = new URL(link.href, location.href);
+      if (url.protocol === "mailto:") window.photomiEvent("inquiry_click/email");
+      else if (url.origin === base.origin && url.pathname === new URL(lang + "/work-with-me/", base).pathname) window.photomiEvent("work_click");
+    }
+  }
+  document.addEventListener("click", click);
+  document.addEventListener("auxclick", event => { if (event.button === 1) click(event); });
+  document.addEventListener("visibilitychange", flush);
+  document.addEventListener("prerenderingchange", flush, {once: true});
+
+  window.goatcounter = {no_onload: true, no_events: true};
+  const script = document.createElement("script");
+  script.dataset.goatcounter = endpoint;
+  script.async = true;
+  script.referrerPolicy = "no-referrer";
+  script.src = "https://gc.zgo.at/count.js";
+  script.addEventListener("load", () => {
+    const counter = window.goatcounter;
+    if (typeof counter.url !== "function" || typeof counter.count !== "function") return;
+    const makeURL = counter.url;
+    // The official SDK puts location.search into q independently of the path override.
+    // Rebuild its outgoing URL so search text, form data and arbitrary campaigns cannot travel.
+    counter.url = vars => {
+      const raw = makeURL(vars);
+      if (!raw) return;
+      const data = new URL(raw).searchParams;
+      const clean = new URL(endpoint);
+      for (const key of ["p", "t", "r", "e", "s", "b", "rnd", "ns"]) {
+        if (data.has(key)) clean.searchParams.set(key, data.get(key));
+      }
+      if (!vars?.event && campaignQuery) clean.searchParams.set("q", "?" + campaignQuery);
+      return clean.href;
+    };
+    ready = true;
+    flush();
+  }, {once: true});
+  document.head.append(script);
+})();

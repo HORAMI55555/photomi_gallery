@@ -1,276 +1,360 @@
-(async () => {
+(() => {
   "use strict";
-  const form = document.querySelector("#filters");
-  const root = document.body.dataset.base,
-    lang = document.documentElement.lang,
-    ja = lang === "ja";
-  const sort = document.querySelector("[name=sort]"),
-    count = document.querySelector("#result-count"),
-    grid = document.querySelector("#gallery-results"),
-    empty = document.querySelector("#no-results"),
-    more = document.querySelector("#load-more"),
-    clear = document.querySelector("#reset-filters"),
-    active = document.querySelector("#active-filters");
-  const all = ja ? "すべて" : "All",
-    keys = ["q", "area", "country", "city", "year", "tag"],
-    normal = (s) => (s || "").normalize("NFKC").trim().toLocaleLowerCase(),
-    collator = new Intl.Collator(lang, { numeric: true });
-  const get = async (path) => {
-    const r = await fetch(root + "data/" + path);
-    if (!r.ok) throw Error();
-    return r.json();
-  };
-  let photos, tax;
-  try {
-    [photos, tax] = await Promise.all([
-      get("photos.json"),
-      get("taxonomy.json"),
-    ]);
-  } catch {
-    const p = document.createElement("p");
-    p.className = "sample-note";
-    p.textContent = ja
-      ? "検索データを読み込めませんでした。ページを再読み込みしてください。"
-      : "Search data could not be loaded. Please reload this page.";
-    form.before(p);
-    return;
-  }
-  const l = (p) => p?.[lang] || "",
-    values = (o) => Object.values(o || {}),
-    index = new Map();
-  for (const p of photos) {
-    const arr = [p.id, p.slug, p.country, ...values(tax.countries[p.country])];
-    for (const k of [
-      "title",
-      "description",
-      "alt",
-      "city",
-      "place",
-      "animal",
-      "story",
-    ])
-      arr.push(...values(p[k]));
-    for (const k of p.categories) arr.push(k, ...values(tax.categories[k]));
-    for (const k of p.tags) arr.push(k, ...values(tax.tags[k]));
-    for (const v of p.extraTags || []) arr.push(...values(v));
-    index.set(p.id, normal(arr.filter(Boolean).join(" ")));
-  }
-  let shown = 24;
-  function cityOptions(selected) {
-    const region = form.elements.area.value,
-      country = form.elements.country.value;
-    const cities = new Map();
-    for (const p of photos) {
-      if (
-        (!country || country === p.country) &&
-        (!region ||
-          (region === "japan"
-            ? p.country === "JP"
-            : p.country && p.country !== "JP")) &&
-        p.city?.en
-      )
-        cities.set(p.city.en, l(p.city));
+  const explorer = document.getElementById("explorer");
+  if (!explorer) return;
+
+  const $ = selector => explorer.querySelector(selector);
+  const $$ = selector => Array.from(explorer.querySelectorAll(selector));
+  const data = JSON.parse(document.getElementById("explorer-data").textContent);
+  const form = $("#filters");
+  const grid = $("#gallery-results");
+  const mobileDrop = $(".mobile-drop");
+  const drop = $(".drop-card");
+  const isHome = explorer.dataset.home === "1";
+  const lang = document.documentElement.lang;
+  const ja = lang === "ja";
+  const collator = new Intl.Collator(lang, {numeric: true, sensitivity: "base"});
+  const small = matchMedia("(max-width: 700px)");
+  const sort = $("#sort");
+  const pageSize = 24;
+  const fields = ["q", "area", "country", "city", "trip", "year", "tag"];
+  const groups = ["cat", "mood"];
+  const choice = name => form.elements.namedItem(name);
+  const buttons = $$("button[data-panel]");
+  const panels = $$("[data-filter-panel]");
+  const tiles = new Map($$(".photo-tile[data-id]").map(tile => [tile.dataset.id, tile]));
+  const byId = new Map(data.photos.map(photo => [photo.id, photo]));
+  const photoIds = data.ids || data.photos.map(photo => photo.id);
+  const photos = photoIds.map(id => byId.get(id)).filter(Boolean);
+  const local = labels => labels?.[lang] || labels?.en || "";
+  const text = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase().replace(/[\u00c0-\u024f]/gu, c => c.normalize("NFD").replace(/\p{M}/gu, "")).trim();
+  const values = item => Object.values(item || {});
+  const tracked = name => window.photomiEvent?.(name);
+  const blankLabels = new Map(["country", "city"].map(key => [
+    key, choice(key).options[0]?.text || (ja ? "すべて" : "All")
+  ]));
+
+  const searchIndex = new Map();
+  for (const photo of photos) {
+    const terms = [photo.id, photo.slug, photo.country, ...(data.terms?.[photo.id] || []), ...values(data.countries[photo.country])];
+    if (photo.country === "US") terms.push("USA", "United States of America", "米国");
+    for (const key of ["title", "description", "alt", "city", "region", "place", "animal", "story"]) {
+      terms.push(...values(photo[key]));
     }
-    const select = form.elements.city;
-    select.replaceChildren(new Option(all, ""));
-    for (const [k, v] of [...cities.entries()].sort((a, b) =>
-      collator.compare(a[1], b[1]),
-    ))
-      select.add(new Option(v, k));
-    select.value = cities.has(selected) ? selected : "";
+    for (const key of ["categories", "moods", "tags"]) {
+      for (const id of photo[key] || []) terms.push(id, ...values(data[key]?.[id]));
+    }
+    for (const tag of photo.extraTags || []) terms.push(...values(tag));
+    searchIndex.set(photo.id, text(terms.filter(Boolean).join(" ")));
   }
-  function countryOptions(selected) {
-    const area = form.elements.area.value;
-    const countries = [
-      ...new Set(
-        photos
-          .map((p) => p.country)
-          .filter(
-            (c) => c && (!area || (area === "japan" ? c === "JP" : c !== "JP")),
-          ),
-      ),
-    ].sort((a, b) =>
-      collator.compare(l(tax.countries[a]), l(tax.countries[b])),
-    );
-    const el = form.elements.country;
-    el.replaceChildren(new Option(all, ""));
-    for (const k of countries) el.add(new Option(l(tax.countries[k]), k));
-    el.value = countries.includes(selected) ? selected : "";
+
+  const frontOrder = new Map((data.homeOrder || []).map((id, i) => [id, i]));
+  const columns = $$(".masonry-col");
+  let visibleCount = pageSize;
+  let filteredPhotos = [];
+  let showDrop = false;
+  let explicitSort = false;
+  let inputTimer;
+  let typingEntry = false;
+  let composing = false;
+  let lastConfirmed = "";
+  let openButton = null;
+
+  function inArea(photo, area) {
+    if (!area) return true;
+    if (!photo.country) return false;
+    return area === "japan" || area === "domestic" ? photo.country === "JP" : photo.country !== "JP";
+  }
+  function setOptions(key, entries, selected) {
+    const select = choice(key);
+    const options = [...entries].sort((a, b) => collator.compare(a[1], b[1]));
+    select.replaceChildren(new Option(blankLabels.get(key), ""), ...options.map(([value, label]) => new Option(label, value)));
+    select.value = entries.has(selected) ? selected : "";
+    select.disabled = !entries.size;
+  }
+  function places(wantedCountry, wantedCity) {
+    const inRegion = photos.filter(photo => inArea(photo, choice("area").value));
+    const countries = new Map();
+    for (const photo of inRegion) {
+      if (photo.country) countries.set(photo.country, local(data.countries[photo.country]) || photo.country);
+    }
+    setOptions("country", countries, wantedCountry);
+    const country = choice("country").value;
+    const cities = new Map();
+    for (const photo of inRegion) {
+      if ((!country || photo.country === country) && photo.city?.en) cities.set(photo.city.en, local(photo.city));
+    }
+    setOptions("city", cities, wantedCity);
+  }
+  function checks(name) {
+    return Array.from(form.querySelectorAll('input[name="' + name + '"]:checked'));
+  }
+  function selections() {
+    const state = Object.fromEntries(fields.map(key => [key, choice(key).value.trim()]));
+    for (const key of groups) state[key] = checks(key).map(input => input.value);
+    return state;
+  }
+  function writeURL(replace) {
+    const url = new URL(location.href);
+    const state = selections();
+    for (const key of [...fields, ...groups, "sort", "latest"]) url.searchParams.delete(key);
+    for (const key of fields) if (state[key]) url.searchParams.set(key, state[key]);
+    for (const key of groups) for (const value of state[key]) url.searchParams.append(key, value);
+    if (explicitSort || sort.value !== "new") url.searchParams.set("sort", sort.value);
+    if (url.href === location.href) return false;
+    if (replace) history.replaceState(history.state, "", url);
+    else history.pushState(null, "", url);
+    document.dispatchEvent(new Event("photomi:filters"));
+    return true;
   }
   function restore() {
-    const p = new URLSearchParams(location.search);
-    for (const key of keys) form.elements[key].value = p.get(key) || "";
-    countryOptions(p.get("country"));
-    cityOptions(p.get("city"));
-    for (const el of form.querySelectorAll("[name=cat]"))
-      el.checked = p.getAll("cat").includes(el.value);
-    sort.value = ["new", "date", "title", "featured"].includes(p.get("sort"))
-      ? p.get("sort")
-      : "new";
-    shown = 24;
-    draw();
+    clearTimeout(inputTimer);
+    typingEntry = false;
+    const query = new URLSearchParams(location.search);
+    form.reset();
+    for (const key of fields) choice(key).value = query.get(key) || "";
+    places(query.get("country"), query.get("city"));
+    for (const key of groups) {
+      const checked = new Set(query.getAll(key));
+      for (const input of form.querySelectorAll('input[name="' + key + '"]')) input.checked = checked.has(input.value);
+    }
+    const value = query.get("sort") || (query.get("latest") === "1" ? "new" : "");
+    explicitSort = Array.from(sort.options).some(option => option.value === value);
+    sort.value = explicitSort ? value : "new";
+    lastConfirmed = text(choice("q").value);
+    visibleCount = pageSize;
+    closePanel();
+    render();
   }
-  function state() {
-    return Object.fromEntries(
-      keys.map((k) => [k, form.elements[k].value.trim()]),
-    );
+  function matches(photo, state, words) {
+    return inArea(photo, state.area) &&
+      (!state.country || photo.country === state.country) &&
+      (!state.city || photo.city?.en === state.city) &&
+      (!state.trip || photo.trip === state.trip) &&
+      (!state.year || photo.captureDate?.startsWith(state.year)) &&
+      (!state.tag || photo.tags?.includes(state.tag) || photo.extraTags?.some(tag => "custom:" + tag.en === state.tag)) &&
+      (!state.cat.length || state.cat.some(id => photo.categories?.includes(id))) &&
+      (!state.mood.length || state.mood.some(id => photo.moods?.includes(id))) &&
+      words.every(word => searchIndex.get(photo.id).includes(word));
   }
-  function cats() {
-    return [...form.querySelectorAll("[name=cat]:checked")].map((x) => x.value);
+  function compare(a, b) {
+    if (sort.value === "title") return collator.compare(local(a.title), local(b.title));
+    if (sort.value === "featured" && !!a.featured !== !!b.featured) return Number(!!b.featured) - Number(!!a.featured);
+    if (sort.value === "date") {
+      const delta = (b.captureDate || "").localeCompare(a.captureDate || "");
+      if (delta) return delta;
+    }
+    return (b.publishedAt || "").localeCompare(a.publishedAt || "");
   }
-  function update() {
-    const u = new URL(location.href);
-    for (const k of [...keys, "cat", "sort"]) u.searchParams.delete(k);
-    for (const [k, v] of Object.entries(state()))
-      if (v) u.searchParams.set(k, v);
-    for (const k of cats()) u.searchParams.append("cat", k);
-    if (sort.value !== "new") u.searchParams.set("sort", sort.value);
-    if (u.href !== location.href) history.pushState(null, "", u);
-    shown = 24;
-    draw();
-    document.dispatchEvent(new Event("photomi:filters"));
-  }
-  function buildCard(p) {
-    const card = document.createElement("article");
-    card.className = "photo-card";
-    const link = document.createElement("a");
-    link.href = root + lang + "/photos/" + p.slug + "/";
-    const box = document.createElement("div");
-    box.className = "card-image";
-    const img = new Image();
-    img.loading = "lazy";
-    img.decoding = "async";
-    img.width = p.width;
-    img.height = p.height;
-    img.sizes = "(max-width:360px) 90vw, (max-width:800px) 44vw, 30vw";
-    img.srcset = p.variants
-      .map((v) => root + v.path + " " + v.w + "w")
-      .join(",");
-    img.src = root + (p.variants.find((v) => v.w >= 480) || p.variants[0]).path;
-    img.alt = l(p.alt);
-    box.append(img);
-    const h = document.createElement("h3"),
-      meta = document.createElement("p");
-    h.textContent = l(p.title);
-    meta.className = "meta";
-    meta.textContent = [
-      p.sample ? (ja ? "仮展示" : "Sample") : "",
-      ...new Set([l(p.place), l(p.city), l(tax.countries[p.country])]),
-    ]
-      .filter(Boolean)
-      .join(" · ");
-    link.append(box, h, meta);
-    card.append(link);
-    return card;
-  }
-  function chip(label, remove) {
-    const el = document.createElement("button");
-    el.type = "button";
-    el.className = "active-chip";
-    el.textContent = label + " ×";
-    el.setAttribute("aria-label", (ja ? "解除：" : "Remove: ") + label);
-    el.addEventListener("click", () => {
-      remove();
-      update();
-      window.photomiEvent("filter_remove");
-    });
-    active.append(el);
-  }
-  function draw() {
-    const s = state(),
-      selected = cats(),
-      terms = normal(s.q).split(/\s+/).filter(Boolean);
-    const results = photos.filter(
-      (p) =>
-        (!s.area ||
-          (s.area === "japan"
-            ? p.country === "JP"
-            : p.country && p.country !== "JP")) &&
-        (!s.country || s.country === p.country) &&
-        (!s.city || s.city === p.city?.en) &&
-        (!s.year || p.captureDate?.startsWith(s.year)) &&
-        (!s.tag ||
-          p.tags.includes(s.tag) ||
-          (p.extraTags || []).some((x) => "custom:" + x.en === s.tag)) &&
-        (!selected.length || selected.some((k) => p.categories.includes(k))) &&
-        terms.every((term) => index.get(p.id).includes(term)),
-    );
-    results.sort((a, b) => {
-      if (sort.value === "title")
-        return collator.compare(l(a.title), l(b.title));
-      if (sort.value === "featured" && a.featured !== b.featured)
-        return Number(b.featured) - Number(a.featured);
-      if (sort.value === "date") {
-        const d = (b.captureDate || "").localeCompare(a.captureDate || "");
-        if (d) return d;
+  function layout() {
+    // Move the existing image elements so that the browser can reuse loaded sources.
+    const n = small.matches ? 2 : 3;
+    while (columns.length < n) {
+      const column = document.createElement("div");
+      column.className = "masonry-col";
+      grid.append(column);
+      columns.push(column);
+    }
+    const fragments = Array.from({length: n}, () => document.createDocumentFragment());
+    const heights = Array(n).fill(0);
+    if (drop && showDrop) {
+      if (small.matches) mobileDrop.append(drop);
+      else {
+        fragments[0].append(drop);
+        heights[0] = 0.78;
       }
-      return (b.publishedAt || "").localeCompare(a.publishedAt || "");
+    }
+    if (mobileDrop) {
+      if (!showDrop || !small.matches) mobileDrop.replaceChildren();
+      mobileDrop.hidden = !showDrop || !small.matches;
+    }
+    for (const photo of filteredPhotos.slice(0, visibleCount)) {
+      const tile = tiles.get(photo.id);
+      if (!tile) continue;
+      const column = heights.indexOf(Math.min(...heights));
+      fragments[column].append(tile);
+      heights[column] += (photo.height && photo.width ? photo.height / photo.width : 1) + 0.045;
+    }
+    columns.forEach((column, i) => {
+      column.hidden = i >= n;
+      column.replaceChildren(...(i < n ? [fragments[i]] : []));
     });
-    count.textContent = ja
-      ? results.length + "作品"
-      : results.length +
-        (results.length === 1 ? " photograph" : " photographs");
-    empty.hidden = results.length > 0;
-    more.hidden = results.length <= shown;
-    grid.replaceChildren(...results.slice(0, shown).map(buildCard));
-    active.replaceChildren();
-    for (const [k, v] of Object.entries(s)) {
-      if (!v) continue;
-      const input = form.elements[k];
-      chip(k === "q" ? v : input.selectedOptions[0]?.textContent || v, () => {
+    $("#load-more").hidden = visibleCount >= filteredPhotos.length;
+  }
+  function rank(photo) {
+    return frontOrder.get(photo.id) ?? frontOrder.get(photo.slug) ?? Number.MAX_SAFE_INTEGER;
+  }
+  function addChip(label, remove) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip active-chip";
+    chip.textContent = label + " ×";
+    chip.setAttribute("aria-label", (ja ? "解除：" : "Remove ") + label);
+    chip.addEventListener("click", () => {
+      remove();
+      change();
+      tracked("filter_remove");
+      const target = $("#active-filters button") || choice("q");
+      target.focus({preventScroll: true});
+    });
+    $("#active-filters").append(chip);
+  }
+  function render() {
+    const state = selections();
+    const words = text(state.q).split(/\s+/u).filter(Boolean);
+    const filtered = fields.some(key => !!state[key]) || groups.some(key => state[key].length);
+    const customized = filtered || explicitSort;
+    showDrop = isHome && !!drop && !customized;
+    filteredPhotos = photos.filter(photo => matches(photo, state, words));
+    if (isHome && !customized && frontOrder.size) filteredPhotos.sort((a, b) => rank(a) - rank(b));
+    else filteredPhotos.sort(compare);
+    layout();
+
+    const amount = filteredPhotos.length;
+    $("#result-count").textContent = ja ? amount + "作品" : amount + (amount === 1 ? " photograph" : " photographs");
+    $("#no-results").hidden = amount !== 0;
+    $(".gallery-toolbar").hidden = isHome && !customized;
+    $("#reset-filters").hidden = !customized;
+    $("#active-filters").replaceChildren();
+    for (const key of fields) {
+      if (!state[key]) continue;
+      const input = choice(key);
+      const label = key === "q" ? input.value : input.selectedOptions[0]?.textContent;
+      addChip(label || state[key], () => {
         input.value = "";
-        if (k === "area") countryOptions(s.country);
-        if (k === "area" || k === "country") cityOptions(s.city);
+        if (key === "q") lastConfirmed = "";
+        if (key === "area" || key === "country") places(choice("country").value, choice("city").value);
       });
     }
-    for (const k of selected)
-      chip(l(tax.categories[k]), () => {
-        form.querySelector('[value="' + k + '"]').checked = false;
-      });
-    clear.hidden = !active.childElementCount && sort.value === "new";
+    for (const key of groups) {
+      const dictionary = key === "cat" ? data.categories : data.moods;
+      for (const input of checks(key)) addChip(local(dictionary[input.value]) || input.value, () => {input.checked = false;});
+    }
+    const pressed = {
+      all: !customized,
+      latest: explicitSort && sort.value === "new",
+      destinations: !!(state.area || state.country || state.city || state.trip),
+      subjects: !!state.cat.length,
+      moods: !!state.mood.length,
+      advanced: !!(state.year || state.tag)
+    };
+    for (const button of $$("button[data-action],button[data-panel]")) {
+      const on = !!pressed[button.dataset.action || button.dataset.panel];
+      button.classList.toggle("is-active", on);
+      if (button.dataset.action) button.setAttribute("aria-pressed", String(on));
+    }
+  }
+  function change() {
+    clearTimeout(inputTimer);
+    typingEntry = false;
+    visibleCount = pageSize;
+    writeURL(false);
+    render();
   }
   function reset() {
+    closePanel();
     form.reset();
+    places("", "");
     sort.value = "new";
-    countryOptions("");
-    cityOptions("");
-    update();
-    window.photomiEvent("filter_reset");
+    explicitSort = false;
+    lastConfirmed = "";
+    const changed = $("#reset-filters").hidden === false;
+    change();
+    if (changed) tracked("filter_reset");
   }
-  clear.addEventListener("click", reset);
-  document.querySelector("[data-clear]").addEventListener("click", reset);
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    update();
-    if (form.elements.q.value.trim()) window.photomiEvent("search");
+  function closePanel(refocus = false) {
+    for (const panel of panels) panel.hidden = true;
+    for (const button of buttons) button.setAttribute("aria-expanded", "false");
+    if (refocus) openButton?.focus({preventScroll: true});
+    openButton = null;
+  }
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const panel = panels.find(item => item.dataset.filterPanel === button.dataset.panel);
+      const wasOpen = panel && !panel.hidden;
+      closePanel();
+      if (!panel || wasOpen) return;
+      panel.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+      openButton = button;
+    });
+  }
+  document.addEventListener("pointerdown", event => {
+    if (openButton && !event.target.closest("[data-filter-panel],button[data-panel]")) closePanel();
   });
-  form.addEventListener("change", (e) => {
-    const el = e.target;
-    if (el.name === "q") return;
-    if (el.name === "area") countryOptions(form.elements.country.value);
-    if (el.name === "country" || el.name === "area")
-      cityOptions(form.elements.city.value);
-    update();
-    let v = el.value || "all";
-    if (["city", "tag"].includes(el.name)) v = v === "all" ? "all" : "selected";
-    window.photomiEvent(
-      "filter_apply/" +
-        el.name +
-        "/" +
-        v +
-        (el.name === "cat" ? (el.checked ? "/on" : "/off") : ""),
-    );
+  document.addEventListener("focusin", event => {
+    if (openButton && !form.contains(event.target)) closePanel();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && openButton) {
+      event.preventDefault();
+      closePanel(true);
+    }
+  });
+  $('[data-action="all"]').addEventListener("click", reset);
+  $("#reset-filters").addEventListener("click", reset);
+  $("[data-clear]").addEventListener("click", reset);
+  $('[data-action="latest"]').addEventListener("click", () => {
+    closePanel();
+    const changed = !explicitSort || sort.value !== "new";
+    sort.value = "new";
+    explicitSort = true;
+    change();
+    if (changed) tracked("sort/new");
   });
   sort.addEventListener("change", () => {
-    update();
-    window.photomiEvent("sort/" + sort.value);
+    explicitSort = true;
+    change();
+    tracked("sort/" + sort.value);
   });
-  more.addEventListener("click", () => {
-    const prev = shown;
-    shown += 24;
-    draw();
-    grid.children[prev]?.querySelector("a")?.focus();
+  form.addEventListener("change", event => {
+    const input = event.target;
+    const name = input.name;
+    if (name === "q" || ![...fields, ...groups].includes(name)) return;
+    if (name === "area" || name === "country") places(choice("country").value, choice("city").value);
+    change();
+    // An arbitrary city name or a freeform studio tag never enters an analytics path.
+    const value = !input.value ? "all" : ["city", "tag"].includes(name) ? "selected" : input.value;
+    const toggle = groups.includes(name) ? (input.checked ? "/on" : "/off") : "";
+    tracked("filter_apply/" + name + "/" + value + toggle);
   });
+
+  const search = choice("q");
+  function searchNow() {
+    clearTimeout(inputTimer);
+    visibleCount = pageSize;
+    if (writeURL(typingEntry)) typingEntry = true;
+    render();
+  }
+  function queueSearch() {
+    clearTimeout(inputTimer);
+    if (!composing) inputTimer = setTimeout(searchNow, 180);
+  }
+  function confirmSearch() {
+    if (composing) return;
+    searchNow();
+    const term = text(search.value);
+    if (term && term !== lastConfirmed) tracked("search");
+    lastConfirmed = term;
+    typingEntry = false;
+  }
+  search.addEventListener("input", queueSearch);
+  search.addEventListener("compositionstart", () => {composing = true; clearTimeout(inputTimer);});
+  search.addEventListener("compositionend", () => {composing = false; queueSearch();});
+  search.addEventListener("change", confirmSearch);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    confirmSearch();
+    closePanel();
+  });
+  $("#load-more").addEventListener("click", () => {
+    const first = filteredPhotos[visibleCount];
+    visibleCount += pageSize;
+    layout();
+    if (first) tiles.get(first.id)?.querySelector("a")?.focus({preventScroll: true});
+  });
+  small.addEventListener("change", layout);
   window.addEventListener("popstate", restore);
+  for (const key of ["year", "tag"]) choice(key).disabled = choice(key).options.length < 2;
   restore();
 })();
