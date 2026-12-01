@@ -92,6 +92,8 @@
   });
   if(history.state?.y)requestAnimationFrame(()=>scrollTo(0,history.state.y));
   const saveButtons = Array.from(document.querySelectorAll("[data-save]"));
+  const extraPhotos = document.getElementById("more-photos");
+  if (extraPhotos) saveButtons.push(...extraPhotos.content.querySelectorAll("[data-save]"));
   function refresh() {
     saveButtons.forEach(paint);
     document.dispatchEvent(new Event("photomi:favorites"));

@@ -52,8 +52,8 @@
 
   const knownAxes = new Set(["area", "country", "city", "cat", "subject", "mood", "tag", "year", "collection", "destination", "trip", "favorites", "motif"]);
   const singleEvents = new Set(["search", "filter_reset", "filter_remove", "surprise_me", "latest_drop",
-    "instagram_click", "work_click", "story_share", "inquiry_click", "share_click", "capsule_draw"]);
-  const photoActions = new Set(["favorite_add", "favorite_remove", "capsule_open", "capsule_detail", "capsule_related", "related_click"]);
+    "instagram_click", "work_click", "story_share", "inquiry_click", "share_click", "capsule_draw", "home_load_more", "portfolio_view"]);
+  const photoActions = new Set(["favorite_add", "favorite_remove", "capsule_open", "capsule_detail", "capsule_related", "related_click", "home_photo", "portfolio_photo", "photo_details", "journal_click"]);
   const services = new Set(["hotels-resorts", "tourism-destinations", "brand-photography", "photo-licensing", "content-creation"]);
   const referrer = referral();
   const pending = [];
@@ -133,6 +133,19 @@
   }
   document.addEventListener("click", click);
   document.addEventListener("auxclick", event => { if (event.button === 1) click(event); });
+  document.querySelector(".capture-info")?.addEventListener("toggle", event => {
+    if (event.target.open && workId) window.photomiEvent("photo_details/" + workId);
+  });
+  const portfolio = document.querySelector(".portfolio-grid");
+  if (portfolio && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        window.photomiEvent("portfolio_view");
+        observer.disconnect();
+      }
+    });
+    observer.observe(portfolio);
+  }
   document.addEventListener("visibilitychange", flush);
   document.addEventListener("prerenderingchange", flush, {once: true});
 

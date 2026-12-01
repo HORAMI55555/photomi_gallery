@@ -12,8 +12,9 @@
   let drop = $(".drop-card");
   const options = $$(".feature-option");
   if (drop && options.length) {
-    const selection = Math.floor(Math.random() * (options.length+1));
-    if (selection) {
+    const selection = history.state?.featureIndex ?? Math.floor(Math.random() * (options.length+1));
+    history.replaceState({...history.state,featureIndex:selection},"");
+    if (selection && options[selection-1]) {
       const chosen = options[selection-1].content.firstElementChild.cloneNode(true);
       drop.replaceWith(chosen);
       drop = chosen;
@@ -26,7 +27,7 @@
   const collator = new Intl.Collator(lang, {numeric: true, sensitivity: "base"});
   const small = matchMedia("(max-width: 700px)");
   const sort = $("#sort");
-  const pageSize = isHome ? 9 : 24;
+  const pageSize = isHome ? 30 : 24;
   const fields = ["q", "area", "country", "city", "trip", "year", "tag"];
   const groups = ["cat", "mood", "motif"];
   const choice = name => form.elements.namedItem(name);
@@ -40,10 +41,112 @@
   const text = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase().replace(/[\u00c0-\u024f]/gu, c => c.normalize("NFD").replace(/\p{M}/gu, "")).trim();
   const values = item => Object.values(item || {});
   const tracked = name => window.photomiEvent?.(name);
+  const frontOrder = new Map((data.homeOrder || []).map((id, i) => [id, i]));
+  const columns = $$(".masonry-col");
+  const favoriteToggle = $("[data-favorites]");
+  let favoritesOnly = false;
+  let visibleCount = pageSize;
+  let filteredPhotos = [];
+  let showDrop = false;
+  let explicitSort = false;
+  let inputTimer;
+  let typingEntry = false;
+  let composing = false;
+  let lastConfirmed = "";
+  let openButton = null;
+
+  function rememberList() {
+    history.replaceState({...history.state, photomiCount:visibleCount, photomiScroll:window.scrollY}, "");
+    try {
+      sessionStorage.setItem("photomi.list", JSON.stringify({url:location.href, count:visibleCount, y:window.scrollY, ids:filteredPhotos.map(p => p.slug)}));
+    } catch {}
+  }
+  function restoreList() {
+    try {
+      const handoff = JSON.parse(sessionStorage.getItem("photomi.return") || "null");
+      sessionStorage.removeItem("photomi.return");
+      if (handoff?.url === location.href) history.replaceState({...history.state, photomiCount:handoff.count, photomiScroll:handoff.y}, "");
+    } catch {}
+  }
+  grid.addEventListener("click", event => {
+    if (event.target.closest(".photo-tile a")) rememberList();
+  });
+  small.addEventListener("change", layout);
+  restoreList();
+
+  if (isHome) {
+    for (const tile of $("#more-photos").content.children) tiles.set(tile.dataset.id, tile);
+    // Keep the featured photograph for later, and alternate destinations within editorial priority.
+    const pools = new Map();
+    for (const photo of photos) {
+      if (photo.id === drop?.dataset.cover) continue;
+      const key = photo.trip || photo.country || "";
+      if (!pools.has(key)) pools.set(key, []);
+      pools.get(key).push(photo);
+    }
+    const recommended = [];
+    for (let row = 0; recommended.length < photos.length; row++) {
+      const batch = [...pools.values()].map(pool => pool[row]).filter(Boolean);
+      if (!batch.length) break;
+      recommended.push(...batch);
+    }
+    const cover = byId.get(drop?.dataset.cover);
+    if (cover) recommended.push(cover);
+    function homeView() {
+      const latest = new URLSearchParams(location.search).get("sort") === "new";
+      filteredPhotos = latest ? [...photos].sort((a,b) => (b.publishedAt || "").localeCompare(a.publishedAt || "")) : recommended;
+      showDrop = !latest && !!drop;
+      for (const b of $$("[data-order]")) b.setAttribute("aria-pressed", String((b.dataset.order === "new") === latest));
+      visibleCount = Math.max(pageSize, history.state?.photomiCount || 0);
+      layout();
+      if (history.state?.photomiScroll) requestAnimationFrame(() => scrollTo(0,history.state.photomiScroll));
+    }
+    for (const b of $$("[data-order]")) b.addEventListener("click", () => {
+      if (b.getAttribute("aria-pressed") === "true") return;
+      const url = new URL(location.href);
+      if (b.dataset.order === "new") url.searchParams.set("sort","new");
+      else url.searchParams.delete("sort");
+      history.pushState({featureIndex:history.state?.featureIndex},"",url);
+      document.dispatchEvent(new Event("photomi:filters"));
+      tracked("sort/"+b.dataset.order);
+      homeView();
+    });
+    form.addEventListener("submit", () => { if (choice("q").value.trim()) tracked("search"); });
+    $("#load-more").addEventListener("click", () => {
+      const first = filteredPhotos[visibleCount];
+      visibleCount += 24;
+      layout();
+      tiles.get(first?.id)?.querySelector("a")?.focus({preventScroll:true});
+      tracked("home_load_more");
+    });
+    window.addEventListener("popstate",homeView);
+    homeView();
+    return;
+  }
   const blankLabels = new Map(["country", "city", "trip"].map(key => [
     key, choice(key).options[0]?.text || (ja ? "すべて" : "All")
   ]));
 
+  // Preserve legacy custom: URLs while presenting one option per bilingual concept.
+  const tagKeys = new Map();
+  const canonical = value => tagKeys.get(text(value)) || value;
+  for (const [key,labels] of Object.entries(data.tags)) {
+    for (const name of [key,...values(labels),...(data.aliases?.tags?.[key] || [])]) tagKeys.set(text(name),key);
+  }
+  for (const photo of photos) {
+    for (const tag of photo.extraTags || []) {
+      const key = values(tag).map(name => tagKeys.get(text(name))).find(Boolean) || "custom:"+tag.en;
+      for (const name of [...values(tag),"custom:"+tag.en]) tagKeys.set(text(name),key);
+    }
+  }
+  const photoTags = new Map(photos.map(p => [p.id,new Set([...(p.tags || []),...(p.extraTags || []).map(tag => "custom:"+tag.en)].map(canonical))]));
+  const tagSelect = choice("tag");
+  const optionsSeen = new Set();
+  for (const option of Array.from(tagSelect.options)) {
+    const key = canonical(option.value);
+    if (optionsSeen.has(key)) option.remove();
+    else { option.value = key; optionsSeen.add(key); }
+  }
   const searchIndex = new Map();
   for (const photo of photos) {
     const terms = [photo.id, photo.slug, photo.country, ...(data.terms?.[photo.id] || []), ...values(data.countries[photo.country])];
@@ -59,20 +162,6 @@
     for (const tag of photo.tags || []) terms.push(...(data.aliases?.tags?.[tag] || []));
     searchIndex.set(photo.id, text(terms.filter(Boolean).join(" ")));
   }
-
-  const frontOrder = new Map((data.homeOrder || []).map((id, i) => [id, i]));
-  const columns = $$(".masonry-col");
-  const favoriteToggle = $("[data-favorites]");
-  let favoritesOnly = false;
-  let visibleCount = pageSize;
-  let filteredPhotos = [];
-  let showDrop = false;
-  let explicitSort = false;
-  let inputTimer;
-  let typingEntry = false;
-  let composing = false;
-  let lastConfirmed = "";
-  let openButton = null;
 
   function inArea(photo, area) {
     if (!area) return true;
@@ -136,6 +225,7 @@
     const query = new URLSearchParams(location.search);
     form.reset();
     for (const key of fields) choice(key).value = query.get(key) || "";
+    choice("tag").value = canonical(query.get("tag") || "");
     places(query.get("country"), query.get("city"), query.get("trip"));
     favoritesOnly = !!favoriteToggle && query.get("favorites") === "1";
     for (const key of groups) {
@@ -166,10 +256,10 @@
       (!state.city || photo.city?.en === state.city) &&
       (!state.trip || photo.trip === state.trip) &&
       (!state.year || photo.captureDate?.startsWith(state.year)) &&
-      (!state.tag || photo.tags?.includes(state.tag) || photo.extraTags?.some(tag => "custom:" + tag.en === state.tag)) &&
+      (!state.tag || photoTags.get(photo.id).has(state.tag)) &&
       (!state.cat.length || state.cat.some(id => photo.categories?.includes(id))) &&
       (!state.mood.length || state.mood.some(id => photo.moods?.includes(id))) &&
-      (exactTrip ? photo.trip === exactTrip[0] : exactTag ? photo.tags.includes(exactTag[0]) : words.every(wordMatches));
+      (exactTrip ? photo.trip === exactTrip[0] : exactTag ? photoTags.get(photo.id).has(canonical(exactTag[0])) : words.every(wordMatches));
   }
   function compare(a, b) {
     if (sort.value === "title") return collator.compare(local(a.title), local(b.title));
@@ -401,20 +491,7 @@
     if (favoritesOnly) tracked("cta/favorites");
   });
   document.addEventListener("photomi:favorites", render);
-  grid.addEventListener("click", e => {
-    if (!e.target.closest(".photo-tile a")) return;
-    history.replaceState({...history.state, photomiCount: visibleCount, photomiScroll: window.scrollY}, "");
-    try { sessionStorage.setItem("photomi.list", JSON.stringify({url:location.href, count:visibleCount, y:window.scrollY, ids:filteredPhotos.map(p => p.slug)})); } catch {}
-  });
-  small.addEventListener("change", layout);
   window.addEventListener("popstate", restore);
   for (const key of ["year", "tag"]) choice(key).disabled = choice(key).options.length < 2;
-  try {
-    const handoff = JSON.parse(sessionStorage.getItem("photomi.return") || "null");
-    sessionStorage.removeItem("photomi.return");
-    if (handoff?.url === location.href) {
-      history.replaceState({...history.state,photomiCount:handoff.count,photomiScroll:handoff.y},"");
-    }
-  } catch {}
   restore();
 })();

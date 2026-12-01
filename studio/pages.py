@@ -402,12 +402,12 @@ class Page:
             caption="LATEST DROPS" if latest else label
             event="latest_drop" if latest else "feature/"+slug
             img=self.image(photo,"(max-width:700px) 94vw, 355px",True)
-            card=f'<a class="drop-card" data-event="{esc(event)}" href="{self.href(group["route"])}">{img}<div class="drop-copy"><p class="kicker" lang="en">{esc(caption)}</p><h2 lang="en">{esc(title)}</h2><p>{esc(sub)}</p>'+ (f'<small>{esc(ja)}</small>' if self.lang=="ja" else "")+f'</div><span class="drop-arrow">{ico("arrow")}</span></a>'
+            card=f'<a class="drop-card" data-cover="{esc(photo["id"])}" data-event="{esc(event)}" href="{self.href(group["route"])}">{img}<div class="drop-copy"><p class="kicker" lang="en">{esc(caption)}</p><h2 lang="en">{esc(title)}</h2><p>{esc(sub)}</p>'+ (f'<small>{esc(ja)}</small>' if self.lang=="ja" else "")+f'</div><span class="drop-arrow">{ico("arrow")}</span></a>'
             if latest: cards.insert(0,card)
             else: cards.append(card)
         if not any('data-event="latest_drop"' in card for card in cards) and g.get("photo"):
             img=self.image(g["photo"],"(max-width:700px) 94vw, 355px",True)
-            cards.insert(0,f'<a class="drop-card" data-event="latest_drop" href="{self.href(g["route"])}">{img}<div class="drop-copy"><p class="kicker">LATEST DROPS</p><h2>{esc(g["title"]["en"])}</h2></div></a>')
+            cards.insert(0,f'<a class="drop-card" data-cover="{esc(g["photo"]["id"])}" data-event="latest_drop" href="{self.href(g["route"])}">{img}<div class="drop-copy"><p class="kicker">LATEST DROPS</p><h2>{esc(g["title"]["en"])}</h2></div></a>')
         return (cards[0] + "".join('<template class="feature-option">'+card+'</template>' for card in cards[1:])) if cards else ""
 
     def explorer(self, items, home=False):
@@ -418,6 +418,33 @@ class Page:
             ranks={slug:i for i,slug in enumerate(self.editorial["order"])}
             ordered.sort(key=lambda p:ranks.get(p["slug"],len(ranks)))
         drop = self.drop_card(latest) if latest else ""
+        if home:
+            # The gallery owns the search index. Home only needs dimensions and ordering.
+            keys = ("id", "slug", "width", "height", "trip", "country", "publishedAt")
+            data = {"photos": [{k:p.get(k) for k in keys} for p in ordered]}
+            columns = [[], [], []]
+            heights = [.78 if drop else 0, 0, 0]
+            columns[0].append(drop)
+            overflow = []
+            for i, p in enumerate(ordered):
+                tile = self.tile(p, i < 3, "home_photo/" + p["id"])
+                if i >= 30:
+                    overflow.append(tile)
+                    continue
+                col = heights.index(min(heights))
+                columns[col].append(tile)
+                heights[col] += p["height"] / p["width"] + .045
+            cards = "".join('<div class="masonry-col">'+"".join(col)+'</div>' for col in columns)
+            placeholder = t("写真を探す…","Discover photos…")
+            return (f'<section id="explorer" class="gallery-module wrap" data-home="1" aria-label="{self.nav("gallery")}">'
+                    f'<form id="filters" class="discovery" role="search" method="get" action="{self.href("gallery")}">'
+                    f'<div class="search-row"><div class="search-field"><button aria-label="{t("検索","Search")}">{ico("search")}</button>'
+                    f'<input type="search" name="q" enterkeyhint="search" placeholder="{placeholder}" aria-label="{placeholder}"></div></div>'
+                    f'<div class="chip-strip"><button type="button" class="chip" data-order="curated" aria-pressed="true">{t("おすすめ","Recommended")}</button>'
+                    f'<button type="button" class="chip" data-order="new" aria-pressed="false">{t("新着","Latest")}</button></div></form>'
+                    f'<div class="mobile-drop"></div><div class="masonry" id="gallery-results">{cards}</div>'
+                    f'<template id="more-photos">{"".join(overflow)}</template><div class="load-wrap"><button class="button" id="load-more" hidden>{t("もっと見る","Load more")}</button></div>'
+                    f'<script type="application/json" id="explorer-data">{json_html(data)}</script></section>')
         countries = {p["country"]: self.tax["countries"][p["country"]] for p in items if p.get("country")}
         cities = {p["city"]["en"]: p["city"] for p in items if p.get("city", {}).get("en")}
         def select(name, label, choices):
@@ -612,34 +639,33 @@ class Page:
             facts.append((t(ja,en),p.get("exif",{}).get(key)))
         facts_html = '<dl class="facts">'+"".join(f'<div><dt>{k}</dt><dd>{esc(v)}</dd></div>' for k,v in facts if v)+"</dl>"
         seen=set()
-        sections=[]
-        for axis,param,heading in (("categories","cat",t("被写体","Subjects")),("moods","mood",t("雰囲気","Moods")),("tags","tag",t("検索タグ","Search tags"))):
-            entries=[(k,self.tax[axis][k]) for k in p[axis]]
+        primary, remaining = [], []
+        for axis,param,limit in (("categories","cat",1),("moods","mood",1),("tags","tag",3)):
+            entries=[(key,self.tax[axis][key]) for key in p[axis]]
             if axis=="tags":
                 entries.extend(("custom:"+tag["en"],tag) for tag in p["extraTags"])
             links=[]
             for key,labels in entries:
-                label=self.l(labels)
-                identity=unicodedata.normalize("NFKC",label).casefold()
-                if not identity or identity in seen: continue
-                seen.add(identity)
-                links.append(f'<a href="{self.href("gallery")}?{esc(urlencode({param:key}))}">{esc(label)}</a>')
-            if not links: continue
-            visible=links[:4] if axis=="tags" else links
-            group=f'<div class="tag-group"><strong>{heading}</strong><div class="tag-links">{"".join(visible)}</div>'
-            if len(links)>len(visible):
-                group+=f'<details class="more-tags"><summary>{t("すべてのタグを見る","View all tags")}</summary><div class="tag-links">{"".join(links[4:])}</div></details>'
-            sections.append(group+"</div>")
-        tag_html="".join(sections)
-        info=(f'<details class="capture-info"><summary>{t("撮影情報","Capture information")}</summary>{facts_html}<small>{esc(p["id"])}</small></details>')
+                names={unicodedata.normalize("NFKC",v).strip().casefold() for v in labels.values() if v}
+                if not names or names & seen: continue
+                seen.update(names)
+                links.append(f'<a href="{self.href("gallery")}?{esc(urlencode({param:key}))}">#{esc(self.l(labels))}</a>')
+            primary.extend(links[:limit])
+            remaining.extend(links[limit:])
+        while remaining and len(primary)<5:
+            primary.append(remaining.pop(0))
+        tag_html='<div class="keyword-list">'+"".join(primary)+'</div>'
+        if remaining:
+            tag_html+=f'<details class="keyword-more"><summary>{t("すべてのタグを見る","View all tags")}</summary><div class="keyword-list">{"".join(remaining)}</div></details>'
+        info=f'<details class="capture-info"><summary>{t("撮影情報","Photo details")}</summary>{facts_html}</details>' if any(v for _,v in facts) else ""
         trip=self.groups.get("collections/"+p.get("trip",""))
-        article=next((s for s in self.stories if s.get("collection")==p.get("trip") or any(x["photo"]==p["id"] for x in s["sections"])),None)
+        article=next((s for s in self.stories if any(x["photo"]==p["id"] for x in s["sections"]) or p in self.groups.get("collections/"+s.get("collection",""),{}).get("items",[])),None)
+        journal=(f'<a class="story-note" data-event="journal_click/{p["id"]}" href="{self.href("stories/"+article["slug"])}"><small>PHOTO JOURNAL</small><span>{esc(self.l(article["title"]))}</span><span>{t("この旅の物語を読む","Read the story")} →</span></a>' if article else "")
         extra=esc(self.l(p.get("story")))
         if trip: extra+=self.button(self.href(trip["route"]),trip["title"]["en"],"pin")
-        if article: extra+=self.button(self.href("stories/"+article["slug"]),t("旅の物語を読む","Read the photo story"),"book")
         extra+=self.button(self.href("contact")+"?photo="+p["id"],t("写真の利用を相談","Image licensing"),"mail",False,"inquiry_click/photo")
         right=('<div class="photo-actions button-row">'+self.favorite_button(p)+self.share("share_click/"+p["id"])+'</div><p id="share-status" role="status"></p>'
-               +f'<h1>{esc(title)}</h1><p class="kicker">{esc(loc)}</p><p>{esc(desc)}</p>{tag_html}')
+               +f'<h1>{esc(title)}</h1><p class="kicker">{esc(loc)}</p><p>{esc(desc)}</p>{tag_html}{info}{journal}')
         img = self.image(p,"(max-width:700px) 93vw, (max-width:1200px) 58vw, 620px",True)
         href = self.base + p["variants"][-1]["path"]
         art = f'<div class="art-panel glass"><a class="art-image" id="open-light" href="{href}" aria-label="{t("写真を拡大","Enlarge photograph")}">{img}</a><div class="art-controls">{controls(False)}</div></div>'
@@ -654,8 +680,8 @@ class Page:
             feed='<div class="related-feed">'+"".join(cards[:12])+'</div>'
             if len(cards)>12:
                 feed+='<details id="more-related"><summary>'+t("もっと見る","Discover more")+'</summary><div class="related-feed">'+"".join(cards[12:])+'</div></details>'
-            body+=self.section(t("あなたにおすすめの写真","More Like This"),feed,"related")
-        body+='<div class="wrap section">'+info+'<div class="button-row">'+extra+'</div></div>'
+            body+=self.section(t("似ている写真","More Like This"),feed,"related")
+        body+='<div class="wrap section"><div class="button-row">'+extra+'</div></div>'
         s = {"@type":"ImageObject","name":title,"description":desc,"identifier":p["id"],
              "contentUrl":(self.cfg["publicBaseUrl"] or self.base)+p["variants"][-1]["path"],
              "creator":{"@type":"Organization","name":BRAND}}
@@ -727,9 +753,11 @@ class Page:
             works=[p for p in self.photos if code in p.get("serviceTags",[])]
             cards.append(self.card_link("work-with-me/"+code,self.l(labels),self.number(works),next((p for p in works if p["slug"]==self.editorial["services"].get(code)),next(iter(works),None))).replace("<a ",f'<a data-event="service_click/{code}" ',1))
         body+=self.section(t("ご相談内容から作品を探す","Explore by service"),'<div class="board-grid service-grid">'+"".join(cards)+'</div>')
-        selected=[p for p in self.photos if p["featured"]]
+        catalogue={p["slug"]:p for p in self.photos}
+        selected=[catalogue[slug] for slug in self.editorial["portfolio"] if slug in catalogue]
         if selected:
-            body+=self.section(t("ポートフォリオ","Selected portfolio"),'<div class="collection-cards">'+"".join(self.tile(p) for p in selected)+'</div>')
+            tiles="".join(self.tile(p,event="portfolio_photo/"+p["id"]) for p in selected)
+            body+=self.section(t("代表作品","Selected Works"),'<div class="portfolio-grid">'+tiles+'</div>')
         body+=self.section(t("企画のご相談","Project enquiries"),self.contact_actions(),"enquiries")
         return self.shell(body,self.nav("work-with-me"),desc)
 

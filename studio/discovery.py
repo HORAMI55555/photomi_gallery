@@ -26,6 +26,7 @@ def recommendations(photos, root, weights, cache):
             cache[digest] = palette(path)
         tags = set(p["tags"]) | {tag["en"].casefold() for tag in p["extraTags"]}
         rows.append((p, digest, cache[digest], (set(p["categories"]), set(p["moods"]), tags)))
+    broad = {"sky","light","lights","blue","green","night","winter","clouds","water","orange","twilight"}
     result = {}
     for p, digest, hist, facets in rows:
         def candidates():
@@ -40,6 +41,17 @@ def recommendations(photos, root, weights, cache):
                     if place and not (p.get("trip") and p["trip"]==q.get("trip")): place=.5
                     parts.append((weights["place"],place))
                 score=sum(weight*value for weight,value in parts)/sum(weight for weight,_ in parts)
-                if score>=.19: yield score,q["id"]
+                common = facets[2] & axes[2]
+                specific = common - broad
+                # A similar palette or the category "nature" alone is too weak.
+                if not specific and (not common or score < .49):
+                    continue
+                if "aurora" in facets[2] | axes[2] and not common & {"aurora","snow","stars","night-sky","starry-sky"}:
+                    continue
+                score += .08 * min(len(specific), 3)
+                if common & {"aurora", "rainbow", "cenote", "neon", "pink-wall"}:
+                    score += .18
+                if score >= .34:
+                    yield score,q["id"]
         result[p["id"]]=[pid for score,pid in nlargest(36,candidates())]
     return result
