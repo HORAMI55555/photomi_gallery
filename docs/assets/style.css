@@ -914,3 +914,35 @@ footer a { font-size: .83rem; }
 #capsule-result:not([hidden]) {animation:show-photo .4s ease-out}
 @keyframes show-photo {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#capsule-result:not([hidden]){animation:none}}
+
+/* The capsule invitation occupies one ordinary masonry tile. */
+.capsule-edit {
+  position:relative; isolation:isolate; display:grid; grid-template-rows:minmax(0,1fr) auto;
+  aspect-ratio:1/1.1; overflow:hidden; text-decoration:none; color:inherit;
+  border:1px solid; border-color:#f9fbffd9 #cdbfe6 #bddce7 #f3d6ec;
+  border-radius:var(--radius,16px);
+  background:radial-gradient(ellipse at 65% 35%,#b6edf480,transparent 58%),linear-gradient(150deg,#e2dafa99,#dfedff70 48%,#f5dfee85);
+  box-shadow:inset 0 1px 2px #fff9,0 2px 7px #606d8d18;
+}
+.mini-machine {position:relative;min-height:0;pointer-events:none}
+.mini-machine .photo-capsule-machine {position:absolute;top:5%;left:50%;transform:translateX(-50%);height:90%;width:auto;max-width:90%;margin:0}
+.mini-machine .capsule-body {width:100%;height:100%;object-fit:contain}
+.mini-machine .capsule-handle {min-width:0;min-height:0}
+.capsule-edit-copy {display:grid;gap:.15rem;padding:0 clamp(10px,1.65vw,20px) .85rem}
+.capsule-edit-copy small {font-size:.62rem;letter-spacing:.15em}
+.capsule-edit-copy strong {font-family:var(--serif);font-size:clamp(1.02rem,2vw,1.6rem);font-weight:500;line-height:1.2}
+.capsule-edit-copy span {font-size:clamp(.73rem,1.1vw,.85rem);line-height:1.4}
+.capsule-edit > .icon {position:absolute;bottom:1rem;right:.8rem;width:1rem}
+.capsule-edit-copy {padding-right:1.8rem}
+.menu-extra {border-top:1px solid #b6c5d380;margin-top:.3rem;padding-top:.25rem}
+.head-tools .saved-shortcut {display:inline-flex;width:44px;height:44px}
+.icon-button,.lang {box-shadow:inset 0 1px 1px #fffa,0 1px 2px #52688915}
+.button.primary {border-color:#eff8ff #c2afda #a8cbdc #edcfe1;box-shadow:inset 0 1px 2px #fffc,inset 0 -2px 4px #a9b3d556,0 2px 5px #56688926}
+.masonry .photo-tile,.related-feed .photo-tile,.capsule-edit {border-radius:clamp(11px,1.4vw,17px)}
+@media(max-width:700px){
+  .head-inner {gap:4px}
+  .head-tools {gap:3px}
+  .head .brand {flex:1 1 auto;min-width:0}
+  .head .wordmark {max-width:100%;height:auto}
+  .capsule-edit > .icon {right:.5rem;bottom:.8rem;width:.85rem}
+}

@@ -278,9 +278,9 @@ class Page:
         return f'''<a class="skip" href="#main">{t("本文へ移動","Skip to content")}</a>
 <header class="head"><div class="head-inner"><a class="brand" href="{self.href()}" aria-label="PHOTOMI GALLERY {self.nav("home")}">{self.mark()}</a>
 <nav class="desktop-nav" aria-label="{t("メインメニュー","Main navigation")}">{"".join(links)}</nav>
-<div class="head-tools"><a class="lang" id="language" href="{self.href(self.route,self.other)}" hreflang="{self.other}" lang="{self.other}" aria-label="{t("英語に切り替え","Switch to Japanese")}">{t("EN","JP")} {ico("down")}</a>{social}
+<div class="head-tools"><a class="icon-button saved-shortcut" href="{self.href("gallery")}?favorites=1" aria-label="{t("お気に入り","Saved Photos")}" title="{t("お気に入り","Saved Photos")}" data-event="cta/favorites">{ico("bookmark")}</a><a class="lang" id="language" href="{self.href(self.route,self.other)}" hreflang="{self.other}" lang="{self.other}" aria-label="{t("英語に切り替え","Switch to Japanese")}">{t("EN","JP")} {ico("down")}</a>{social}
 <button class="icon-button hamburger" type="button" id="menu-trigger" aria-expanded="false" aria-controls="main-menu" aria-label="{t("メニュー","Menu")}">{ico("menu")}</button></div>
-<nav id="main-menu" class="menu-drawer" aria-label="{t("メインメニュー","Main navigation")}">{"".join(links)}</nav></div></header>'''
+<nav id="main-menu" class="menu-drawer" aria-label="{t("メインメニュー","Main navigation")}">{"".join(links)}<div class="menu-extra"><a href="{self.href("capsule")}" data-event="cta/capsule">{ico("capsule")}{t("旅のカプセル","Photo Capsule")}</a></div></nav></div></header>'''
 
     def footer(self):
         t = self.t
@@ -333,6 +333,8 @@ class Page:
         if self.key=="contact": cfg["photoIds"]=list(self.by_id)
         assets = self.base + "assets/"
         capsule_assets = ""
+        if not self.route:
+            capsule_assets = f'<link rel="stylesheet" href="{assets}capsule/capsule.css">'
         if self.key == "capsule":
             capsule_assets = f'<link rel="stylesheet" href="{assets}capsule/capsule.css"><script defer src="{assets}capsule.js"></script>'
         doc_title = (title + " · " + BRAND) if title != BRAND else BRAND
@@ -404,8 +406,10 @@ class Page:
             latest=group["route"]==g["route"]
             caption="LATEST DROPS" if latest else label
             event="latest_drop" if latest else "feature/"+slug
+            months = self.editorial.get("featureMonths", {}).get(slug, []) if len(group["items"]) >= 3 else []
+            season = ",".join(map(str, months))
             img=self.image(photo,"(max-width:700px) 94vw, 355px",True)
-            card=f'<a class="drop-card" data-cover="{esc(photo["id"])}" data-event="{esc(event)}" href="{self.href(group["route"])}">{img}<div class="drop-copy"><p class="kicker" lang="en">{esc(caption)}</p><h2 lang="en">{esc(title)}</h2><p>{esc(sub)}</p>'+ (f'<small>{esc(ja)}</small>' if self.lang=="ja" else "")+f'</div><span class="drop-arrow">{ico("arrow")}</span></a>'
+            card=f'<a class="drop-card" data-months="{season}" data-cover="{esc(photo["id"])}" data-event="{esc(event)}" href="{self.href(group["route"])}">{img}<div class="drop-copy"><p class="kicker" lang="en">{esc(caption)}</p><h2 lang="en">{esc(title)}</h2><p>{esc(sub)}</p>'+ (f'<small>{esc(ja)}</small>' if self.lang=="ja" else "")+f'</div><span class="drop-arrow">{ico("arrow")}</span></a>'
             if latest: cards.insert(0,card)
             else: cards.append(card)
         if not any('data-event="latest_drop"' in card for card in cards) and g.get("photo"):
@@ -419,7 +423,12 @@ class Page:
         ordered = sorted(items, key=lambda p: (p.get("homeOrder") or float("inf"), not p.get("featured")))
         if home or self.route=="gallery":
             ranks={slug:i for i,slug in enumerate(self.editorial["order"])}
-            ordered.sort(key=lambda p:ranks.get(p["slug"],len(ranks)))
+            tiers = self.editorial.get("workTiers", {})
+            def placement(photo):
+                slug = photo["slug"]
+                tier = next((i for i,key in enumerate(("signature","editorial","captured")) if slug in tiers.get(key, [])), 1)
+                return tier, ranks.get(slug,len(ranks))
+            ordered.sort(key=placement)
         drop = self.drop_card(latest) if latest else ""
         if home:
             # The gallery owns the search index. Home only needs dimensions and ordering.
@@ -428,8 +437,16 @@ class Page:
             columns = [[], [], []]
             heights = [.78 if drop else 0, 0, 0]
             columns[0].append(drop)
+            promo = (f'<a class="capsule-edit" data-event="cta/capsule" href="{self.href("capsule")}">'
+                     f'<div class="mini-machine" aria-hidden="true">{self.capsule_machine()}</div>'
+                     f'<div class="capsule-edit-copy"><small>PHOTO CAPSULE</small><strong>{t("旅のカプセル","Photo Capsule")}</strong>'
+                     f'<span>{t("まだ知らない一枚に出会う。","Discover an unexpected moment.")}</span></div>{ico("arrow")}</a>')
             overflow = []
             for i, p in enumerate(ordered):
+                if i == min(5, len(ordered)-1):
+                    col = heights.index(min(heights))
+                    columns[col].append(promo)
+                    heights[col] += 1.15
                 tile = self.tile(p, i < 3, "home_photo/" + p["id"])
                 if i >= 30:
                     overflow.append(tile)
@@ -527,8 +544,7 @@ class Page:
 
     def home(self):
         t = self.t
-        buttons = self.button(self.href("capsule"),t("旅のカプセル","Photo Capsule"),"capsule",True,"cta/capsule")
-        body = f'''<section class="home-hero wrap"><p class="kicker">Aurora Crystal Gallery</p><h1 lang="en">The World <span class="hero-line">Through <em>My Lens.</em></span></h1><p class="hero-sub">{t("レンズ越しに見つける、世界のきらめき。","Connecting with the world through photography.")}</p><div class="hero-actions">{buttons}</div></section>'''
+        body = f'''<section class="home-hero wrap"><p class="kicker">Aurora Crystal Gallery</p><h1 lang="en">The World <span class="hero-line">Through <em>My Lens.</em></span></h1><p class="hero-sub">{t("レンズ越しに見つける、世界のきらめき。","Connecting with the world through photography.")}</p></section>'''
         body += self.explorer(self.photos, True)
         if self.stories:
             body+='<section class="wrap section journal"><p class="kicker">PHOTO JOURNAL</p><div class="journal-head"><h2>'+t("写真で旅する。","Journeys in photographs")+'</h2>'+self.button(self.href("stories"),t("すべて見る","All stories"))+'</div>'+self.journal_cards(self.stories[:3])+'</section>'
@@ -755,7 +771,8 @@ class Page:
             cards.append(self.card_link("work-with-me/"+code,self.l(labels),self.number(works),next((p for p in works if p["slug"]==self.editorial["services"].get(code)),next(iter(works),None))).replace("<a ",f'<a data-event="service_click/{code}" ',1))
         body+=self.section(t("ご相談内容から作品を探す","Explore by service"),'<div class="board-grid service-grid">'+"".join(cards)+'</div>')
         catalogue={p["slug"]:p for p in self.photos}
-        selected=[catalogue[slug] for slug in self.editorial["portfolio"] if slug in catalogue]
+        portfolio = self.editorial["portfolio"] or self.editorial.get("workTiers", {}).get("signature", [])
+        selected=[catalogue[slug] for slug in portfolio if slug in catalogue]
         if selected:
             tiles="".join(self.tile(p,event="portfolio_photo/"+p["id"]) for p in selected)
             body+=self.section(t("代表作品","Selected Works"),'<div class="portfolio-grid">'+tiles+'</div>')
@@ -999,21 +1016,28 @@ class Page:
         body+=self.section(t("このテーマで相談","Enquire about this service"),self.contact_actions(name))
         return self.shell(body,name,desc)
 
-    def capsule(self):
-        t=self.t
-        title=t("旅のカプセル","Photo Capsule")
-        desc=t("ハンドルを回すと、旅の写真がひとつ届きます。","Turn the handle to discover a photograph from a journey.")
-        turn=t("カプセルを回す","Turn the handle")
+    def capsule_machine(self, turn=""):
         photos = [p for p in self.photos if not p.get("sample")]
         covers = [next((p for p in photos if p["slug"]==slug),None) for slug in self.editorial["order"]]
-        covers = [p for p in covers if p] or photos
+        covers = list(dict.fromkeys(p["id"] for p in covers if p))
+        covers = [self.by_id[key] for key in covers] + [p for p in photos if p["id"] not in covers]
         slots = [(19,40,18,-14),(42,34,21,-17),(65,33,20,7),(80,41,19,10),(31,45,24,-11),(56,42,22,9),(48,50,21,-14),(71,48,22,14)]
         balls=""
         for i,(x,y,w,angle) in enumerate(slots):
             if not covers: break
             src=self.base+covers[i%len(covers)]["variants"][0]["path"]
             balls+=f'<span aria-hidden="true" class="globe-ball" style="left:{x}%;top:{y}%;width:{w}%;--tilt:{angle}deg;--delay:{i*24}ms"><img src="{esc(src)}" alt=""></span>'
-        machine=f'<div class="photo-capsule-machine" data-phase="idle"><img class="capsule-body" src="{self.base}assets/capsule/machine.webp" alt="" width="1024" height="1536">{balls}<button type="button" class="capsule-handle" aria-label="{turn}"></button><span class="capsule-prize" aria-hidden="true"><img class="prize-photo" alt=""><i class="capsule-top"></i><i class="capsule-bottom"></i></span></div>'
+        handle = (f'<button type="button" class="capsule-handle" aria-label="{esc(turn)}"></button>'
+                  if turn else '<span class="capsule-handle"></span>')
+        prize = '<span class="capsule-prize" aria-hidden="true"><img class="prize-photo" alt=""><i class="capsule-top"></i><i class="capsule-bottom"></i></span>' if turn else ""
+        return f'<div class="photo-capsule-machine" data-phase="idle"><img class="capsule-body" src="{self.base}assets/capsule/machine.webp" alt="" width="1024" height="1536">{balls}{handle}{prize}</div>'
+
+    def capsule(self):
+        t=self.t
+        title=t("旅のカプセル","Photo Capsule")
+        desc=t("ハンドルを回すと、旅の写真がひとつ届きます。","Turn the handle to discover a photograph from a journey.")
+        turn=t("カプセルを回す","Turn the handle")
+        machine=self.capsule_machine(turn)
         pool=[{"id":p["id"],"url":self.href("photos/"+p["slug"]),"title":self.l(p["title"]),"location":self.loc(p),"description":self.l(p["description"]),"thumb":self.base+p["variants"][0]["path"],"image":self.image(p,"(max-width:700px) 88vw, 390px",True)} for p in self.photos if not p.get("sample")]
         controls=f'<div class="capsule-console"><h1>{title}</h1><p>{desc}</p><p role="status" id="capsule-status"></p><button class="button primary" id="capsule-action">{turn}</button><div id="capsule-result" hidden><div id="capsule-image"></div><h2></h2><p></p><p class="capsule-description"></p><div class="button-row"><button type="button" class="button save-work" data-save="" id="capsule-save">{ico("bookmark")}<span></span></button><a class="button" id="capsule-detail">{t("作品を見る","View photo")}</a><a class="text-link" id="capsule-related">{t("関連作品へ","Related photographs")}</a></div></div></div>'
         body=f'<section class="wrap capsule-page"><div class="capsule-stage">{machine}{controls}</div></section><script type="application/json" id="capsule-data">{json_html(pool)}</script>'

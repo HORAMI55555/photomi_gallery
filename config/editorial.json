@@ -68,5 +68,22 @@
     "a-table-with-an-ocean-view",
     "the-marquee-after-dark",
     "northern-img4849"
-  ]
+  ],
+  "featureMonths": {
+    "levi": [
+      12,
+      1,
+      2
+    ],
+    "cancun": [
+      6,
+      7,
+      8
+    ]
+  },
+  "workTiers": {
+    "signature": [],
+    "editorial": [],
+    "captured": []
+  }
 }

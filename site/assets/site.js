@@ -30,6 +30,7 @@
     if (!remaining) {
       const current = img.currentSrc || img.src;
       const urls = img.srcset.split(",").map(part => part.trim().split(/\s+/)[0]).filter(Boolean);
+      if (img.getAttribute("src")) urls.push(img.src);
       remaining = [...new Set(urls.map(url => new URL(url,document.baseURI).href))].filter(url => url !== current);
       remaining.push(current);
       attempts.set(img,remaining);

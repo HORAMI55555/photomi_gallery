@@ -9,10 +9,16 @@
   const form = $("#filters");
   const grid = $("#gallery-results");
   const mobileDrop = $(".mobile-drop");
+  const capsuleCard = $(".capsule-edit");
   let drop = $(".drop-card");
   const options = $$(".feature-option");
   if (drop && options.length) {
-    const selection = history.state?.featureIndex ?? Math.floor(Math.random() * (options.length+1));
+    const cards = [drop, ...options.map(option => option.content.firstElementChild)];
+    const month = String(new Date().getMonth() + 1);
+    const indices = cards.map((card, index) => index);
+    const seasonal = indices.filter(index => cards[index].dataset.months?.split(",").includes(month));
+    const choices = seasonal.length && Math.random() < .25 ? seasonal : indices;
+    const selection = history.state?.featureIndex ?? choices[Math.floor(Math.random() * choices.length)];
     history.replaceState({...history.state,featureIndex:selection},"");
     if (selection && options[selection-1]) {
       const chosen = options[selection-1].content.firstElementChild.cloneNode(true);
@@ -102,7 +108,7 @@
     form.addEventListener("submit", () => { if (choice("q").value.trim()) tracked("search"); });
     $("#load-more").addEventListener("click", () => {
       const first = filteredPhotos[visibleCount];
-      visibleCount += 24;
+      visibleCount += pageSize;
       layout();
       tiles.get(first?.id)?.querySelector("a")?.focus({preventScroll:true});
       tracked("home_load_more");
@@ -280,7 +286,13 @@
       if (!showDrop || !small.matches) mobileDrop.replaceChildren();
       mobileDrop.hidden = !showDrop || !small.matches;
     }
-    for (const photo of filteredPhotos.slice(0, visibleCount)) {
+    const visible = filteredPhotos.slice(0, visibleCount);
+    for (const [index, photo] of visible.entries()) {
+      if (capsuleCard && index === Math.min(5, visible.length-1)) {
+        const col = heights.indexOf(Math.min(...heights));
+        fragments[col].append(capsuleCard);
+        heights[col] += 1.15;
+      }
       const tile = tiles.get(photo.id);
       if (!tile) continue;
       const column = heights.indexOf(Math.min(...heights));
