@@ -51,6 +51,9 @@ def recommendations(photos, root, weights, cache):
                 score += .08 * min(len(specific), 3)
                 if common & {"aurora", "rainbow", "cenote", "neon", "pink-wall"}:
                     score += .18
+                # An underwater animal can lead to coastal photographs through a shared sea tag.
+                if "sea" in common and "underwater" in facets[2] | axes[2]:
+                    score += .19
                 if score >= .34:
                     yield score,q["id"]
         result[p["id"]]=[pid for score,pid in nlargest(36,candidates())]

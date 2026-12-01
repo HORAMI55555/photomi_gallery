@@ -1,6 +1,7 @@
 [
   {
     "slug": "cancun",
+    "filterArea": {"ja": "カンクン", "en": "Cancún"},
     "kind": "trip",
     "title": {
       "ja": "カンクンとその周辺",
@@ -345,5 +346,161 @@
     ],
     "featureNewArrivals": true,
     "featureCover": "northern-img4727"
+  },
+  {
+    "slug": "japan",
+    "kind": "trip",
+    "title": {
+      "ja": "日本",
+      "en": "Japan"
+    },
+    "description": {
+      "ja": "日本の写真を集めた写真集。",
+      "en": "A collection of photographs from Japan."
+    },
+    "countries": [
+      "JP"
+    ],
+    "cover": "narita-departures"
+  },
+  {
+    "slug": "little-moments",
+    "kind": "trip",
+    "title": {
+      "ja": "小さな日常",
+      "en": "Little Moments"
+    },
+    "description": {
+      "ja": "小さな日常の写真を集めた写真集。",
+      "en": "A collection of photographs from Little Moments."
+    },
+    "countries": [],
+    "cover": "rabbit-curious-gaze"
+  },
+  {
+    "slug": "vietnam",
+    "kind": "trip",
+    "title": {
+      "ja": "ベトナム",
+      "en": "Vietnam"
+    },
+    "description": {
+      "ja": "ベトナムの写真を集めた写真集。",
+      "en": "A collection of photographs from Vietnam."
+    },
+    "countries": [
+      "VN"
+    ],
+    "cover": "danang-beach-night"
+  },
+  {
+    "slug": "mexico-journey",
+    "kind": "trip",
+    "title": {
+      "ja": "メキシコへの旅",
+      "en": "Mexico journey"
+    },
+    "description": {
+      "ja": "メキシコへの旅の写真を集めた写真集。",
+      "en": "A collection of photographs from Mexico journey."
+    },
+    "countries": [],
+    "cover": "flight-to-mexico-golden-light"
+  },
+  {
+    "slug": "mexico-city",
+    "kind": "trip",
+    "title": {
+      "ja": "メキシコシティ",
+      "en": "Mexico City"
+    },
+    "description": {
+      "ja": "メキシコシティの写真を集めた写真集。",
+      "en": "A collection of photographs from Mexico City."
+    },
+    "countries": [
+      "MX"
+    ],
+    "cover": "mexico-city-colorful-street"
+  },
+  {
+    "slug": "peniche",
+    "kind": "trip",
+    "title": {
+      "ja": "ペニシェ",
+      "en": "Peniche"
+    },
+    "description": {
+      "ja": "ペニシェの写真を集めた写真集。",
+      "en": "A collection of photographs from Peniche."
+    },
+    "countries": [
+      "PT"
+    ],
+    "cover": "peniche-hidden-blue"
+  },
+  {
+    "slug": "maceira",
+    "kind": "trip",
+    "title": {
+      "ja": "マセイラ",
+      "en": "Maceira"
+    },
+    "description": {
+      "ja": "マセイラの写真を集めた写真集。",
+      "en": "A collection of photographs from Maceira."
+    },
+    "countries": [
+      "PT"
+    ],
+    "cover": "maceira-footprints-in-gold"
+  },
+  {
+    "slug": "cebu",
+    "kind": "trip",
+    "title": {
+      "ja": "セブ",
+      "en": "Cebu"
+    },
+    "description": {
+      "ja": "セブの写真を集めた写真集。",
+      "en": "A collection of photographs from Cebu."
+    },
+    "countries": [
+      "PH"
+    ],
+    "cover": "cebu-giant-of-the-blue"
+  },
+  {
+    "slug": "monument-valley",
+    "kind": "trip",
+    "title": {
+      "ja": "モニュメントバレー",
+      "en": "Monument Valley"
+    },
+    "description": {
+      "ja": "モニュメントバレーの写真を集めた写真集。",
+      "en": "A collection of photographs from Monument Valley."
+    },
+    "countries": [
+      "US"
+    ],
+    "cover": "monument-valley-desert-dusk"
+  },
+  {
+    "slug": "grand-canyon",
+    "kind": "trip",
+    "title": {
+      "ja": "グランドキャニオン",
+      "en": "Grand Canyon"
+    },
+    "description": {
+      "ja": "グランドキャニオンの写真を集めた写真集。",
+      "en": "A collection of photographs from Grand Canyon."
+    },
+    "countries": [
+      "US"
+    ],
+    "cover": "grand-canyon-layers-of-time"
   }
 ]

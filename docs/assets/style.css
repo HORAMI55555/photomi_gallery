@@ -946,3 +946,10 @@ footer a { font-size: .83rem; }
   .head .wordmark {max-width:100%;height:auto}
   .capsule-edit > .icon {right:.5rem;bottom:.8rem;width:.85rem}
 }
+
+@media (max-width:700px) {
+  .capsule-edit-copy {padding-inline:.38rem}
+  .capsule-edit-copy:lang(ja) span {font-size:.69rem;letter-spacing:0}
+  .capsule-edit > .icon {top:.6rem;bottom:auto}
+  .mini-machine .photo-capsule-machine {height:94%;top:3%}
+}

@@ -540,9 +540,21 @@
       "ja": "フィンランド",
       "en": "Finland"
     },
+    "JP": {
+      "ja": "日本",
+      "en": "Japan"
+    },
     "MX": {
       "ja": "メキシコ",
       "en": "Mexico"
+    },
+    "PH": {
+      "ja": "フィリピン",
+      "en": "Philippines"
+    },
+    "PT": {
+      "ja": "ポルトガル",
+      "en": "Portugal"
     },
     "US": {
       "ja": "アメリカ合衆国",
@@ -554,6 +566,10 @@
         "米国",
         "アメリカ"
       ]
+    },
+    "VN": {
+      "ja": "ベトナム",
+      "en": "Vietnam"
     }
   },
   "moods": {
@@ -620,6 +636,26 @@
     "warm": {
       "ja": "温かみ",
       "en": "Warm"
+    },
+    "open": {
+      "ja": "開放的",
+      "en": "Open"
+    },
+    "anticipation": {
+      "ja": "期待感",
+      "en": "Anticipation"
+    },
+    "adorable": {
+      "ja": "可愛らしい",
+      "en": "Adorable"
+    },
+    "fresh": {
+      "ja": "爽やか",
+      "en": "Fresh"
+    },
+    "urban": {
+      "ja": "都会的",
+      "en": "Urban"
     }
   },
   "services": {

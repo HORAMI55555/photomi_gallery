@@ -1,4 +1,23 @@
 photo_id,slug,title_ja,title_en,country_code,capture_date,published_at,featured,sample,country_ja,country_en,city_ja,city_en,region_ja,region_en,trip_collection,capture_date_basis,pageview_ja,pageview_en
+ph-aacf0497feb1,lax-approach,空へ続く街角,A Skybound Street,US,2026-09-21,2026-12-01,0,0,アメリカ合衆国,United States,ロサンゼルス,Los Angeles,,,los-angeles,exif,/ja/photos/ph-aacf0497feb1/,/en/photos/ph-aacf0497feb1/
+ph-c315841b468b,narita-departures,旅が始まる場所,Where Journeys Begin,JP,2026-09-20,2026-12-01,0,0,日本,Japan,成田,Narita,,,japan,exif,/ja/photos/ph-c315841b468b/,/en/photos/ph-c315841b468b/
+ph-77ecb3974943,rabbit-curious-gaze,小さなまなざし,A Little Curious Gaze,,2026-08-10,2026-12-01,1,0,,,,,,,little-moments,exif,/ja/photos/ph-77ecb3974943/,/en/photos/ph-77ecb3974943/
+ph-93aaad0832a0,rabbit-whiskers,ひげの先の好奇心,Curiosity in Every Whisker,,2026-08-09,2026-12-01,0,0,,,,,,,little-moments,exif,/ja/photos/ph-93aaad0832a0/,/en/photos/ph-93aaad0832a0/
+ph-5b749cfc1dda,urban-night-lights,夜の街の向こう側,Beyond the City Lights,JP,,2026-12-01,0,0,日本,Japan,,,東京エリア,Tokyo Area,japan,,/ja/photos/ph-5b749cfc1dda/,/en/photos/ph-5b749cfc1dda/
+ph-c43ad2e79b10,danang-beach-night,波音と街の灯り,Where the Sea Meets City Lights,VN,,2026-12-01,0,0,ベトナム,Vietnam,ダナン,Da Nang,,,vietnam,,/ja/photos/ph-c43ad2e79b10/,/en/photos/ph-c43ad2e79b10/
+ph-c2f62159eeb0,bana-golden-bridge,空を支える手,Hands Holding the Sky,VN,,2026-12-01,1,0,ベトナム,Vietnam,ダナン,Da Nang,,,vietnam,,/ja/photos/ph-c2f62159eeb0/,/en/photos/ph-c2f62159eeb0/
+ph-083468c69bf5,hoian-lantern-boats,水面にほどける灯り,Lanterns on the Water,VN,,2026-12-01,1,0,ベトナム,Vietnam,ホイアン,Hoi An,,,vietnam,,/ja/photos/ph-083468c69bf5/,/en/photos/ph-083468c69bf5/
+ph-bfdc062c1817,flight-to-mexico-golden-light,雲の上の黄金色,Golden Light Above the Clouds,,,2026-12-01,1,0,,,,,,,mexico-journey,,/ja/photos/ph-bfdc062c1817/,/en/photos/ph-bfdc062c1817/
+ph-c61b55511993,mexico-city-colorful-street,街を彩るメキシコの午後,A Colorful Afternoon in Mexico City,MX,,2026-12-01,0,0,メキシコ,Mexico,メキシコシティ,Mexico City,,,mexico-city,,/ja/photos/ph-c61b55511993/,/en/photos/ph-c61b55511993/
+ph-8c17559ff074,peniche-hidden-blue,秘密の青,A Hidden Shade of Blue,PT,,2026-12-01,1,0,ポルトガル,Portugal,ペニシェ,Peniche,,,peniche,,/ja/photos/ph-8c17559ff074/,/en/photos/ph-8c17559ff074/
+ph-74171532e582,maceira-footprints-in-gold,黄金色の足跡,Footprints in Gold,PT,,2026-12-01,1,0,ポルトガル,Portugal,マセイラ,Maceira,,,maceira,,/ja/photos/ph-74171532e582/,/en/photos/ph-74171532e582/
+ph-52a5735439ca,maceira-blue-white-windmill,青と白の休日,A Day in Blue and White,PT,,2026-12-01,1,0,ポルトガル,Portugal,マセイラ,Maceira,,,maceira,,/ja/photos/ph-52a5735439ca/,/en/photos/ph-52a5735439ca/
+ph-240431276e66,cebu-giant-of-the-blue,青の世界を泳ぐ,Giant of the Blue,PH,,2026-12-01,1,0,フィリピン,Philippines,,,セブ,Cebu,cebu,,/ja/photos/ph-240431276e66/,/en/photos/ph-240431276e66/
+ph-0bd8ca429600,monument-valley-desert-dusk,大地が眠る前に,Before the Desert Sleeps,US,,2026-12-01,0,0,アメリカ合衆国,United States,,,モニュメントバレー,Monument Valley,monument-valley,,/ja/photos/ph-0bd8ca429600/,/en/photos/ph-0bd8ca429600/
+ph-ed8493605bbd,grand-canyon-layers-of-time,大地に刻まれた時間,Layers of Time,US,,2026-12-01,1,0,アメリカ合衆国,United States,,,グランドキャニオン,Grand Canyon,grand-canyon,,/ja/photos/ph-ed8493605bbd/,/en/photos/ph-ed8493605bbd/
+ph-e7c360b4a235,la-city-never-sleeps,眠らない街,The City That Never Sleeps,US,,2026-12-01,0,0,アメリカ合衆国,United States,ロサンゼルス,Los Angeles,,,los-angeles,,/ja/photos/ph-e7c360b4a235/,/en/photos/ph-e7c360b4a235/
+ph-31e8e67bcb37,where-the-light-falls,光が降る空,Where the Light Falls,US,,2026-12-01,0,0,アメリカ合衆国,United States,ロサンゼルス,Los Angeles,,,los-angeles,,/ja/photos/ph-31e8e67bcb37/,/en/photos/ph-31e8e67bcb37/
+ph-3f568ae1db8d,monument-valley-sea-of-stars,星に包まれる夜,Beneath a Sea of Stars,US,,2026-12-01,1,0,アメリカ合衆国,United States,,,モニュメントバレー,Monument Valley,monument-valley,,/ja/photos/ph-3f568ae1db8d/,/en/photos/ph-3f568ae1db8d/
 northern-img1178,northern-img1178,秋色の街に架かる虹,A Rainbow over Autumn,FI,,2026-11-30,1,0,フィンランド,Finland,トゥルク,Turku,,,turku,,/ja/photos/northern-img1178/,/en/photos/northern-img1178/
 northern-img4727,northern-img4727,雪の森に残る光,The Last Light of a Snowy Forest,FI,,2026-11-30,1,0,フィンランド,Finland,,,レヴィ,Levi,levi,,/ja/photos/northern-img4727/,/en/photos/northern-img4727/
 northern-img4718,northern-img4718,青に溶ける地平線,A Horizon in Blue,FI,,2026-11-30,0,0,フィンランド,Finland,,,レヴィ,Levi,levi,,/ja/photos/northern-img4718/,/en/photos/northern-img4718/

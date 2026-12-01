@@ -439,7 +439,7 @@ class Page:
             columns[0].append(drop)
             promo = (f'<a class="capsule-edit" data-event="cta/capsule" href="{self.href("capsule")}">'
                      f'<div class="mini-machine" aria-hidden="true">{self.capsule_machine()}</div>'
-                     f'<div class="capsule-edit-copy"><small>PHOTO CAPSULE</small><strong>{t("旅のカプセル","Photo Capsule")}</strong>'
+                     f'<div class="capsule-edit-copy"><small lang="en">PHOTO CAPSULE</small><strong>{t("旅のカプセル","Photo Capsule")}</strong>'
                      f'<span>{t("まだ知らない一枚に出会う。","Discover an unexpected moment.")}</span></div>{ico("arrow")}</a>')
             overflow = []
             for i, p in enumerate(ordered):
@@ -465,7 +465,12 @@ class Page:
                     f'<template id="more-photos">{"".join(overflow)}</template><div class="load-wrap"><button class="button" id="load-more" hidden>{t("もっと見る","Load more")}</button></div>'
                     f'<script type="application/json" id="explorer-data">{json_html(data)}</script></section>')
         countries = {p["country"]: self.tax["countries"][p["country"]] for p in items if p.get("country")}
-        cities = {p["city"]["en"]: p["city"] for p in items if p.get("city", {}).get("en")}
+        trip_areas = {c["slug"]: c["filterArea"] for c in self.collections if c.get("filterArea")}
+        def area(photo):
+            return next((label for label in (photo.get("city"), photo.get("region"), trip_areas.get(photo.get("trip")))
+                         if label and label.get("en")), {})
+        areas = {p["id"]: area(p) for p in items}
+        cities = {label["en"]: label for label in areas.values() if label}
         def select(name, label, choices):
             options = "".join(f'<option value="{esc(k)}">{esc(v)}</option>' for k, v in choices)
             return f'<label class="select-field">{esc(label)}<select name="{name}"><option value="">{t("すべて","All")}</option>{options}</select></label>'
@@ -494,7 +499,7 @@ class Page:
         locations = (select("area", t("地域","Region"), [("overseas",t("海外","Outside Japan")),("japan",t("日本国内","Japan"))])
                      + select("country", t("国","Country"), nations)
                      + select("trip", t("旅先・周辺エリア","Destination & surroundings"), [(k,v["en"]) for k,v in trips.items()])
-                     + select("city", t("撮影都市","Confirmed city"), places))
+                     + select("city", t("都市・エリア","City / Area"), places))
         all_tags = {tag: self.l(self.tax["tags"][tag]) for p in items for tag in p.get("tags", [])}
         all_tags.update({"custom:"+tag["en"]:self.l(tag) for p in items for tag in p.get("extraTags", [])})
         years = sorted({p["captureDate"][:4] for p in items if p.get("captureDate")}, reverse=True)
@@ -527,7 +532,7 @@ class Page:
             if g["kind"] in ("editorial", "trip"):
                 for photo in g["items"]:
                     collection_names[photo["id"]].extend(g["title"].values())
-        data = {"trips":trips, "aliases":self.tax.get("aliases",{}), "terms": {p["id"]:collection_names[p["id"]] for p in items}, "ids":[p["id"] for p in items],"homeOrder":[p["id"] for p in ordered],
+        data = {"trips":trips, "areas":areas, "aliases":self.tax.get("aliases",{}), "terms": {p["id"]:collection_names[p["id"]] for p in items}, "ids":[p["id"] for p in items],"homeOrder":[p["id"] for p in ordered],
                 "drop": bool(drop), "countries":countries,"categories":self.tax["categories"],"moods":self.tax["moods"],
                 "tags":self.tax["tags"],"photos":[{k:v for k,v in p.items() if k not in ("variants","exif","focalPoint")} for p in items]}
         save_view = f'<button type="button" class="chip favorites-toggle" data-favorites aria-pressed="false">{ico("bookmark")}{t("お気に入り","Favorites")}</button>'
@@ -1021,7 +1026,10 @@ class Page:
         covers = [next((p for p in photos if p["slug"]==slug),None) for slug in self.editorial["order"]]
         covers = list(dict.fromkeys(p["id"] for p in covers if p))
         covers = [self.by_id[key] for key in covers] + [p for p in photos if p["id"] not in covers]
-        slots = [(19,40,18,-14),(42,34,21,-17),(65,33,20,7),(80,41,19,10),(31,45,24,-11),(56,42,22,9),(48,50,21,-14),(71,48,22,14)]
+        # The back row sits higher inside the globe and is painted first.
+        slots = [(37,25,14,-14), (52,23,14,7), (66,27,15,-9),
+                 (24,34,16,-15), (43,34,18,11), (61,35,18,-9), (76,36,15,13),
+                 (20,42,16,-10), (34,45,21,-14), (51,42,21,8), (68,46,21,-11), (51,50,19,12)]
         balls=""
         for i,(x,y,w,angle) in enumerate(slots):
             if not covers: break

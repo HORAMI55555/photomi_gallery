@@ -141,9 +141,10 @@
     if (optionsSeen.has(key)) option.remove();
     else { option.value = key; optionsSeen.add(key); }
   }
+  const photoArea = photo => data.areas[photo.id];
   const searchIndex = new Map();
   for (const photo of photos) {
-    const terms = [photo.id, photo.slug, photo.country, ...(data.terms?.[photo.id] || []), ...values(data.countries[photo.country])];
+    const terms = [photo.id, photo.slug, photo.country, ...(data.terms?.[photo.id] || []), ...values(data.countries[photo.country]), ...values(photoArea(photo))];
     if (photo.country === "US") terms.push("USA", "United States of America", "米国");
     for (const key of ["title", "description", "alt", "city", "region", "place", "animal", "story"]) {
       terms.push(...values(photo[key]));
@@ -186,7 +187,8 @@
     const trip = choice("trip").value;
     const cities = new Map();
     for (const photo of inRegion) {
-      if ((!country || photo.country === country) && (!trip || trip === photo.trip) && photo.city?.en) cities.set(photo.city.en, photo.city.en);
+      const name = photoArea(photo)?.en;
+      if (name && (!country || photo.country === country) && (!trip || trip === photo.trip)) cities.set(name, name);
     }
     setOptions("city", cities, wantedCity);
   }
@@ -247,7 +249,7 @@
       state.motif.every(tag => photo.tags.includes(tag)) &&
       inArea(photo, state.area) &&
       (!state.country || photo.country === state.country) &&
-      (!state.city || photo.city?.en === state.city) &&
+      (!state.city || photoArea(photo)?.en === state.city) &&
       (!state.trip || photo.trip === state.trip) &&
       (!state.year || photo.captureDate?.startsWith(state.year)) &&
       (!state.tag || photoTags.get(photo.id).has(state.tag)) &&

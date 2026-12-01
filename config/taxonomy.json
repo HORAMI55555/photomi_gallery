@@ -1604,6 +1604,26 @@
     "warm": {
       "ja": "温かみ",
       "en": "Warm"
+    },
+    "open": {
+      "ja": "開放的",
+      "en": "Open"
+    },
+    "anticipation": {
+      "ja": "期待感",
+      "en": "Anticipation"
+    },
+    "adorable": {
+      "ja": "可愛らしい",
+      "en": "Adorable"
+    },
+    "fresh": {
+      "ja": "爽やか",
+      "en": "Fresh"
+    },
+    "urban": {
+      "ja": "都会的",
+      "en": "Urban"
     }
   },
   "services": {
@@ -1652,7 +1672,10 @@
       ]
     },
     "tags": {
-      "sea": ["ocean", "海"],
+      "sea": [
+        "ocean",
+        "海"
+      ],
       "aurora": [
         "Northern lights",
         "aurora borealis",
