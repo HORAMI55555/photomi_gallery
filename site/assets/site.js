@@ -71,6 +71,26 @@
     const caption = button.querySelector("span");
     if (caption) caption.textContent = label;
   }
+  const previous = history.state?.discovery;
+  let incoming = previous;
+  try {
+    const key="photomi.discovery";
+    const pending=JSON.parse(sessionStorage.getItem(key) || "null");
+    if (pending && pending.url===location.href) {
+      incoming=pending.event;
+      history.replaceState({...history.state, discovery:incoming},"");
+    }
+    sessionStorage.removeItem(key);
+  } catch {}
+  const more=document.getElementById("more-related");
+  if(more && history.state?.expanded) more.open=true;
+  document.addEventListener("click", e=>{
+    const link=e.target.closest('a[data-event^="discovery_click/"]');
+    if(!link)return;
+    history.replaceState({...history.state,expanded:!!more?.open,y:scrollY},"");
+    try{sessionStorage.setItem("photomi.discovery",JSON.stringify({url:link.href,from:location.href.split("?")[0],event:link.dataset.event}));}catch{}
+  });
+  if(history.state?.y)requestAnimationFrame(()=>scrollTo(0,history.state.y));
   const saveButtons = Array.from(document.querySelectorAll("[data-save]"));
   function refresh() {
     saveButtons.forEach(paint);
@@ -85,6 +105,8 @@
     if (saved) favorites.delete(id); else favorites.add(id);
     store(key, JSON.stringify(Array.from(favorites)));
     refresh();
+    const referral=button.closest(".photo-tile")?.querySelector('a[data-event^="discovery_click/"]')?.dataset.event || (id===cfg.workId ? incoming : "");
+    if(!saved && referral)event(referral.replace("discovery_click/","discovery_save/"));
     event((saved ? "favorite_remove/" : "favorite_add/") + id);
   });
   window.addEventListener("storage", e => {

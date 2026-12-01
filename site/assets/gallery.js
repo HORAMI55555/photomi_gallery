@@ -9,7 +9,17 @@
   const form = $("#filters");
   const grid = $("#gallery-results");
   const mobileDrop = $(".mobile-drop");
-  const drop = $(".drop-card");
+  let drop = $(".drop-card");
+  const options = $$(".feature-option");
+  if (drop && options.length) {
+    const selection = Math.floor(Math.random() * (options.length+1));
+    if (selection) {
+      const chosen = options[selection-1].content.firstElementChild.cloneNode(true);
+      drop.replaceWith(chosen);
+      drop = chosen;
+    }
+    options.forEach(template => template.remove());
+  }
   const isHome = explorer.dataset.home === "1";
   const lang = document.documentElement.lang;
   const ja = lang === "ja";
@@ -80,20 +90,20 @@
     const inRegion = photos.filter(photo => inArea(photo, choice("area").value));
     const countries = new Map();
     for (const photo of inRegion) {
-      if (photo.country) countries.set(photo.country, local(data.countries[photo.country]) || photo.country);
+      if (photo.country) countries.set(photo.country, data.countries[photo.country]?.en || photo.country);
     }
     setOptions("country", countries, wantedCountry);
     const country = choice("country").value;
     const availableTrips = new Map();
     const regionPhotos = inRegion.filter(photo => !country || country === photo.country);
     for (const photo of regionPhotos) {
-      if (photo.trip) availableTrips.set(photo.trip, local(data.trips[photo.trip]) || photo.trip);
+      if (photo.trip) availableTrips.set(photo.trip, data.trips[photo.trip]?.en || photo.trip);
     }
     setOptions("trip", availableTrips, wantedTrip);
     const trip = choice("trip").value;
     const cities = new Map();
     for (const photo of inRegion) {
-      if ((!country || photo.country === country) && (!trip || trip === photo.trip) && photo.city?.en) cities.set(photo.city.en, local(photo.city));
+      if ((!country || photo.country === country) && (!trip || trip === photo.trip) && photo.city?.en) cities.set(photo.city.en, photo.city.en);
     }
     setOptions("city", cities, wantedCity);
   }

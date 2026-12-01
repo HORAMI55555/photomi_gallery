@@ -1,0 +1,61 @@
+{
+  "order": [
+    "at-the-clear-waters-edge",
+    "a-shadow-on-pink",
+    "northern-img1178",
+    "stairway-to-the-ancient-sky",
+    "northern-img4727",
+    "terrace-in-the-sea-breeze",
+    "pink-at-the-crossing",
+    "northern-img4849",
+    "steps-in-every-color"
+  ],
+  "services": {
+    "hotels-resorts": "terrace-in-the-sea-breeze",
+    "tourism-destinations": "stairway-to-the-ancient-sky",
+    "brand-photography": "a-shadow-on-pink",
+    "photo-licensing": "northern-img4727",
+    "content-creation": "steps-in-every-color"
+  },
+  "features": [
+    [
+      "northern-light",
+      "northern-img4846",
+      "Finland",
+      "Where the Northern Lights Dance",
+      "オーロラが舞う空へ。",
+      "NORTHERN EDIT"
+    ],
+    [
+      "cancun",
+      "a-caribbean-day",
+      "Cancún",
+      "The Art of Blue",
+      "カリブ海が描く、青のグラデーション。",
+      "DESTINATION EDIT"
+    ],
+    [
+      "los-angeles",
+      "pink-at-the-crossing",
+      "Los Angeles",
+      "A City of Color & Light",
+      "街角で出会う光と色。",
+      "CITY EDIT"
+    ],
+    [
+      "levi",
+      "northern-img4727",
+      "Levi",
+      "Winter Wonderland",
+      "雪の森に残る光。",
+      "SEASONAL EDIT"
+    ]
+  ],
+  "similarityWeights": {
+    "subjects": 35,
+    "moods": 25,
+    "color": 20,
+    "tags": 15,
+    "place": 5
+  }
+}

@@ -43,7 +43,13 @@
           "en": "The forest in Levi takes on different colors at night. Warm light picks out the branches in the foreground while a green arc crosses the stars overhead."
         }
       }
-    ]
+    ],
+    "shortTitle": "Northern Light",
+    "listCover": "northern-img4846",
+    "deck": {
+      "ja": "雪の森と北の空をめぐる。",
+      "en": "Snowbound forests and northern skies."
+    }
   },
   {
     "slug": "cancun-colors-of-water",
@@ -96,6 +102,12 @@
     "heading": {
       "ja": "カンクンの旅",
       "en": "Cancún"
+    },
+    "shortTitle": "The Art of Blue",
+    "listCover": "a-turquoise-passage",
+    "deck": {
+      "ja": "水面にひろがるカリブ海の青。",
+      "en": "Shades of blue along the Caribbean coast."
     }
   },
   {
@@ -149,6 +161,12 @@
     "heading": {
       "ja": "ロサンゼルス",
       "en": "Los Angeles"
+    },
+    "shortTitle": "A City of Color & Light",
+    "listCover": "a-shadow-on-pink",
+    "deck": {
+      "ja": "街角に残る、光と色。",
+      "en": "A city seen through its colors."
     }
   }
 ]

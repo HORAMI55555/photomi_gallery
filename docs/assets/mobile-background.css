@@ -1,0 +1,25 @@
+/* Keep the ribbons at the sides throughout Safari toolbar transitions.
+   Paint the root canvas as well as the composited underlay for rubber-band frames. */
+@media (max-width: 700px) {
+  html {
+    --phone-sky: url("brand/aurora-portrait.webp");
+    --sky-height: 100vh;
+    --sky-top: max(80px, env(safe-area-inset-top, 0px));
+    --sky-bottom: max(112px, env(safe-area-inset-bottom, 0px));
+    --sky-span: calc(var(--sky-height) + var(--sky-top) + var(--sky-bottom));
+    background: #dfe3f7 var(--phone-sky) center top / 100% var(--sky-span) no-repeat;
+    overscroll-behavior-y: none;
+  }
+  @supports (height: 100lvh) {
+    html { --sky-height: 100lvh; }
+  }
+  body { background: transparent; min-height: var(--sky-height); }
+  .aurora-backdrop {
+    inset: calc(0px - var(--sky-top)) 0 auto;
+    height: var(--sky-span);
+    min-height: 0;
+    background: #dfe3f7 var(--phone-sky) center / 100% 100% no-repeat;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+}

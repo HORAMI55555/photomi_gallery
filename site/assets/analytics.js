@@ -76,12 +76,16 @@
     if (typeof name !== "string") return "";
     if (singleEvents.has(name)) return name;
     const [action, axis, value, state, ...rest] = name.split("/");
+    if (["discovery_click","discovery_save"].includes(action) && !rest.length &&
+        photoId.test(axis) && photoId.test(value) && /^(?:[1-9]|[12][0-9]|3[0-6])$/.test(state) &&
+        (axis===workId || value===workId)) return name;
     if (rest.length) return "";
     if (action === "filter_apply" && knownAxes.has(axis)) {
       const suffix = state === "on" || state === "off" ? "/" + state : "";
       return action + "/" + axis + "/" + publicOption(axis, value) + suffix;
     }
     if (photoActions.has(action) && photoId.test(axis) && value === undefined) return action + "/" + axis;
+    if (action === "feature" && /^[a-z0-9-]{1,60}$/.test(axis) && !value && Array.from(document.querySelectorAll(".drop-card")).some(a => a.dataset.event === name)) return name;
     if (action === "cta" && ["gallery", "capsule", "favorites"].includes(axis) && value === undefined) return name;
     if (action === "service_click" && services.has(axis) && value === undefined) return name;
     if (action === "share_click" && axis === workId && workId) return "share_click/" + workId;

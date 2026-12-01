@@ -1,5 +1,6 @@
 """Build the bilingual static site. Replace a complete staged tree on success."""
 
+from discovery import recommendations
 import contextlib
 import csv
 import fcntl
@@ -158,7 +159,7 @@ def home_alias(base):
 def not_found(base, cfg):
     url = html.escape(base or "./", quote=True)
     config=json.dumps({"route":"ja/404/","base":base,"endpoint":cfg["goatCounterEndpoint"]},ensure_ascii=True).replace("<","\\u003c")
-    return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>404 · PHOTOMI GALLERY</title><link rel="stylesheet" href="{url}assets/style.css"><script type="application/json" id="page-config">{config}</script><script defer src="{url}assets/analytics.js"></script></head><body data-page="404"><div class="aurora-backdrop" aria-hidden="true"></div><main class="wrap intro"><a href="{url}"><img class="error-brand" src="{url}assets/brand/photomi-header-lockup.webp" width="703" height="178" alt="PHOTOMI GALLERY"></a><p class="kicker">Page not found</p><h1>404</h1><p>ページが見つかりません。<br><span lang="en">This page could not be found.</span></p><div class="hero-actions"><a class="button" href="{url}ja/gallery/">ギャラリーへ</a><a class="button" href="{url}en/gallery/" lang="en">Open gallery</a></div></main></body></html>"""
+    return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>404 · PHOTOMI GALLERY</title><link rel="stylesheet" href="{url}assets/style.css"><link rel="stylesheet" href="{url}assets/mobile-background.css"><script type="application/json" id="page-config">{config}</script><script defer src="{url}assets/analytics.js"></script></head><body data-page="404"><div class="aurora-backdrop" aria-hidden="true"></div><main class="wrap intro"><a href="{url}"><img class="error-brand" src="{url}assets/brand/photomi-header-lockup.webp" width="703" height="178" alt="PHOTOMI GALLERY"></a><p class="kicker">Page not found</p><h1>404</h1><p>ページが見つかりません。<br><span lang="en">This page could not be found.</span></p><div class="hero-actions"><a class="button" href="{url}ja/gallery/">ギャラリーへ</a><a class="button" href="{url}en/gallery/" lang="en">Open gallery</a></div></main></body></html>"""
 
 
 def generate():
@@ -207,6 +208,7 @@ def generate():
         stories.append(s)
         story_slugs.add(s["slug"])
     ctx = {
+        "editorial":read(ROOT/"config/editorial.json"),
         "by_id": by_id,
         "groups": groups,
         "stories": stories,
@@ -215,6 +217,10 @@ def generate():
         "collections": cols,
         "photos": photos,
     }
+    color_path=PRIVATE/"palette-v1.json"
+    colors=read(color_path,{})
+    ctx["recommendations"]=recommendations(photos,media_root,ctx["editorial"]["similarityWeights"],colors)
+    if colors!=read(color_path,{}): save(color_path,colors)
     stage = Path(tempfile.mkdtemp(prefix=".photomi-stage-", dir=ROOT))
     out = Output(stage)
     cache = {}

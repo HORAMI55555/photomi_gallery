@@ -1,0 +1,4 @@
+.world-card { display:flex; flex-direction:column; overflow:hidden }
+.world-visual { min-height:0; aspect-ratio:1200/630 }
+.world-visual img { position:static;width:100%;height:auto;object-fit:contain }
+.world-copy { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.8rem 1rem;gap:.5rem }
