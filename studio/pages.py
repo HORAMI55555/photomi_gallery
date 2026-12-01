@@ -292,7 +292,7 @@ class Page:
         body,
         title,
         desc,
-        og="assets/brand/share.jpg",
+        og="assets/brand/crystal-share.jpg",
         obj=None,
         work=None,
         collection=False,
@@ -336,6 +336,9 @@ class Page:
         if self.key == "capsule":
             capsule_assets = f'<link rel="stylesheet" href="{assets}capsule/capsule.css"><script defer src="{assets}capsule.js"></script>'
         doc_title = (title + " · " + BRAND) if title != BRAND else BRAND
+        if not self.route:
+            doc_title = "PHOTOMI GALLERY | The World Through My Lens."
+            desc = self.t("世界中の写真と出会う、幻想的なフォトギャラリー。旅先、色彩、雰囲気から、あなたの心に残る一枚を見つけよう。","Discover the world through photography. Explore extraordinary destinations, colors and moments in an enchanting crystal-inspired gallery.")
         meta_extra = f'<meta property="og:url" content="{esc(canon)}">' if base else ""
         structured = obj or {
             "@type": (
@@ -440,8 +443,7 @@ class Page:
                     f'<form id="filters" class="discovery" role="search" method="get" action="{self.href("gallery")}">'
                     f'<div class="search-row"><div class="search-field"><button aria-label="{t("検索","Search")}">{ico("search")}</button>'
                     f'<input type="search" name="q" enterkeyhint="search" placeholder="{placeholder}" aria-label="{placeholder}"></div></div>'
-                    f'<div class="chip-strip"><button type="button" class="chip" data-order="curated" aria-pressed="true">{t("おすすめ","Recommended")}</button>'
-                    f'<button type="button" class="chip" data-order="new" aria-pressed="false">{t("新着","Latest")}</button></div></form>'
+                    '</form>'
                     f'<div class="mobile-drop"></div><div class="masonry" id="gallery-results">{cards}</div>'
                     f'<template id="more-photos">{"".join(overflow)}</template><div class="load-wrap"><button class="button" id="load-more" hidden>{t("もっと見る","Load more")}</button></div>'
                     f'<script type="application/json" id="explorer-data">{json_html(data)}</script></section>')
@@ -525,8 +527,7 @@ class Page:
 
     def home(self):
         t = self.t
-        buttons = (f'<a class="button primary" data-gallery-link data-event="cta/gallery" href="{self.href("gallery")}">{ico("grid")}{t("世界をのぞく","Explore Gallery")}</a>'
-                   + self.button(self.href("capsule"),t("旅のカプセル","Photo Capsule"),"capsule",False,"cta/capsule"))
+        buttons = self.button(self.href("capsule"),t("旅のカプセル","Photo Capsule"),"capsule",True,"cta/capsule")
         body = f'''<section class="home-hero wrap"><p class="kicker">Aurora Crystal Gallery</p><h1 lang="en">The World <span class="hero-line">Through <em>My Lens.</em></span></h1><p class="hero-sub">{t("レンズ越しに見つける、世界のきらめき。","Connecting with the world through photography.")}</p><div class="hero-actions">{buttons}</div></section>'''
         body += self.explorer(self.photos, True)
         if self.stories:
@@ -604,7 +605,7 @@ class Page:
             if cities:
                 intro += '<div class="tag-list">'+"".join(self.button(self.href(v["route"]),v["title"]["en"],"pin") for v in cities)+"</div>"
         body = '<div class="wrap">'+crumb+self.featured_panel(g["photo"],intro)+'</div>'+self.explorer(g["items"])
-        og = "share/"+g["photo"]["id"]+".jpg" if g["photo"] else "assets/brand/share.jpg"
+        og = "share/board-"+g["route"].replace("/","-")+".jpg" if g["photo"] else "assets/brand/crystal-share.jpg"
         return self.shell(body,title,description,og,collection=True)
 
     def share(self, event):
@@ -759,7 +760,7 @@ class Page:
             tiles="".join(self.tile(p,event="portfolio_photo/"+p["id"]) for p in selected)
             body+=self.section(t("代表作品","Selected Works"),'<div class="portfolio-grid">'+tiles+'</div>')
         body+=self.section(t("企画のご相談","Project enquiries"),self.contact_actions(),"enquiries")
-        return self.shell(body,self.nav("work-with-me"),desc)
+        return self.shell(body,self.nav("work-with-me"),desc,"share/work.jpg")
 
     def contact(self):
         if self.cfg.get("contactSubmitEndpoint") or self.cfg.get("contactFormUrl"):
@@ -1003,8 +1004,17 @@ class Page:
         title=t("旅のカプセル","Photo Capsule")
         desc=t("ハンドルを回すと、旅の写真がひとつ届きます。","Turn the handle to discover a photograph from a journey.")
         turn=t("カプセルを回す","Turn the handle")
-        machine=f'<div class="photo-capsule-machine" data-phase="idle"><img class="capsule-body" src="{self.base}assets/capsule/machine.webp" alt="" width="1122" height="1402"><span class="capsule-outlet" aria-hidden="true"></span><button type="button" class="capsule-handle" aria-label="{turn}"></button><span class="capsule-prize" aria-hidden="true"><i class="capsule-top"></i><i class="capsule-bottom"></i></span></div>'
-        pool=[{"id":p["id"],"url":self.href("photos/"+p["slug"]),"title":self.l(p["title"]),"location":self.loc(p),"image":self.image(p,"(max-width:700px) 88vw, 390px",True)} for p in self.photos if not p.get("sample")]
-        controls=f'<div class="capsule-console"><h1>{title}</h1><p>{desc}</p><p role="status" id="capsule-status"></p><button class="button primary" id="capsule-action">{turn}</button><div id="capsule-result" hidden><div id="capsule-image"></div><h2></h2><p></p><div class="button-row"><a class="button" id="capsule-detail">{t("作品を見る","View photo")}</a><a class="text-link" id="capsule-related">{t("関連作品へ","Related photographs")}</a></div></div></div>'
+        photos = [p for p in self.photos if not p.get("sample")]
+        covers = [next((p for p in photos if p["slug"]==slug),None) for slug in self.editorial["order"]]
+        covers = [p for p in covers if p] or photos
+        slots = [(19,40,18,-14),(42,34,21,-17),(65,33,20,7),(80,41,19,10),(31,45,24,-11),(56,42,22,9),(48,50,21,-14),(71,48,22,14)]
+        balls=""
+        for i,(x,y,w,angle) in enumerate(slots):
+            if not covers: break
+            src=self.base+covers[i%len(covers)]["variants"][0]["path"]
+            balls+=f'<span aria-hidden="true" class="globe-ball" style="left:{x}%;top:{y}%;width:{w}%;--tilt:{angle}deg;--delay:{i*24}ms"><img src="{esc(src)}" alt=""></span>'
+        machine=f'<div class="photo-capsule-machine" data-phase="idle"><img class="capsule-body" src="{self.base}assets/capsule/machine.webp" alt="" width="1024" height="1536">{balls}<button type="button" class="capsule-handle" aria-label="{turn}"></button><span class="capsule-prize" aria-hidden="true"><img class="prize-photo" alt=""><i class="capsule-top"></i><i class="capsule-bottom"></i></span></div>'
+        pool=[{"id":p["id"],"url":self.href("photos/"+p["slug"]),"title":self.l(p["title"]),"location":self.loc(p),"description":self.l(p["description"]),"thumb":self.base+p["variants"][0]["path"],"image":self.image(p,"(max-width:700px) 88vw, 390px",True)} for p in self.photos if not p.get("sample")]
+        controls=f'<div class="capsule-console"><h1>{title}</h1><p>{desc}</p><p role="status" id="capsule-status"></p><button class="button primary" id="capsule-action">{turn}</button><div id="capsule-result" hidden><div id="capsule-image"></div><h2></h2><p></p><p class="capsule-description"></p><div class="button-row"><button type="button" class="button save-work" data-save="" id="capsule-save">{ico("bookmark")}<span></span></button><a class="button" id="capsule-detail">{t("作品を見る","View photo")}</a><a class="text-link" id="capsule-related">{t("関連作品へ","Related photographs")}</a></div></div></div>'
         body=f'<section class="wrap capsule-page"><div class="capsule-stage">{machine}{controls}</div></section><script type="application/json" id="capsule-data">{json_html(pool)}</script>'
-        return self.shell(body,title,desc)
+        return self.shell(body,title,desc,"share/capsule.jpg")

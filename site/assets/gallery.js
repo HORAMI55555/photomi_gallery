@@ -93,24 +93,12 @@
     const cover = byId.get(drop?.dataset.cover);
     if (cover) recommended.push(cover);
     function homeView() {
-      const latest = new URLSearchParams(location.search).get("sort") === "new";
-      filteredPhotos = latest ? [...photos].sort((a,b) => (b.publishedAt || "").localeCompare(a.publishedAt || "")) : recommended;
-      showDrop = !latest && !!drop;
-      for (const b of $$("[data-order]")) b.setAttribute("aria-pressed", String((b.dataset.order === "new") === latest));
+      filteredPhotos = recommended;
+      showDrop = !!drop;
       visibleCount = Math.max(pageSize, history.state?.photomiCount || 0);
       layout();
       if (history.state?.photomiScroll) requestAnimationFrame(() => scrollTo(0,history.state.photomiScroll));
     }
-    for (const b of $$("[data-order]")) b.addEventListener("click", () => {
-      if (b.getAttribute("aria-pressed") === "true") return;
-      const url = new URL(location.href);
-      if (b.dataset.order === "new") url.searchParams.set("sort","new");
-      else url.searchParams.delete("sort");
-      history.pushState({featureIndex:history.state?.featureIndex},"",url);
-      document.dispatchEvent(new Event("photomi:filters"));
-      tracked("sort/"+b.dataset.order);
-      homeView();
-    });
     form.addEventListener("submit", () => { if (choice("q").value.trim()) tracked("search"); });
     $("#load-more").addEventListener("click", () => {
       const first = filteredPhotos[visibleCount];

@@ -55,7 +55,7 @@ def hashfile(path):
     return h.hexdigest()
 
 
-def og(image_path, title, credit="", brand=False):
+def og(image_path, title, credit="", brand=False, location=""):
     brand_dir = ROOT / "site/assets/brand"
     with Image.open(brand_dir / "aurora-desktop.webp") as sky:
         im = ImageOps.fit(sky.convert("RGB"), (1200, 630), centering=(0.5, 0.16))
@@ -66,10 +66,11 @@ def og(image_path, title, credit="", brand=False):
         mark = ImageOps.contain(logo.convert("RGBA"), (390, 106), Image.Resampling.LANCZOS)
         im.paste(mark, (37, 75), mark)
     with Image.open(image_path) as pic:
-        fit = ImageOps.contain(pic.convert("RGB"), (674, 544), method=Image.Resampling.LANCZOS)
+        fit = ImageOps.contain(pic.convert("RGBA"), (674, 544), method=Image.Resampling.LANCZOS)
     x, y = 846 - fit.width // 2, 315 - fit.height // 2
-    d.rounded_rectangle((x-5, y-5, x+fit.width+4, y+fit.height+4), radius=6, fill="#f6faff")
-    im.paste(fit, (x, y))
+    if fit.getchannel("A").getextrema()[0] == 255:
+        d.rounded_rectangle((x-5, y-5, x+fit.width+4, y+fit.height+4), radius=6, fill="#f6faff")
+    im.paste(fit, (x, y), fit)
     d.line((39, 227, 435, 227), fill="#91aec4", width=2)
     text = "The world through my lens." if brand else title
     font = serif(49)
@@ -91,7 +92,7 @@ def og(image_path, title, credit="", brand=False):
     if credit:
         d.text((36, 540), "SAMPLE / " + credit, font=sans(18), fill="#365771")
     else:
-        d.text((36, 540), "PHOTOMI GALLERY", font=sans(17), fill="#365771")
+        d.text((36, 540), location or "PHOTOMI GALLERY", font=sans(17), fill="#365771")
     data = io.BytesIO()
     im.save(data, "JPEG", quality=88, optimize=True)
     return data.getvalue()
@@ -136,17 +137,18 @@ class Output:
             else:
                 path.write_bytes(data)
 
-    def image(self, rel, source, title, credit, cache, prior, brand=False):
+    def image(self, rel, source, title, credit, cache, prior, brand=False, location=""):
         stamp = "|".join([CARD_VERSION, hashfile(source), title, credit, str(brand)])
+        if location: stamp += "|" + location
         cache[rel] = stamp
         if prior.get(rel) == stamp and (DOCS / rel).exists():
             self.put(rel, source=DOCS / rel)
         else:
-            self.put(rel, og(source, title, credit, brand))
+            self.put(rel, og(source, title, credit, brand, location))
 
 
 def home_alias(base):
-    doc = """<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PHOTOMI GALLERY · The world through my lens.</title><meta name="description" content="旅と自然の写真ギャラリー。Travel and nature photography."><meta property="og:title" content="PHOTOMI GALLERY"><meta property="og:description" content="The world through my lens. レンズ越しに見つける、世界のきらめき。"><meta property="og:image" content="BASEassets/brand/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="assets/brand/icon-32.png"><link rel="canonical" href="BASEja/"><link rel="alternate" hreflang="ja" href="BASEja/"><link rel="alternate" hreflang="en" href="BASEen/"><link rel="alternate" hreflang="x-default" href="BASE"><script src="assets/entry.js"></script></head><body><main><h1>PHOTOMI GALLERY</h1><p>The world through my lens.</p><a href="ja/" lang="ja">日本語</a> · <a href="en/" lang="en">English</a></main></body></html>"""
+    doc = """<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PHOTOMI GALLERY | The World Through My Lens.</title><meta name="description" content="世界中の写真と出会う、幻想的なフォトギャラリー。旅先、色彩、雰囲気から、あなたの心に残る一枚を見つけよう。"><meta property="og:title" content="PHOTOMI GALLERY | The World Through My Lens."><meta property="og:description" content="世界中の写真と出会う、幻想的なフォトギャラリー。旅先、色彩、雰囲気から、あなたの心に残る一枚を見つけよう。"><meta property="og:image" content="BASEassets/brand/crystal-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="ja_JP"><meta property="og:site_name" content="PHOTOMI GALLERY"><link rel="apple-touch-icon" href="assets/brand/icon-180.png"><link rel="icon" href="assets/brand/icon-32.png"><link rel="canonical" href="BASEja/"><link rel="alternate" hreflang="ja" href="BASEja/"><link rel="alternate" hreflang="en" href="BASEen/"><link rel="alternate" hreflang="x-default" href="BASE"><script src="assets/entry.js"></script></head><body><main><h1>PHOTOMI GALLERY</h1><p>The world through my lens.</p><a href="ja/" lang="ja">日本語</a> · <a href="en/" lang="en">English</a></main></body></html>"""
     if not base:
         doc = doc.replace(
             "<title>", '<meta name="robots" content="noindex, follow"><title>'
@@ -246,7 +248,17 @@ def generate():
                 p.get("credit", {}).get("name", ""),
                 cache,
                 prior,
+                location=" · ".join(dict.fromkeys(v for v in (p.get("place",{}).get("en"),p.get("city",{}).get("en"),p.get("region",{}).get("en"),tax["countries"].get(p.get("country"),{}).get("en")) if v)),
             )
+        for route,g in groups.items():
+            if g["photo"]:
+                out.image("share/board-"+route.replace("/","-")+".jpg",media_root/g["photo"]["variants"][-1]["path"],g["title"]["en"],"",cache,prior)
+        out.image("share/capsule.jpg",ROOT/"site/assets/capsule/machine.webp","Photo Capsule","",cache,prior)
+        selected = next((p for slug in ctx["editorial"]["portfolio"] for p in photos if p["slug"]==slug),None)
+        if selected:
+            out.image("share/work.jpg",media_root/selected["variants"][-1]["path"],"Work with PHOTOMI","",cache,prior)
+        else:
+            out.put("share/work.jpg",source=ROOT/"site/assets/brand/crystal-share.jpg")
         for story in stories:
             src = by_id[story["cover"]]
             out.image("share/story-" + story["slug"] + ".jpg", media_root / src["variants"][-1]["path"],

@@ -13,7 +13,7 @@
   try { previous = localStorage.getItem("photomi.lastCapsule") || ""; } catch {}
   function control(next, caption, locked) {
     state = next;
-    handle.disabled = locked || next === "ready";
+    handle.disabled = locked;
     action.setAttribute("aria-disabled", String(locked));
     action.textContent = caption;
   }
@@ -21,25 +21,25 @@
   function draw() {
     if (!["idle", "revealed"].includes(state) || !pool.length) return;
     action.focus({preventScroll:true});
+    const repeat = state === "revealed";
+    const eligible = pool.length > 1 ? pool.filter(p => p.id !== previous) : pool;
+    const photo = eligible[Math.floor(Math.random() * eligible.length)];
+    machine.querySelector(".prize-photo").src = photo.thumb;
     result.hidden = true;
     control("turning", turn, true);
     machine.dataset.phase = "turning";
     status.textContent = ja ? "ハンドルが回っています。" : "The handle is turning.";
-    window.photomiEvent?.("capsule_draw");
+    window.photomiEvent?.(repeat ? "capsule_redraw" : "capsule_draw");
     later(() => {
       machine.dataset.phase = "dispensing";
       later(() => {
-        status.textContent = ja ? "カプセルが届きました。" : "Your capsule is ready.";
-        control("ready", ja ? "カプセルを開ける" : "Open capsule", false);
+        reveal(photo);
       }, 700);
     }, 850);
   }
-  function openPrize() {
-    if (state !== "ready") return;
-    control("opening", action.textContent, true);
+  function reveal(photo) {
+    control("opening", turn, true);
     machine.dataset.phase = "opening";
-    const eligible = pool.length > 1 ? pool.filter(p => p.id !== previous) : pool;
-    const photo = eligible[Math.floor(Math.random() * eligible.length)];
     previous = photo.id;
     try { localStorage.setItem("photomi.lastCapsule", previous); } catch {}
     later(() => {
@@ -52,17 +52,22 @@
         link.href = photo.url + (key === "related" ? "#related" : "");
         link.dataset.event = "capsule_" + key + "/" + photo.id;
       }
+      result.querySelector(".capsule-description").textContent = photo.description;
+      const save = document.getElementById("capsule-save");
+      save.dataset.save = photo.id;
+      save.dataset.title = photo.title;
+      document.dispatchEvent(new Event("photomi:capsule-result"));
       result.hidden = false;
       status.textContent = photo.title;
       document.getElementById("capsule-detail").focus({preventScroll:true});
       result.scrollIntoView({block:"nearest",behavior:motion.matches ? "instant" : "smooth"});
       window.photomiEvent?.("capsule_open/" + photo.id);
-      control("revealed", ja ? "もう一度回す" : "Try again", false);
+      control("revealed", ja ? "もう一度回す" : "Spin again", false);
     }, 550);
   }
   handle.addEventListener("click", draw);
-  action.addEventListener("click", () => state === "ready" ? openPrize() : draw());
-  machine.querySelector(".capsule-prize").addEventListener("click", openPrize);
+  action.addEventListener("click", draw);
+
   window.addEventListener("pagehide", () => {
     clearTimeout(timer);
     machine.dataset.phase = "idle";

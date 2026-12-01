@@ -143,3 +143,13 @@
   .photo-capsule-machine[data-phase="opening"] .capsule-top { transform: translate(-15%, -35%) rotate(-17deg); }
   .photo-capsule-machine[data-phase="opening"] .capsule-bottom { transform: translate(6%, 5%) rotate(6deg); }
 }
+.photo-capsule-machine {aspect-ratio:2/3}
+.globe-ball {position:absolute;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;transform:translate(-50%,-50%) rotate(var(--tilt));border-radius:50%;border:1px solid #fff9;background:radial-gradient(circle at 30% 16%,#fff9,transparent 26%),linear-gradient(145deg,#b9effaa8,#e6d8f3eb 53%,#c3e1fbbd);box-shadow:inset 0 -3px 6px #af9ac7b0,inset 1px 2px 4px white,0 1px 3px #806e994d}
+.globe-ball img,.prize-photo {width:65%;height:46%;object-fit:cover;border:2px solid #fff9;border-radius:2px}
+.globe-ball::after {content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(164deg,transparent 54%,#fff9 55%,#e6cef57a 57%,transparent 61%)}
+[data-phase="turning"] .globe-ball {animation:tumble .62s var(--delay) ease-in-out alternate}
+@keyframes tumble {45%{transform:translate(-47%,-59%) rotate(calc(var(--tilt) + 13deg))}}
+.prize-photo {position:absolute;z-index:1;top:28%;left:18%;transform:rotate(-9deg)}
+.photo-capsule-machine .capsule-handle {left:50%;top:64.5%;width:33%}
+.capsule-prize {bottom:11%;width:22%}
+@media(prefers-reduced-motion:reduce){[data-phase="turning"] .globe-ball{animation:none}}

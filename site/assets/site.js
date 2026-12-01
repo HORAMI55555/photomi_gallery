@@ -3,6 +3,62 @@
   const cfg = JSON.parse(document.querySelector("#page-config").textContent);
   const lang = document.documentElement.lang;
   const ja = lang === "ja";
+  // Explicit columns keep lazy images in ordinary flow, including Safari history restores.
+  const narrow = matchMedia("(max-width:700px)");
+  for (const feed of document.querySelectorAll(".related-feed")) {
+    const tiles = Array.from(feed.children);
+    function arrange() {
+      const count = narrow.matches ? 2 : 3;
+      const heights = Array(count).fill(0);
+      const columns = heights.map(() => Object.assign(document.createElement("div"),{className:"masonry-col"}));
+      for (const tile of tiles) {
+        const img = tile.querySelector("img");
+        const col = heights.indexOf(Math.min(...heights));
+        columns[col].append(tile);
+        heights[col] += Number(img.getAttribute("height")) / Number(img.getAttribute("width")) + .045;
+      }
+      feed.replaceChildren(...columns);
+      feed.classList.add("arranged");
+    }
+    arrange();
+    narrow.addEventListener("change",arrange);
+  }
+  const attempts = new WeakMap();
+  function recover(img) {
+    if (!img.matches?.("img[srcset],img[data-recover]")) return;
+    let remaining = attempts.get(img);
+    if (!remaining) {
+      const current = img.currentSrc || img.src;
+      const urls = img.srcset.split(",").map(part => part.trim().split(/\s+/)[0]).filter(Boolean);
+      remaining = [...new Set(urls.map(url => new URL(url,document.baseURI).href))].filter(url => url !== current);
+      remaining.push(current);
+      attempts.set(img,remaining);
+      img.dataset.recover = "";
+      img.removeAttribute("srcset");
+    }
+    if (remaining.length) { img.src = remaining.shift(); return; }
+    img.hidden = true;
+    const tile = img.closest(".photo-tile");
+    if (tile) tile.hidden = true;
+    else if (img.alt) img.after(document.createTextNode(img.alt));
+  }
+  document.addEventListener("error",e => recover(e.target),true);
+  function checkImages() {
+    document.querySelectorAll("img[srcset]").forEach(img => {
+      if (img.complete && !img.naturalWidth) recover(img);
+    });
+  }
+  checkImages();
+  window.addEventListener("pageshow",checkImages);
+  if ("IntersectionObserver" in window) {
+    const nearby = new IntersectionObserver(entries => {
+      for (const {target,isIntersecting} of entries) if (isIntersecting) {
+        target.loading = "eager";
+        nearby.unobserve(target);
+      }
+    },{rootMargin:"420px"});
+    document.querySelectorAll(".related-feed img").forEach(img => nearby.observe(img));
+  }
   const params = new URLSearchParams(location.search);
   function store(key, value) {
     try {
@@ -99,6 +155,10 @@
     document.dispatchEvent(new Event("photomi:favorites"));
   }
   saveButtons.forEach(paint);
+  document.addEventListener("photomi:capsule-result",() => {
+    const button = document.getElementById("capsule-save");
+    if (button) paint(button);
+  });
   document.addEventListener("click", e => {
     const button = e.target.closest("[data-save]");
     if (!button) return;

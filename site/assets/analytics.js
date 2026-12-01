@@ -52,7 +52,7 @@
 
   const knownAxes = new Set(["area", "country", "city", "cat", "subject", "mood", "tag", "year", "collection", "destination", "trip", "favorites", "motif"]);
   const singleEvents = new Set(["search", "filter_reset", "filter_remove", "surprise_me", "latest_drop",
-    "instagram_click", "work_click", "story_share", "inquiry_click", "share_click", "capsule_draw", "home_load_more", "portfolio_view"]);
+    "instagram_click", "work_click", "story_share", "inquiry_click", "share_click", "capsule_draw", "capsule_redraw", "home_load_more", "portfolio_view"]);
   const photoActions = new Set(["favorite_add", "favorite_remove", "capsule_open", "capsule_detail", "capsule_related", "related_click", "home_photo", "portfolio_photo", "photo_details", "journal_click"]);
   const services = new Set(["hotels-resorts", "tourism-destinations", "brand-photography", "photo-licensing", "content-creation"]);
   const referrer = referral();
