@@ -336,6 +336,14 @@ class Page:
         capsule_assets = ""
         if not self.route:
             capsule_assets = f'<link rel="stylesheet" href="{assets}capsule/capsule.css">'
+        if self.key == "contact" and not (self.cfg.get("contactSubmitEndpoint") or self.cfg.get("contactFormUrl")):
+            capsule_assets = f'<link rel="stylesheet" href="{assets}contact.css"><script defer src="{assets}contact.js"></script>'
+            cfg["enquiryPhotos"] = {
+                p["id"]: {"title": self.l(p["title"]), "place": self.loc(p),
+                          "thumb": self.base + p["variants"][0]["path"], "alt": self.l(p["alt"]),
+                          "url": self.href("photos/"+p["slug"])}
+                for p in self.photos
+            }
         if self.key == "capsule":
             capsule_assets = f'<link rel="stylesheet" href="{assets}capsule/capsule.css"><script defer src="{assets}capsule.js"></script>'
         doc_title = (title + " · " + BRAND) if title != BRAND else BRAND
@@ -691,9 +699,9 @@ class Page:
         journal=(f'<a class="story-note" data-event="journal_click/{p["id"]}" href="{self.href("stories/"+article["slug"])}"><small>PHOTO JOURNAL</small><span>{esc(self.l(article["title"]))}</span><span>{t("この旅の物語を読む","Read the story")} →</span></a>' if article else "")
         extra=esc(self.l(p.get("story")))
         if trip: extra+=self.button(self.href(trip["route"]),trip["title"]["en"],"pin")
-        extra+=self.button(self.href("contact")+"?photo="+p["id"],t("写真の利用を相談","Image licensing"),"mail",False,"inquiry_click/photo")
+        enquire=self.button(self.href("contact")+"?photo="+p["id"]+"&service=photo-licensing",t("この写真の利用を相談する","Enquire about this photograph"),"mail",False,"inquiry_click/photo")
         right=('<div class="photo-actions button-row">'+self.favorite_button(p)+self.share("share_click/"+p["id"])+'</div><p id="share-status" role="status"></p>'
-               +f'<h1>{esc(title)}</h1><p class="kicker">{esc(loc)}</p><p>{esc(desc)}</p>{tag_html}{info}{journal}')
+               +f'<h1>{esc(title)}</h1><p class="kicker">{esc(loc)}</p><p>{esc(desc)}</p>{tag_html}{info}{journal}{enquire}')
         img = self.image(p,"(max-width:700px) 93vw, (max-width:1200px) 58vw, 620px",True)
         href = self.base + p["variants"][-1]["path"]
         art = f'<div class="art-panel glass"><a class="art-image" id="open-light" href="{href}" aria-label="{t("写真を拡大","Enlarge photograph")}">{img}</a><div class="art-controls">{controls(False)}</div></div>'
@@ -793,9 +801,30 @@ class Page:
     def contact(self):
         if self.cfg.get("contactSubmitEndpoint") or self.cfg.get("contactFormUrl"):
             return self.form_contact()
-        desc=self.t("撮影・写真提供・コラボレーションのご相談。","Photography, licensing and collaborations.")
-        body=self.intro("",self.nav("contact"),desc)+self.section(self.t("ご相談をお寄せください","Tell us about your project"),self.contact_actions())
-        return self.shell(body,self.nav("contact"),desc)
+        t = self.t
+        desc = t("撮影・写真提供・ブランドコラボレーションのご相談を承ります。",
+                 "Photography, image licensing and creative collaborations.")
+        email = esc(self.cfg["contactEmail"])
+        services = {**self.tax["services"], **self.tax.get("additionalEnquiryServices", {})}
+        tags = "".join(f'<button type="button" data-service="{esc(code)}" aria-pressed="false">{esc(self.l(name))}</button>'
+                       for code, name in services.items())
+        def method(href, icon, label, subtitle, action, attrs=""):
+            return (f'<a class="enquiry-method" href="{esc(href)}" data-event="inquiry_click/{action}" {attrs}>'
+                    f'{ico(icon)}<span><b>{esc(label)}</b><small lang="en">{esc(subtitle)}</small></span>{ico("arrow")}</a>')
+        mail = method("mailto:"+self.cfg["contactEmail"], "mail", t("メールで相談する","Email us"),
+                      "Photography & Business Enquiries", "email", 'id="enquiry-mail"')
+        instagram = method("https://ig.me/m/photomi.camera25", "instagram", t("Instagramで相談する","Message on Instagram"),
+                           "@photomi.camera25", "instagram", 'target="_blank" rel="noopener noreferrer"')
+        subtitle = '<p class="enquiry-sub">美しい瞬間を、次の物語へ。</p>' if self.lang=="ja" else ""
+        body = f'''<article class="enquiry">
+<header class="enquiry-hero"><p class="kicker">{self.nav("contact")}</p><h1 lang="en">Let's Create <i>Together.</i></h1>{subtitle}<p>{esc(desc)}</p></header>
+<section id="enquiry-photo" hidden><img alt=""><div><small class="kicker" lang="en">SELECTED PHOTOGRAPH</small><h2></h2><p></p><a>{t("作品ページに戻る","Back to photograph")} →</a></div></section>
+<section class="enquiry-channels"><h2 lang="en">Get in Touch</h2><div class="enquiry-methods">{mail}{instagram}</div>
+<div class="enquiry-tools"><span id="enquiry-address">{email}</span><button id="copy-address" aria-label="{t("メールアドレスをコピー","Copy email address")}" data-event="inquiry_click/copy">{ico("copy")}</button>
+<button hidden id="copy-photo" data-event="inquiry_click/copy">{ico("copy")}{t("作品情報をコピー","Copy photo details")}</button></div>
+<p id="enquiry-status" role="status"></p><textarea id="enquiry-manual" aria-label="{t("コピーする内容","Text to copy")}" readonly hidden></textarea></section>
+<section class="enquiry-services"><h2 class="kicker" lang="en">OPEN FOR COLLABORATIONS</h2><div>{tags}</div></section></article>'''
+        return self.shell(body, self.nav("contact"), desc)
 
     def form_contact(self):
         t = self.t

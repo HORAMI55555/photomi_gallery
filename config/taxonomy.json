@@ -1630,6 +1630,10 @@
       "en": "Powerful"
     }
   },
+  "additionalEnquiryServices": {
+    "animals-nature": {"ja": "動物・自然撮影", "en": "Animal & Nature Photography"},
+    "pets": {"ja": "ペット撮影", "en": "Pet Photography"}
+  },
   "services": {
     "hotels-resorts": {
       "ja": "ホテル・リゾート",
