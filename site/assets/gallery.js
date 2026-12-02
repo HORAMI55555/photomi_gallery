@@ -9,26 +9,57 @@
   const form = $("#filters");
   const grid = $("#gallery-results");
   const capsuleCard = $(".capsule-edit");
-  const candidates = $$(".feature-option").map(template => template.content.firstElementChild);
+  const candidates = $$(".feature-option")
+    .map(template => template.content?.querySelector(".drop-card"))
+    .filter(Boolean);
   const drops = [];
+  const recentKey = "photomi.recentDrops";
+  const slotRanges = [[0, 3], [9, 15], [20, 27]];
+  function fits(card) {
+    return !drops.some(other => ["feature", "theme", "members", "cover"].some(
+      key => card.dataset[key] && card.dataset[key] === other.dataset[key]
+    ));
+  }
+  function saveHistory(patch) {
+    try { history.replaceState({...history.state, ...patch}, ""); } catch {}
+  }
+  let slots = [];
   if (candidates.length) {
-    const month = String(new Date().getMonth() + 1);
-    const latest = candidates.find(card => card.dataset.theme === "latest-drops");
-    const previous = history.state?.photomiDrops;
-    const restored = Array.isArray(previous) && previous.map(id => candidates.find(card => card.dataset.feature === id));
-    if (restored?.length && restored.every(Boolean)) {
-      drops.push(...restored);
-    } else {
-      if (latest && Math.random() < .45) drops.push(latest);
-      while (drops.length < 3) {
-        const unused = candidates.filter(card => !drops.some(d => d === card || d.dataset.theme === card.dataset.theme || d.dataset.members === card.dataset.members || d.dataset.cover === card.dataset.cover));
-        if (!unused.length) break;
-        const seasonal = unused.filter(card => card.dataset.months.split(",").includes(month));
-        const choices = seasonal.length && Math.random() < .25 ? seasonal : unused;
-        drops.push(choices[Math.floor(Math.random() * choices.length)]);
+    const state = history.state;
+    const ids = state?.photomiDrops;
+    const restored = Array.isArray(ids)
+      && ids.length > 0 && ids.length <= slotRanges.length
+      && ids.every(id => candidates.some(card => card.dataset.feature === id));
+    if (restored) {
+      for (const id of ids) {
+        const card = candidates.find(card => card.dataset.feature === id);
+        if (fits(card)) drops.push(card);
       }
+    } else {
+      let recent = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem(recentKey) || "[]");
+        if (Array.isArray(saved)) recent = saved;
+      } catch {}
+      const month = String(new Date().getMonth() + 1);
+      while (drops.length < slotRanges.length) {
+        const eligible = candidates.filter(fits);
+        if (!eligible.length) break;
+        const fresh = eligible.filter(card => !recent.includes(card.dataset.feature));
+        const pool = fresh.length ? fresh : eligible;
+        const latest = !drops.length && pool.find(card => card.dataset.theme === "latest-drops");
+        const seasonal = pool.filter(card => card.dataset.months?.split(",").includes(month));
+        const choices = seasonal.length && Math.random() < .25 ? seasonal : pool;
+        drops.push(latest && Math.random() < .45 ? latest : choices[Math.floor(Math.random() * choices.length)]);
+      }
+      try { localStorage.setItem(recentKey, JSON.stringify(drops.map(card => card.dataset.feature))); } catch {}
     }
-    history.replaceState({...history.state, photomiDrops: drops.map(card => card.dataset.feature)}, "");
+    slots = slotRanges.map(([first, last], i) => {
+      const saved = restored ? state.photomiDropSlots?.[i] : undefined;
+      return Number.isInteger(saved) && saved >= first && saved <= last
+        ? saved : first + Math.floor(Math.random() * (last - first + 1));
+    });
+    saveHistory({photomiDrops: drops.map(card => card.dataset.feature), photomiDropSlots: slots});
   }
   const isHome = explorer.dataset.home === "1";
   const lang = document.documentElement.lang;
@@ -64,7 +95,7 @@
   let openButton = null;
 
   function rememberList() {
-    history.replaceState({...history.state, photomiCount:visibleCount, photomiScroll:window.scrollY}, "");
+    saveHistory({photomiCount:visibleCount, photomiScroll:window.scrollY});
     try {
       sessionStorage.setItem("photomi.list", JSON.stringify({url:location.href, count:visibleCount, y:window.scrollY, ids:filteredPhotos.map(p => p.slug)}));
     } catch {}
@@ -77,9 +108,10 @@
     } catch {}
   }
   grid.addEventListener("click", event => {
-    if (event.target.closest(".photo-tile a")) rememberList();
+    if (event.target.closest(".photo-tile a, .drop-card, .capsule-edit")) rememberList();
   });
-  small.addEventListener("change", layout);
+  if (small.addEventListener) small.addEventListener("change", layout);
+  else small.addListener(layout);
   restoreList();
 
   if (isHome) {
@@ -279,11 +311,6 @@
     const fragments = Array.from({length: n}, () => document.createDocumentFragment());
     const heights = Array(n).fill(0);
     const visible = filteredPhotos.slice(0, visibleCount);
-    const positions = [0, 9, 20].map((start, i) => start + Math.floor(Math.random() * [4, 7, 8][i]));
-    const slots = history.state?.photomiDropSlots || positions;
-    if (drops.length && !history.state?.photomiDropSlots) {
-      history.replaceState({...history.state, photomiDropSlots: slots}, "");
-    }
     for (const [index, photo] of visible.entries()) {
       drops.forEach((card, rank) => {
         if (index !== Math.min(slots[rank], visible.length - 1)) return;

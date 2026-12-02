@@ -186,7 +186,7 @@
       feedback.textContent = ja ? "アドレスをコピーしました。" : "Email address copied.";
     } catch {
       const range = document.createRange();
-      range.selectNodeContents(copyEmail.closest(".contact-actions").querySelector("strong"));
+      range.selectNodeContents(document.getElementById(copyEmail.dataset.copySource));
       getSelection().removeAllRanges();
       getSelection().addRange(range);
       feedback.textContent = ja ? "選択したアドレスをコピーしてください。" : "Copy the selected email address.";

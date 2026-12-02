@@ -203,6 +203,7 @@ class Page:
         self.groups = ctx["groups"]
         self.recommendations = ctx["recommendations"]
         self.editorial = ctx["editorial"]
+        self.asset_versions = ctx["asset_versions"]
         self.stories = ctx["stories"]
         self.by_id = ctx["by_id"]
         self.key = (route or "home").split("/")[0]
@@ -279,7 +280,7 @@ class Page:
         return f'''<a class="skip" href="#main">{t("本文へ移動","Skip to content")}</a>
 <header class="head"><div class="head-inner"><a class="brand" href="{self.href()}" aria-label="PHOTOMI GALLERY {self.nav("home")}">{self.mark()}</a>
 <nav class="desktop-nav" aria-label="{t("メインメニュー","Main navigation")}">{"".join(links)}</nav>
-<div class="head-tools"><a class="icon-button saved-shortcut" href="{self.href("gallery")}?favorites=1" aria-label="{t("お気に入り","Saved Photos")}" title="{t("お気に入り","Saved Photos")}" data-event="cta/favorites">{ico("bookmark")}</a><a class="lang" id="language" href="{self.href(self.route,self.other)}" hreflang="{self.other}" lang="{self.other}" aria-label="{t("英語に切り替え","Switch to Japanese")}">{t("EN","JP")} {ico("down")}</a>{social}
+<div class="head-tools"><a class="icon-button saved-shortcut" href="{self.href("gallery")}?favorites=1" aria-label="{t("お気に入り","Saved Photos")}" title="{t("お気に入り","Saved Photos")}" data-event="cta/favorites">{ico("bookmark")}</a><a class="lang" id="language" href="{self.href(self.route,self.other)}" hreflang="{self.other}" aria-label="{t("現在の言語：日本語。英語に切り替え","Current language: English. Switch to Japanese")}">{t("JP","EN")}{ico("arrow")}<span lang="{self.other}">{t("EN","JP")}</span></a>{social}
 <button class="icon-button hamburger" type="button" id="menu-trigger" aria-expanded="false" aria-controls="main-menu" aria-label="{t("メニュー","Menu")}">{ico("menu")}</button></div>
 <nav id="main-menu" class="menu-drawer" aria-label="{t("メインメニュー","Main navigation")}">{"".join(links)}<div class="menu-extra"><a href="{self.href("capsule")}" data-event="cta/capsule">{ico("capsule")}{t("旅のカプセル","Photo Capsule")}</a></div></nav></div></header>'''
 
@@ -334,6 +335,10 @@ class Page:
         }
         if self.key=="contact": cfg["photoIds"]=list(self.by_id)
         assets = self.base + "assets/"
+        versions = self.asset_versions
+        style_url = assets + "style.css?v=" + versions["style.css"]
+        site_url = assets + "site.js?v=" + versions["site.js"]
+        gallery_url = assets + "gallery.js?v=" + versions["gallery.js"]
         capsule_assets = ""
         if not self.route:
             capsule_assets = f'<link rel="stylesheet" href="{assets}capsule/capsule.css">'
@@ -368,7 +373,7 @@ class Page:
         }
         if base:
             structured["url"] = canon
-        return f"""<!doctype html><html lang="{self.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d9e4fa"><meta name="referrer" content="no-referrer"><title>{esc(doc_title)}</title><meta name="description" content="{esc(desc)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{esc(canon)}">{hreflangs}<link rel="alternate" hreflang="x-default" href="{esc(default)}"><meta property="og:type" content="{'article' if structured.get('@type')=='Article' else 'website'}"><meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="{self.t('ja_JP','en_US')}">{meta_extra}<meta property="og:title" content="{esc(doc_title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{esc((base or self.base)+og)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(title)} · {BRAND}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="{assets}brand/icon-32.png"><link rel="apple-touch-icon" href="{assets}brand/icon-180.png"><link rel="preload" href="{assets}fonts/cormorant.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="{assets}style.css"><link rel="stylesheet" href="{assets}mobile-background.css"><link rel="stylesheet" href="{assets}worlds.css"><script type="application/ld+json">{json_html(structured)}</script><script type="application/json" id="page-config">{json_html(cfg)}</script><script src="{assets}analytics.js" defer></script><script src="{assets}site.js" defer></script>{capsule_assets}{f'<script src="{assets}gallery.js" defer></script>' if has_gallery else ''}</head><body data-base="{self.base}" data-page="{self.key}"><div class="aurora-backdrop" aria-hidden="true"></div>{self.header()}<main id="main">{body}</main>{self.footer()}</body></html>"""
+        return f"""<!doctype html><html lang="{self.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d9e4fa"><meta name="referrer" content="no-referrer"><title>{esc(doc_title)}</title><meta name="description" content="{esc(desc)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{esc(canon)}">{hreflangs}<link rel="alternate" hreflang="x-default" href="{esc(default)}"><meta property="og:type" content="{'article' if structured.get('@type')=='Article' else 'website'}"><meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="{self.t('ja_JP','en_US')}">{meta_extra}<meta property="og:title" content="{esc(doc_title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{esc((base or self.base)+og)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(title)} · {BRAND}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="{assets}brand/icon-32.png"><link rel="apple-touch-icon" href="{assets}brand/icon-180.png"><link rel="preload" href="{assets}fonts/cormorant.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="{style_url}"><link rel="stylesheet" href="{assets}mobile-background.css"><link rel="stylesheet" href="{assets}worlds.css"><script type="application/ld+json">{json_html(structured)}</script><script type="application/json" id="page-config">{json_html(cfg)}</script><script src="{assets}analytics.js" defer></script><script src="{site_url}" defer></script>{capsule_assets}{f'<script src="{gallery_url}" defer></script>' if has_gallery else ''}</head><body data-base="{self.base}" data-page="{self.key}"><div class="aurora-backdrop" aria-hidden="true"></div>{self.header()}<main id="main">{body}</main>{self.footer()}</body></html>"""
 
     def intro(self, eyebrow, title, copy=""):
         label = f'<p class="kicker">{esc(eyebrow)}</p>' if eyebrow else ""
@@ -474,8 +479,25 @@ class Page:
                      f'<div class="mini-machine" aria-hidden="true">{self.capsule_machine()}</div>'
                      f'<div class="capsule-edit-copy"><small lang="en">PHOTO CAPSULE</small><strong>{t("旅のカプセル","Photo Capsule")}</strong>'
                      f'<span>{t("まだ知らない一枚に出会う。","Discover an unexpected moment.")}</span></div>{ico("arrow")}</a>')
+            # Put real links in the first render, even when the explorer script is unavailable.
+            fallback = {}
+            used = [set() for _ in range(3)]
+            for card in drops:
+                keys = [re.search(f'data-{name}="([^"]+)"', card)[1] for name in ("theme", "members", "cover")]
+                if any(key in previous for key, previous in zip(keys, used)):
+                    continue
+                slot = (1, 11, 22)[len(fallback)]
+                fallback[slot] = card
+                for key, previous in zip(keys, used):
+                    previous.add(key)
+                if len(fallback) == 3:
+                    break
             overflow = []
             for i, p in enumerate(ordered):
+                if i in fallback:
+                    col = heights.index(min(heights))
+                    columns[col].append(fallback[i])
+                    heights[col] += 1
                 if i == min(5, len(ordered)-1):
                     col = heights.index(min(heights))
                     columns[col].append(promo)
@@ -724,6 +746,14 @@ class Page:
         enquire=self.button(self.href("contact")+"?photo="+p["id"]+"&service=photo-licensing",t("この写真について相談する","Enquire about this photograph"),"mail",False,"inquiry_click/photo")
         enquire = enquire.replace("<a ", "<a data-photo-enquiry ", 1)
         enquire += '<p class="kicker">' + t("広告・記事・ブランドコンテンツなどへの写真利用についてご相談いただけます。","For enquiries about using this photograph in advertising, editorial or brand content.") + "</p>"
+        featured_services = ("animals-nature", "pets", "hotels-resorts")
+        service_links = []
+        for code in featured_services:
+            if code in p.get("serviceTags", []) and code in self.tax["services"]:
+                label = self.l(self.tax["services"][code])
+                service_links.append(f'<a href="{self.href("work-with-me/" + code)}" data-event="service_click/{code}">{esc(label)} {ico("arrow")}</a>')
+        if service_links:
+            enquire += '<p class="work-photo-services">' + " ".join(service_links) + '</p>'
         right=('<div class="photo-actions button-row">'+self.favorite_button(p)+self.share("share_click/"+p["id"])+'</div><p id="share-status" role="status"></p>'
                +f'<h1>{esc(title)}</h1><p class="kicker">{esc(loc)}</p><p>{esc(desc)}</p>{tag_html}{info}{journal}{enquire}')
         img = self.image(p,"(max-width:700px) 93vw, (max-width:1200px) 58vw, 620px",True)
@@ -819,7 +849,7 @@ class Page:
         if selected:
             tiles="".join(self.tile(p,event="portfolio_photo/"+p["id"]) for p in selected)
             body+=self.section(t("代表作品","Selected Works"),'<div class="portfolio-grid">'+tiles+'</div>')
-        body+=self.section(t("企画のご相談","Project enquiries"),self.contact_actions(),"enquiries")
+        body += self.contact_actions()
         return self.shell(body,self.nav("work-with-me"),desc,"share/work.jpg")
 
     def contact(self):
@@ -1058,17 +1088,32 @@ class Page:
         return (f'<button type="button" hidden class="{cls}" data-save="{esc(p["id"])}" data-title="{esc(name)}" '
                 f'aria-pressed="false" aria-label="{esc(name)} · {label}">{ico("bookmark")}{caption}</button>')
 
-    def contact_actions(self, subject=""):
-        t=self.t
-        email=self.cfg["contactEmail"]
-        subject=subject or t("撮影・写真利用のご相談","Photography enquiry")
-        template=t("ご相談内容：\n使用媒体：\nご希望の時期：","Project details:\nIntended use:\nTiming:")
-        mail="mailto:"+email+"?"+urlencode({"subject":"PHOTOMI GALLERY · "+subject,"body":template},quote_via=quote)
-        return (f'<div class="contact-actions"><p id="contact-photo" hidden></p><p><strong>{esc(email)}</strong></p><div class="button-row">'
-                +self.button(mail,t("メールアプリで相談する","Email us"),"mail",True,"inquiry_click/email").replace("<a ","<a id=\"contact-mail\" ")
-                +f'<button type="button" class="button" data-copy-email="{esc(email)}" data-event="inquiry_click/copy">{ico("copy")}{t("アドレスをコピー","Copy email address")}</button>'
-                +self.button("https://ig.me/m/photomi.camera25",t("Instagramで相談","Message on Instagram"),"instagram",False,"inquiry_click/instagram")
-                +'</div><p role="status" id="copy-status"></p></div>')
+    def contact_actions(self, code=""):
+        t = self.t
+        email = self.cfg["contactEmail"]
+        subject = self.l(self.tax["services"].get(code)) or t("撮影・写真利用のご相談", "Photography enquiry")
+        template = t("ご相談内容：\n使用媒体：\nご希望の時期：", "Project details:\nIntended use:\nTiming:")
+        mail = "mailto:" + email + "?" + urlencode({"subject": "PHOTOMI GALLERY · " + subject, "body": template}, quote_via=quote)
+        contact = self.href("contact") + ("?service=" + code if code else "")
+        event = "service_enquiry/" + code if code else "inquiry_click/contact"
+
+        def method(href, icon, title, note, action):
+            return (f'<a class="work-enquiry-method" href="{esc(href)}" data-event="inquiry_click/{action}">'
+                    f'{ico(icon)}<span><strong lang="en">{title}</strong><small>{note}</small></span>{ico("arrow")}</a>')
+
+        return f'''<section id="enquiries" class="wrap work-enquiry">
+<p class="kicker" lang="en">Creative Collaborations</p>
+<h2 lang="en">Let's Create <i>Together.</i></h2>
+<p>{t("美しい瞬間を、次の物語へ。", "Beautiful moments, ready for their next story.")}</p>
+<div class="work-enquiry-methods">
+{method(mail, "mail", "Email", t("メールで相談", "Start a conversation"), "email")}
+{method("https://ig.me/m/photomi.camera25", "instagram", "Instagram", t("DMで相談", "Send a DM"), "instagram")}
+</div>
+<div class="work-enquiry-address"><span id="work-email">{esc(email)}</span>
+<button class="icon-button" type="button" data-copy-email="{esc(email)}" data-copy-source="work-email" data-event="inquiry_click/copy" aria-label="{t("メールアドレスをコピー", "Copy email address")}">{ico("copy")}</button></div>
+<p role="status" id="copy-status"></p>
+<a class="work-enquiry-details" href="{esc(contact)}" data-event="{event}">{t("お問い合わせの詳細", "Contact details")} {ico("arrow")}</a>
+</section>'''
 
     def service(self,code):
         t=self.t
@@ -1081,7 +1126,7 @@ class Page:
         if examples:
             body += self.section(t("写真の活用例","Ways to use these photographs"), f'<p>{esc(examples)}</p>')
         body+=self.section(self.number(works),'<div class="related-feed service-results">'+"".join(self.tile(p, service=code) for p in works)+'</div>' if works else t("作品準備中です。","Photographs are being prepared."))
-        body+=self.section(t("このテーマで相談","Enquire about this service"),self.button(self.href("contact")+"?service="+code,t("この分野で相談する","Enquire about this service"),"mail",True,"service_enquiry/"+code))
+        body += self.contact_actions(code)
         return self.shell(body,name,desc)
 
     def capsule_machine(self, turn=""):
