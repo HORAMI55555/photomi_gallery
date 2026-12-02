@@ -530,5 +530,85 @@
       "zoorasia-dsc02757-polar-bear",
       "zoorasia-dsc02663-elephant"
     ]
+  },
+  {
+    "slug": "shades-of-blue",
+    "title": {
+      "ja": "世界を彩る青",
+      "en": "Shades of Blue"
+    },
+    "description": {
+      "ja": "世界を彩る青",
+      "en": "Shades of Blue"
+    },
+    "ids": [
+      "ph-e1c8f1c56041",
+      "ph-71007601650d",
+      "northern-img4718",
+      "ph-291a8ed5edd7",
+      "ph-583a46c1f4cb",
+      "ph-0302771cd36e"
+    ]
+  },
+  {
+    "slug": "sunset-edit",
+    "title": {
+      "ja": "太陽を追いかけて",
+      "en": "Chasing the Sun"
+    },
+    "description": {
+      "ja": "太陽を追いかけて",
+      "en": "Chasing the Sun"
+    },
+    "ids": [
+      "ph-74171532e582",
+      "ph-0bd8ca429600",
+      "ph-31e8e67bcb37",
+      "ph-e87d02682274"
+    ]
+  },
+  {
+    "slug": "ocean-edit",
+    "title": {
+      "ja": "青の世界へ",
+      "en": "Into the Blue"
+    },
+    "description": {
+      "ja": "青の世界へ",
+      "en": "Into the Blue"
+    },
+    "ids": [
+      "ph-c43ad2e79b10",
+      "ph-8c17559ff074",
+      "ph-74171532e582",
+      "ph-240431276e66",
+      "ph-8bf689a9c336",
+      "ph-49103a0894ec",
+      "ph-c03a57ed9f7e",
+      "ph-c1103ce2e534",
+      "ph-76b657fee34c",
+      "ph-6cab4d0f76ec",
+      "ph-c0708d816e32",
+      "ph-498e2c8dece5",
+      "ph-0c3f017bb3c7",
+      "ph-e87d02682274",
+      "ph-c89dc7e1683b",
+      "ph-291a8ed5edd7"
+    ]
+  },
+  {
+    "slug": "pet-edit",
+    "title": {
+      "ja": "愛おしい日常",
+      "en": "Little Companions"
+    },
+    "description": {
+      "ja": "愛おしい日常",
+      "en": "Little Companions"
+    },
+    "ids": [
+      "ph-77ecb3974943",
+      "ph-93aaad0832a0"
+    ]
   }
 ]

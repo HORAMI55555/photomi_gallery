@@ -8,24 +8,27 @@
   const data = JSON.parse(document.getElementById("explorer-data").textContent);
   const form = $("#filters");
   const grid = $("#gallery-results");
-  const mobileDrop = $(".mobile-drop");
   const capsuleCard = $(".capsule-edit");
-  let drop = $(".drop-card");
-  const options = $$(".feature-option");
-  if (drop && options.length) {
-    const cards = [drop, ...options.map(option => option.content.firstElementChild)];
+  const candidates = $$(".feature-option").map(template => template.content.firstElementChild);
+  const drops = [];
+  if (candidates.length) {
     const month = String(new Date().getMonth() + 1);
-    const indices = cards.map((card, index) => index);
-    const seasonal = indices.filter(index => cards[index].dataset.months?.split(",").includes(month));
-    const choices = seasonal.length && Math.random() < .25 ? seasonal : indices;
-    const selection = history.state?.featureIndex ?? choices[Math.floor(Math.random() * choices.length)];
-    history.replaceState({...history.state,featureIndex:selection},"");
-    if (selection && options[selection-1]) {
-      const chosen = options[selection-1].content.firstElementChild.cloneNode(true);
-      drop.replaceWith(chosen);
-      drop = chosen;
+    const latest = candidates.find(card => card.dataset.theme === "latest-drops");
+    const previous = history.state?.photomiDrops;
+    const restored = Array.isArray(previous) && previous.map(id => candidates.find(card => card.dataset.feature === id));
+    if (restored?.length && restored.every(Boolean)) {
+      drops.push(...restored);
+    } else {
+      if (latest && Math.random() < .45) drops.push(latest);
+      while (drops.length < 3) {
+        const unused = candidates.filter(card => !drops.some(d => d === card || d.dataset.theme === card.dataset.theme || d.dataset.members === card.dataset.members || d.dataset.cover === card.dataset.cover));
+        if (!unused.length) break;
+        const seasonal = unused.filter(card => card.dataset.months.split(",").includes(month));
+        const choices = seasonal.length && Math.random() < .25 ? seasonal : unused;
+        drops.push(choices[Math.floor(Math.random() * choices.length)]);
+      }
     }
-    options.forEach(template => template.remove());
+    history.replaceState({...history.state, photomiDrops: drops.map(card => card.dataset.feature)}, "");
   }
   const isHome = explorer.dataset.home === "1";
   const lang = document.documentElement.lang;
@@ -53,7 +56,6 @@
   let favoritesOnly = false;
   let visibleCount = pageSize;
   let filteredPhotos = [];
-  let showDrop = false;
   let explicitSort = false;
   let inputTimer;
   let typingEntry = false;
@@ -85,7 +87,7 @@
     // Keep the featured photograph for later, and alternate destinations within editorial priority.
     const pools = new Map();
     for (const photo of photos) {
-      if (photo.id === drop?.dataset.cover) continue;
+      if (photo.id === drops[0]?.dataset.cover) continue;
       const key = photo.trip || photo.country || "";
       if (!pools.has(key)) pools.set(key, []);
       pools.get(key).push(photo);
@@ -96,11 +98,10 @@
       if (!batch.length) break;
       recommended.push(...batch);
     }
-    const cover = byId.get(drop?.dataset.cover);
+    const cover = byId.get(drops[0]?.dataset.cover);
     if (cover) recommended.push(cover);
     function homeView() {
       filteredPhotos = recommended;
-      showDrop = !!drop;
       visibleCount = Math.max(pageSize, history.state?.photomiCount || 0);
       layout();
       if (history.state?.photomiScroll) requestAnimationFrame(() => scrollTo(0,history.state.photomiScroll));
@@ -277,19 +278,21 @@
     }
     const fragments = Array.from({length: n}, () => document.createDocumentFragment());
     const heights = Array(n).fill(0);
-    if (drop && showDrop) {
-      if (small.matches) mobileDrop.append(drop);
-      else {
-        fragments[0].append(drop);
-        heights[0] = 0.78;
-      }
-    }
-    if (mobileDrop) {
-      if (!showDrop || !small.matches) mobileDrop.replaceChildren();
-      mobileDrop.hidden = !showDrop || !small.matches;
-    }
     const visible = filteredPhotos.slice(0, visibleCount);
+    const positions = [0, 9, 20].map((start, i) => start + Math.floor(Math.random() * [4, 7, 8][i]));
+    const slots = history.state?.photomiDropSlots || positions;
+    if (drops.length && !history.state?.photomiDropSlots) {
+      history.replaceState({...history.state, photomiDropSlots: slots}, "");
+    }
     for (const [index, photo] of visible.entries()) {
+      drops.forEach((card, rank) => {
+        if (index !== Math.min(slots[rank], visible.length - 1)) return;
+        const col = heights.indexOf(Math.min(...heights));
+        card.dataset.slot = String(rank + 1);
+        card.dataset.position = String(index + 1);
+        fragments[col].append(card);
+        heights[col] += 1;
+      });
       if (capsuleCard && index === Math.min(5, visible.length-1)) {
         const col = heights.indexOf(Math.min(...heights));
         fragments[col].append(capsuleCard);
@@ -306,6 +309,7 @@
       column.replaceChildren(...(i < n ? [fragments[i]] : []));
     });
     $("#load-more").hidden = visibleCount >= filteredPhotos.length;
+    if (drops.length) document.dispatchEvent(new Event("photomi:drops"));
   }
   function rank(photo) {
     return frontOrder.get(photo.id) ?? frontOrder.get(photo.slug) ?? Number.MAX_SAFE_INTEGER;
@@ -330,7 +334,6 @@
     const words = text(state.q).split(/\s+/u).filter(Boolean);
     const filtered = fields.some(key => !!state[key]) || groups.some(key => state[key].length);
     const customized = filtered || explicitSort || favoritesOnly;
-    showDrop = isHome && !!drop && !customized;
     filteredPhotos = photos.filter(photo => matches(photo, state, words));
     if (sort.value === "curated" && frontOrder.size) filteredPhotos.sort((a, b) => rank(a) - rank(b));
     else filteredPhotos.sort(compare);

@@ -330,6 +330,7 @@ class Page:
             "route": route,
             "workId": work["id"] if work else "",
             "genres": work["categories"] if work else [],
+            **({"workServices": work.get("serviceTags", [])} if work else {}),
         }
         if self.key=="contact": cfg["photoIds"]=list(self.by_id)
         assets = self.base + "assets/"
@@ -382,10 +383,11 @@ class Page:
         return (f'<nav class="crumb" aria-label="{self.t("パンくず","Breadcrumb")}"><a href="{self.href(route)}">'
                 f'{ico("chev-l")}{esc(label)}</a>{(" <span>/</span> "+esc(last)) if last else ""}</nav>')
 
-    def tile(self, p, priority=False, event=""):
+    def tile(self, p, priority=False, event="", service=""):
+        suffix = "?service=" + service if service else ""
         title = self.l(p["title"])
         attr = f' data-event="{esc(event)}"' if event else ""
-        return (f'<article class="photo-tile" data-id="{esc(p["id"])}"><a href="{self.href("photos/"+p["slug"])}"{attr} '
+        return (f'<article class="photo-tile" data-id="{esc(p["id"])}"><a href="{self.href("photos/"+p["slug"])}{suffix}"{attr} '
                 f'aria-label="{esc(title)}">{self.image(p,"(max-width:700px) 47vw, (max-width:1200px) 31vw, 355px",priority)}'
                 f'<span class="tile-caption">{esc(title)}</span></a>{self.favorite_button(p,True)}</article>')
 
@@ -406,25 +408,48 @@ class Page:
                     return group
         return self.groups.get("collections/" + newest.get("trip", "")) or self.destination(newest)
 
-    def drop_card(self, g):
-        cards=[]
-        for slug,cover,title,sub,ja,label in self.editorial["features"]:
-            group=self.groups.get("collections/"+slug)
-            if not group or not group["items"]: continue
-            photo=next((p for p in group["items"] if p["slug"]==cover),group["photo"])
-            latest=group["route"]==g["route"]
-            caption="LATEST DROPS" if latest else label
-            event="latest_drop" if latest else "feature/"+slug
-            months = self.editorial.get("featureMonths", {}).get(slug, []) if len(group["items"]) >= 3 else []
-            season = ",".join(map(str, months))
-            img=self.image(photo,"(max-width:700px) 94vw, 355px",True)
-            card=f'<a class="drop-card" data-months="{season}" data-cover="{esc(photo["id"])}" data-event="{esc(event)}" href="{self.href(group["route"])}">{img}<div class="drop-copy"><p class="kicker" lang="en">{esc(caption)}</p><h2 lang="en">{esc(title)}</h2><p>{esc(sub)}</p>'+ (f'<small>{esc(ja)}</small>' if self.lang=="ja" else "")+f'</div><span class="drop-arrow">{ico("arrow")}</span></a>'
-            if latest: cards.insert(0,card)
-            else: cards.append(card)
-        if not any('data-event="latest_drop"' in card for card in cards) and g.get("photo"):
-            img=self.image(g["photo"],"(max-width:700px) 94vw, 355px",True)
-            cards.insert(0,f'<a class="drop-card" data-cover="{esc(g["photo"]["id"])}" data-event="latest_drop" href="{self.href(g["route"])}">{img}<div class="drop-copy"><p class="kicker">LATEST DROPS</p><h2>{esc(g["title"]["en"])}</h2></div></a>')
-        return (cards[0] + "".join('<template class="feature-option">'+card+'</template>' for card in cards[1:])) if cards else ""
+    def drop_cards(self, latest):
+        themes = {"trip": "DESTINATION EDIT", "editorial": "EDITOR’S PICK", "city": "CITY EDIT",
+                  "subject": "SUBJECT EDIT", "mood": "MOOD EDIT", "country": "DESTINATION EDIT"}
+        curated = {"collections/" + row[0]: row[1:] for row in self.editorial["features"]}
+        cards = []
+        for route, group in self.groups.items():
+            is_latest = group is latest
+            if len(group["items"]) < (1 if is_latest or route=="collections/pet-edit" else self.editorial["dropMinimum"]):
+                continue
+            slug = route.rsplit("/", 1)[-1]
+            settings = curated.get(route)
+            photo = group["photo"] if group.get("cover") else min(group["items"], key=lambda p: (not p.get("featured"),p.get("homeOrder") or 99999))
+            title = self.l(group["title"]) if group.get("localized_title") or group["kind"] in {"editorial", "mood", "subject"} else group["title"]["en"]
+            subtitle = self.t(f'{len(group["items"])}作品', f'{len(group["items"])} photos')
+            label = themes[group["kind"]]
+            if settings:
+                cover_slug, title, english, japanese, label = settings
+                photo = next((p for p in group["items"] if p["slug"] == cover_slug), photo)
+                subtitle = self.t(japanese, english)
+            if slug == "zoorasia":
+                title = self.t("Zoorasia — 動物たちの世界", "Zoorasia — Through the Eyes of Wildlife")
+            overrides = {"subjects/wildlife":"ANIMAL EDIT", "subjects/nature":"NATURE EDIT",
+                         "subjects/architecture":"ARCHITECTURE EDIT", "collections/pet-edit":"PET EDIT"}
+            theme = self.editorial["dropThemes"].get(slug, {})
+            label = theme.get("label", overrides.get(route,label))
+            if theme: title = self.l(theme["title"])
+            label = "LATEST DROPS" if is_latest else label
+            feature = route.replace("/", "-")
+            months = ",".join(map(str, self.editorial.get("featureMonths", {}).get(slug, []))) if settings else ""
+            img = self.image(photo, "(max-width:700px) 46vw, 32vw")
+            card = (f'<a class="drop-card" data-feature="{esc(feature)}" data-theme="{esc(city_key(label))}" data-members="{hashlib.sha256(",".join(sorted(p["id"] for p in group["items"])).encode()).hexdigest()[:16]}" '
+                    f'data-months="{months}" data-cover="{esc(photo["id"])}" href="{self.href(route)}">{img}'
+                    f'<div class="drop-copy"><p class="kicker" lang="en">{esc(label)}</p>'
+                    f'<h2>{esc(title)}</h2><p>{esc(subtitle)}</p></div><span class="drop-arrow">{ico("arrow")}</span></a>')
+            if is_latest:
+                cards.insert(0, card)
+            else:
+                cards.append(card)
+        return cards
+
+    def feature_templates(self, cards):
+        return "".join(f'<template class="feature-option">{card}</template>' for card in cards)
 
     def explorer(self, items, home=False):
         t = self.t
@@ -438,14 +463,13 @@ class Page:
                 tier = next((i for i,key in enumerate(("signature","editorial","captured")) if slug in tiers.get(key, [])), 1)
                 return tier, ranks.get(slug,len(ranks))
             ordered.sort(key=placement)
-        drop = self.drop_card(latest) if latest else ""
+        drops = self.drop_cards(latest) if latest else []
         if home:
             # The gallery owns the search index. Home only needs dimensions and ordering.
             keys = ("id", "slug", "width", "height", "trip", "country", "publishedAt")
             data = {"photos": [{k:p.get(k) for k in keys} for p in ordered]}
             columns = [[], [], []]
-            heights = [.78 if drop else 0, 0, 0]
-            columns[0].append(drop)
+            heights = [0, 0, 0]
             promo = (f'<a class="capsule-edit" data-event="cta/capsule" href="{self.href("capsule")}">'
                      f'<div class="mini-machine" aria-hidden="true">{self.capsule_machine()}</div>'
                      f'<div class="capsule-edit-copy"><small lang="en">PHOTO CAPSULE</small><strong>{t("旅のカプセル","Photo Capsule")}</strong>'
@@ -470,7 +494,8 @@ class Page:
                     f'<div class="search-row"><div class="search-field"><button aria-label="{t("検索","Search")}">{ico("search")}</button>'
                     f'<input type="search" name="q" enterkeyhint="search" placeholder="{placeholder}" aria-label="{placeholder}"></div></div>'
                     '</form>'
-                    f'<div class="mobile-drop"></div><div class="masonry" id="gallery-results">{cards}</div>'
+                    f'<div class="masonry" id="gallery-results">{cards}</div>'
+                    f'{self.feature_templates(drops)}'
                     f'<template id="more-photos">{"".join(overflow)}</template><div class="load-wrap"><button class="button" id="load-more" hidden>{t("もっと見る","Load more")}</button></div>'
                     f'<script type="application/json" id="explorer-data">{json_html(data)}</script></section>')
         countries = {p["country"]: self.tax["countries"][p["country"]] for p in items if p.get("country")}
@@ -528,9 +553,6 @@ class Page:
         search_label = t("作品・都市・雰囲気を検索…","Search photos, destinations, moods…")
         cols = [[], [], []]
         heights = [0,0,0]
-        if drop:
-            cols[0].append(drop)
-            heights[0] = .78
         for i,p in enumerate(ordered):
             col = heights.index(min(heights))
             cols[col].append(self.tile(p, i < 3))
@@ -542,7 +564,7 @@ class Page:
                 for photo in g["items"]:
                     collection_names[photo["id"]].extend(g["title"].values())
         data = {"trips":trips, "areas":areas, "aliases":self.tax.get("aliases",{}), "terms": {p["id"]:collection_names[p["id"]] for p in items}, "ids":[p["id"] for p in items],"homeOrder":[p["id"] for p in ordered],
-                "drop": bool(drop), "countries":countries,"categories":self.tax["categories"],"moods":self.tax["moods"],
+                "drop": False, "countries":countries,"categories":self.tax["categories"],"moods":self.tax["moods"],
                 "tags":self.tax["tags"],"photos":[{k:v for k,v in p.items() if k not in ("variants","exif","focalPoint")} for p in items]}
         save_view = f'<button type="button" class="chip favorites-toggle" data-favorites aria-pressed="false">{ico("bookmark")}{t("お気に入り","Favorites")}</button>'
         if home:
@@ -699,7 +721,9 @@ class Page:
         journal=(f'<a class="story-note" data-event="journal_click/{p["id"]}" href="{self.href("stories/"+article["slug"])}"><small>PHOTO JOURNAL</small><span>{esc(self.l(article["title"]))}</span><span>{t("この旅の物語を読む","Read the story")} →</span></a>' if article else "")
         extra=esc(self.l(p.get("story")))
         if trip: extra+=self.button(self.href(trip["route"]),trip["title"]["en"],"pin")
-        enquire=self.button(self.href("contact")+"?photo="+p["id"]+"&service=photo-licensing",t("この写真の利用を相談する","Enquire about this photograph"),"mail",False,"inquiry_click/photo")
+        enquire=self.button(self.href("contact")+"?photo="+p["id"]+"&service=photo-licensing",t("この写真について相談する","Enquire about this photograph"),"mail",False,"inquiry_click/photo")
+        enquire = enquire.replace("<a ", "<a data-photo-enquiry ", 1)
+        enquire += '<p class="kicker">' + t("広告・記事・ブランドコンテンツなどへの写真利用についてご相談いただけます。","For enquiries about using this photograph in advertising, editorial or brand content.") + "</p>"
         right=('<div class="photo-actions button-row">'+self.favorite_button(p)+self.share("share_click/"+p["id"])+'</div><p id="share-status" role="status"></p>'
                +f'<h1>{esc(title)}</h1><p class="kicker">{esc(loc)}</p><p>{esc(desc)}</p>{tag_html}{info}{journal}{enquire}')
         img = self.image(p,"(max-width:700px) 93vw, (max-width:1200px) 58vw, 620px",True)
@@ -805,7 +829,7 @@ class Page:
         desc = t("撮影・写真提供・ブランドコラボレーションのご相談を承ります。",
                  "Photography, image licensing and creative collaborations.")
         email = esc(self.cfg["contactEmail"])
-        services = {**self.tax["services"], **self.tax.get("additionalEnquiryServices", {})}
+        services = self.tax["services"]
         tags = "".join(f'<button type="button" data-service="{esc(code)}" aria-pressed="false">{esc(self.l(name))}</button>'
                        for code, name in services.items())
         def method(href, icon, label, subtitle, action, attrs=""):
@@ -1050,10 +1074,14 @@ class Page:
         t=self.t
         name=self.l(self.tax["services"][code])
         desc=t("撮影や写真利用をご検討の方へ。テーマに合わせて選んだフォトみちゃんの個人作品です。","A selection of personal photographs for commissioning and licensing enquiries.")
+        desc=self.l(self.editorial["serviceDescriptions"].get(code,{})) or desc
         works=[p for p in self.photos if code in p.get("serviceTags",[])]
         body='<div class="wrap">'+self.crumb("work-with-me",self.nav("work-with-me"),name)+'</div>'+self.intro("",name,desc)
-        body+=self.section(self.number(works),'<div class="collection-cards service-results">'+"".join(self.tile(p) for p in works)+'</div>' if works else t("作品準備中です。","Photographs are being prepared."))
-        body+=self.section(t("このテーマで相談","Enquire about this service"),self.contact_actions(name))
+        examples = self.l(self.editorial.get("serviceExamples", {}).get(code))
+        if examples:
+            body += self.section(t("写真の活用例","Ways to use these photographs"), f'<p>{esc(examples)}</p>')
+        body+=self.section(self.number(works),'<div class="related-feed service-results">'+"".join(self.tile(p, service=code) for p in works)+'</div>' if works else t("作品準備中です。","Photographs are being prepared."))
+        body+=self.section(t("このテーマで相談","Enquire about this service"),self.button(self.href("contact")+"?service="+code,t("この分野で相談する","Enquire about this service"),"mail",True,"service_enquiry/"+code))
         return self.shell(body,name,desc)
 
     def capsule_machine(self, turn=""):

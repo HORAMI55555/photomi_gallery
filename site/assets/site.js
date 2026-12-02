@@ -302,6 +302,13 @@
       if (link) { e.preventDefault(); location.assign(link.href); }
     });
   }
+  const photoEnquiry = document.querySelector("[data-photo-enquiry]");
+  const service = params.get("service");
+  if (photoEnquiry && cfg.workServices?.includes(service)) {
+    const href = new URL(photoEnquiry.href);
+    href.searchParams.set("service", service);
+    photoEnquiry.href = href.href;
+  }
   const contact = document.querySelector("#contact-form");
   const photoId = cfg.photoIds?.includes(params.get("photo")) ? params.get("photo") : "";
   const externalPhoto = document.querySelector("#contact-photo");

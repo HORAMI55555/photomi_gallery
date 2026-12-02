@@ -953,3 +953,23 @@ footer a { font-size: .83rem; }
   .capsule-edit > .icon {top:.6rem;bottom:auto}
   .mini-machine .photo-capsule-machine {height:94%;top:3%}
 }
+
+#gallery-results .drop-card { aspect-ratio: 1; min-height: 0; }
+#gallery-results .drop-copy { padding: clamp(10px, 2vw, 22px); }
+#gallery-results .drop-copy h2 {
+  font: 500 clamp(1.12rem, 2.6vw, 2.25rem)/1.08 var(--serif);
+  margin: .26em 0;
+  overflow-wrap: anywhere;
+}
+#gallery-results .drop-copy .kicker { font-size: clamp(.6rem, 1.3vw, .74rem); }
+#gallery-results .drop-copy p:not(.kicker) {
+  margin: 0;
+  padding-right: 25px;
+  font: 400 clamp(.7rem, 1.3vw, .88rem)/1.25 var(--sans);
+}
+#gallery-results .drop-card .drop-arrow {
+  width: 23px;
+  height: 23px;
+  right: 8px;
+  bottom: 8px;
+}

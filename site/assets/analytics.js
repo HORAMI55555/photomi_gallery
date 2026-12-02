@@ -54,7 +54,7 @@
   const singleEvents = new Set(["search", "filter_reset", "filter_remove", "surprise_me", "latest_drop",
     "instagram_click", "work_click", "story_share", "inquiry_click", "share_click", "capsule_draw", "capsule_redraw", "home_load_more", "portfolio_view"]);
   const photoActions = new Set(["favorite_add", "favorite_remove", "capsule_open", "capsule_detail", "capsule_related", "related_click", "home_photo", "portfolio_photo", "photo_details", "journal_click"]);
-  const services = new Set(["hotels-resorts", "tourism-destinations", "brand-photography", "photo-licensing", "content-creation"]);
+  const services = new Set(["hotels-resorts", "tourism-destinations", "brand-photography", "photo-licensing", "content-creation", "animals-nature", "pets"]);
   const referrer = referral();
   const pending = [];
   let ready = false;
@@ -74,6 +74,7 @@
   // Event dimensions may come from fixed controls or the catalogue. Never use search/form text.
   function eventPath(name) {
     if (typeof name !== "string") return "";
+    if (/^drop_(impression|click)\/(ja|en)\/(mobile|desktop)\/[1-3]\/(?:[1-9]|[12][0-9]|30)\/[a-z0-9-]{1,60}\/[a-z0-9-]{1,120}$/.test(name)) return name;
     if (singleEvents.has(name)) return name;
     const [action, axis, value, state, ...rest] = name.split("/");
     if (["discovery_click","discovery_save"].includes(action) && !rest.length &&
@@ -87,7 +88,8 @@
     if (photoActions.has(action) && photoId.test(axis) && value === undefined) return action + "/" + axis;
     if (action === "feature" && /^[a-z0-9-]{1,60}$/.test(axis) && !value && Array.from(document.querySelectorAll(".drop-card")).some(a => a.dataset.event === name)) return name;
     if (action === "cta" && ["gallery", "capsule", "favorites"].includes(axis) && value === undefined) return name;
-    if (action === "service_click" && services.has(axis) && value === undefined) return name;
+    if (action === "inquiry_photo" && axis === workId && workId && services.has(value)) return name;
+    if (["service_enquiry","service_click"].includes(action) && services.has(axis) && value === undefined) return name;
     if (action === "share_click" && axis === workId && workId) return "share_click/" + workId;
     if (action === "latest_drop" && axis) return "latest_drop";
     if (action === "sort" && ["curated", "new", "latest", "capture", "date", "taken", "title", "featured"].includes(axis)) return action + "/" + axis;
@@ -118,9 +120,61 @@
       flush();
     }
   };
+  const seenDrops = new Map();
+  const clickedDrops = new Set();
+  function dropKey(card) {
+    const feature = card.dataset.feature;
+    if (!seenDrops.has(feature)) {
+      const device = matchMedia("(max-width: 700px)").matches ? "mobile" : "desktop";
+      const key = [lang, device, card.dataset.slot, card.dataset.position, card.dataset.theme, feature].join("/");
+      seenDrops.set(feature, key);
+
+    }
+    return seenDrops.get(feature);
+  }
+  if ("IntersectionObserver" in window) {
+    const impressions = new Set();
+    const timers = new Map();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const card = entry.target;
+        clearTimeout(timers.get(card));
+        if (document.hidden || entry.intersectionRatio < .5 || impressions.has(card)) continue;
+        timers.set(card, setTimeout(() => {
+          if (document.hidden || !card.isConnected || impressions.has(card)) return;
+          impressions.add(card);
+          window.photomiEvent("drop_impression/" + dropKey(card));
+          observer.unobserve(card);
+        }, 1000));
+      }
+    }, {threshold: .5});
+    function observeDrops() {
+      observer.disconnect();
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
+      if (document.hidden) return;
+      for (const card of document.querySelectorAll(".drop-card[data-slot]")) {
+        if (!impressions.has(card)) observer.observe(card);
+      }
+    }
+    document.addEventListener("photomi:drops", observeDrops);
+    document.addEventListener("visibilitychange", observeDrops);
+  }
   function click(event) {
+    const drop = event.target.closest?.(".drop-card[data-slot]");
+    if (drop) {
+      if (!clickedDrops.has(drop)) {
+        clickedDrops.add(drop);
+        window.photomiEvent("drop_click/" + dropKey(drop));
+      }
+      return;
+    }
     const link = event.target.closest?.("[data-event], a[href]");
     if (!link) return;
+    if (link.hasAttribute("data-photo-enquiry")) {
+      window.photomiEvent("inquiry_photo/" + workId + "/" + new URL(link.href).searchParams.get("service"));
+      return;
+    }
     if (link.dataset.event) {
       window.photomiEvent(link.dataset.event);
       return;

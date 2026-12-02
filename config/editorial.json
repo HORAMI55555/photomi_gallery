@@ -30,7 +30,62 @@
     "tourism-destinations": "stairway-to-the-ancient-sky",
     "brand-photography": "a-shadow-on-pink",
     "photo-licensing": "northern-img4727",
-    "content-creation": "steps-in-every-color"
+    "content-creation": "steps-in-every-color",
+    "animals-nature": "zoorasia-dsc02797-penguin",
+    "pets": "rabbit-curious-gaze"
+  },
+  "serviceRules": {
+    "animals-nature": {
+      "categories": [
+        "nature",
+        "wildlife"
+      ],
+      "exclude": [
+        "rabbit-curious-gaze",
+        "rabbit-whiskers"
+      ]
+    },
+    "pets": {
+      "slugs": [
+        "rabbit-curious-gaze",
+        "rabbit-whiskers"
+      ],
+      "tags": [
+        "pet",
+        "pets",
+        "ペット"
+      ]
+    }
+  },
+  "serviceExamples": {
+    "hotels-resorts": {
+      "ja": "宿泊施設の公式サイト、客室や共用空間の紹介",
+      "en": "Hotel websites, guest-room photography and property guides"
+    },
+    "tourism-destinations": {
+      "ja": "観光特集、旅先ガイド、地域の広報",
+      "en": "Travel features, destination guides and tourism campaigns"
+    },
+    "brand-photography": {
+      "ja": "ブランドのWebサイト、店舗紹介、広告用ビジュアル",
+      "en": "Brand websites, storefront features and campaign visuals"
+    },
+    "photo-licensing": {
+      "ja": "雑誌やWeb記事、パンフレットへの写真提供",
+      "en": "Image licensing for magazines, online articles and brochures"
+    },
+    "content-creation": {
+      "ja": "SNS投稿、旅の特集、デジタル広報向けの写真",
+      "en": "Photography for social posts, travel features and digital campaigns"
+    },
+    "animals-nature": {
+      "ja": "動物園・水族館の広報、自然や環境を紹介する記事・展示",
+      "en": "Zoo and aquarium communications, nature features and exhibitions"
+    },
+    "pets": {
+      "ja": "ペットのポートレート、ペット関連ブランドのWeb・SNS用写真",
+      "en": "Pet portraits and photography for pet brands’ websites and social channels"
+    }
   },
   "features": [
     [
@@ -120,5 +175,73 @@
       "zoorasia-dsc02936-okapi",
       "zoorasia-dsc02998-zebra-procession"
     ]
+  },
+  "dropMinimum": 3,
+  "dropThemes": {
+    "shades-of-blue": {
+      "label": "COLOR STORY",
+      "title": {
+        "ja": "世界を彩る青",
+        "en": "Shades of Blue"
+      },
+      "tags": [
+        "blue"
+      ]
+    },
+    "sunset-edit": {
+      "label": "GOLDEN HOUR",
+      "title": {
+        "ja": "太陽を追いかけて",
+        "en": "Chasing the Sun"
+      },
+      "tags": [
+        "sunset",
+        "sunrise",
+        "golden-hour"
+      ]
+    },
+    "after-dark": {
+      "label": "AFTER DARK",
+      "title": {
+        "ja": "世界が眠る頃",
+        "en": "When the World Sleeps"
+      },
+      "tags": [
+        "night",
+        "night-sky",
+        "aurora"
+      ]
+    },
+    "ocean-edit": {
+      "label": "OCEAN EDIT",
+      "title": {
+        "ja": "青の世界へ",
+        "en": "Into the Blue"
+      },
+      "tags": [
+        "sea",
+        "underwater"
+      ]
+    },
+    "hidden-gems": {
+      "label": "HIDDEN GEMS",
+      "title": {
+        "ja": "まだ知らない風景へ",
+        "en": "Beyond the Ordinary"
+      },
+      "tags": [
+        "hidden-gem"
+      ]
+    }
+  },
+  "serviceDescriptions": {
+    "pets": {
+      "ja": "大切なペットの個性や愛らしい表情、何気ない日常の瞬間を写真に残します。ペット関連ブランドやメディア向けの撮影・写真利用についてもご相談いただけます。",
+      "en": "Photography celebrating the personality, expressions and everyday moments of beloved pets, with enquiries welcome from pet-related brands, media and individuals."
+    },
+    "animals-nature": {
+      "ja": "動物たちの表情や仕草、自然の中にある美しい瞬間を写真で表現します。動物園、水族館、観光施設、自然関連メディアなどの撮影・写真利用のご相談を承ります。",
+      "en": "Photography capturing the beauty, character and quiet moments of animals and nature, with photography and image licensing enquiries welcome from zoos, aquariums, tourism facilities and nature-focused media."
+    }
   }
 }

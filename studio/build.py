@@ -189,6 +189,17 @@ def generate():
         if r["status"] == "published"
     ]
     real.sort(key=lambda x: x.get("publishedAt", ""), reverse=True)
+    editorial = read(ROOT / "config/editorial.json")
+    for photo in real:
+        tag_names = {tag.casefold() for tag in photo.get("tags", [])}
+        tag_names.update(v.casefold() for pair in photo.get("extraTags", []) for v in pair.values() if v)
+        services = photo.setdefault("serviceTags", [])
+        for code, rule in editorial.get("serviceRules", {}).items():
+            if (code not in services and photo["slug"] not in rule.get("exclude", [])
+                    and (photo["slug"] in rule.get("slugs", [])
+                         or tag_names.intersection(rule.get("tags", []))
+                         or set(photo["categories"]).intersection(rule.get("categories", [])))):
+                services.append(code)
     photos, media_root = real, PRIVATE
     for p in photos:
         if p["slug"] in seen:
@@ -197,6 +208,16 @@ def generate():
     by_id = {p["id"]:p for p in photos}
     if len(by_id) != len(photos):
         raise ValueError("公開作品のIDが重複しています。")
+    for slug, theme in editorial["dropThemes"].items():
+        if any(c["slug"] == slug for c in cols):
+            continue
+        ids = [p["id"] for p in photos if set(theme["tags"]).intersection(p["tags"])]
+        if len(ids) >= editorial["dropMinimum"]:
+            cols.append(dict(slug=slug, title=theme["title"], description=theme["title"], ids=ids))
+    pet_ids = [p["id"] for p in photos if "pets" in p["serviceTags"]]
+    if pet_ids:
+        title = {"ja": "愛おしい日常", "en": "Little Companions"}
+        cols.append(dict(slug="pet-edit", title=title, description=title, ids=pet_ids))
     groups = make_groups(photos, cols, tax)
     stories = []
     story_slugs = set()
@@ -210,7 +231,7 @@ def generate():
         stories.append(s)
         story_slugs.add(s["slug"])
     ctx = {
-        "editorial":read(ROOT/"config/editorial.json"),
+        "editorial": editorial,
         "by_id": by_id,
         "groups": groups,
         "stories": stories,

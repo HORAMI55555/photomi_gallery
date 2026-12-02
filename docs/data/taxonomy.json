@@ -662,16 +662,6 @@
       "en": "Powerful"
     }
   },
-  "additionalEnquiryServices": {
-    "animals-nature": {
-      "ja": "動物・自然撮影",
-      "en": "Animal & Nature Photography"
-    },
-    "pets": {
-      "ja": "ペット撮影",
-      "en": "Pet Photography"
-    }
-  },
   "services": {
     "hotels-resorts": {
       "ja": "ホテル・リゾート",
@@ -692,6 +682,14 @@
     "content-creation": {
       "ja": "コンテンツ制作",
       "en": "Content Creation"
+    },
+    "animals-nature": {
+      "ja": "動物・自然撮影",
+      "en": "Animal & Nature Photography"
+    },
+    "pets": {
+      "ja": "ペット撮影",
+      "en": "Pet Photography"
     }
   },
   "aliases": {
