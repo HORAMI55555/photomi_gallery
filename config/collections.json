@@ -1,7 +1,10 @@
 [
   {
     "slug": "cancun",
-    "filterArea": {"ja": "カンクン", "en": "Cancún"},
+    "filterArea": {
+      "ja": "カンクン",
+      "en": "Cancún"
+    },
     "kind": "trip",
     "title": {
       "ja": "カンクンとその周辺",
@@ -502,5 +505,30 @@
       "US"
     ],
     "cover": "grand-canyon-layers-of-time"
+  },
+  {
+    "slug": "zoorasia",
+    "kind": "trip",
+    "localizedTitle": true,
+    "title": {
+      "ja": "ズーラシア — 動物たちの世界",
+      "en": "Zoorasia — Through the Eyes of Wildlife"
+    },
+    "description": {
+      "ja": "水の中を泳ぐペンギン、静かに佇むミーアキャット、力強いゾウ。YokohamaのZoorasiaで出会った動物たちの美しさと、何気ない瞬間を切り取った写真集。",
+      "en": "From penguins gliding through blue waters to watchful meerkats and majestic elephants, a collection capturing the beauty and quiet moments of animals at Zoorasia in Yokohama."
+    },
+    "cover": "zoorasia-dsc02797-penguin",
+    "countries": [
+      "JP"
+    ],
+    "displayOrder": [
+      "zoorasia-dsc02797-penguin",
+      "zoorasia-dsc02990-meerkat",
+      "zoorasia-dsc02735-fur-seal",
+      "zoorasia-dsc02994-zebra-trio",
+      "zoorasia-dsc02757-polar-bear",
+      "zoorasia-dsc02663-elephant"
+    ]
   }
 ]

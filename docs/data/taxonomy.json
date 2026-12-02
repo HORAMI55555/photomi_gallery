@@ -656,6 +656,10 @@
     "urban": {
       "ja": "都会的",
       "en": "Urban"
+    },
+    "powerful": {
+      "ja": "力強い",
+      "en": "Powerful"
     }
   },
   "services": {

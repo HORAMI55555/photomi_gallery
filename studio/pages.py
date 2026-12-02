@@ -165,7 +165,8 @@ def make_groups(photos, collections, tax):
             rows = [p for p in photos if p.get("trip") == c["slug"] or p["id"] in c.get("ids", [])]
             add("collections/" + c["slug"], "trip", c["title"], rows, c.get("description"),
                 cover=c.get("cover",""), slug=c["slug"], country=next(iter(c.get("countries",[])),""),
-                subtitle=c.get("subtitle",{}), order=c.get("displayOrder",[]))
+                subtitle=c.get("subtitle",{}), order=c.get("displayOrder",[]),
+                localized_title=c.get("localizedTitle",False))
         elif not local:
             add("collections/" + c["slug"], "editorial", c["title"], members(c, photos),
                 c["description"], cover=c.get("cover", ""), slug=c["slug"])
@@ -573,9 +574,14 @@ class Page:
         return (f'<div class="split-feature glass {extra}">' + (f'<div class="feature-image">{img}</div>' if img else "")
                 + f'<div class="feature-copy">{content}</div></div>')
 
+    def group_title(self, group):
+        if group["kind"] in ("country", "city", "trip") and not group.get("localized_title"):
+            return group["title"]["en"]
+        return self.l(group["title"])
+
     def index_cards(self, groups):
         return '<div class="board-grid">' + "".join(
-            self.card_link(g["route"], (g["title"]["en"] if g["kind"] in ("country","city","trip") else self.l(g["title"])), self.number(g["items"]), g["photo"])
+            self.card_link(g["route"], self.group_title(g), self.number(g["items"]), g["photo"])
             for g in groups if g["items"]) + "</div>"
 
     def collection(self):
@@ -605,7 +611,7 @@ class Page:
 
     def group(self, g):
         t = self.t
-        title = (g["title"]["en"] if g["kind"] in ("country","city","trip") else self.l(g["title"]))
+        title = self.group_title(g)
         types = {"trip":t("旅先","Destination"),"city":t("撮影都市","City"),"country":t("国","Country"),"editorial":t("編集写真集","Editorial Collection"),"subject":t("被写体","Subject"),"mood":t("雰囲気","Mood")}
         subtitle = self.l(g.get("subtitle"))
         description = self.l(g["description"]) or t(f"「{title}」に分類された写真を集めました。",f"Explore the photographs in {title}.")

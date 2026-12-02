@@ -2,16 +2,22 @@
   "order": [
     "peniche-hidden-blue",
     "a-shadow-on-pink",
+    "zoorasia-dsc02797-penguin",
     "cebu-giant-of-the-blue",
     "northern-img1178",
+    "zoorasia-dsc02990-meerkat",
     "maceira-blue-white-windmill",
     "at-the-clear-waters-edge",
+    "zoorasia-dsc02735-fur-seal",
     "grand-canyon-layers-of-time",
     "hoian-lantern-boats",
+    "zoorasia-dsc02994-zebra-trio",
     "rabbit-curious-gaze",
     "stairway-to-the-ancient-sky",
+    "zoorasia-dsc02757-polar-bear",
     "northern-img4727",
     "terrace-in-the-sea-breeze",
+    "zoorasia-dsc02663-elephant",
     "maceira-footprints-in-gold",
     "flight-to-mexico-golden-light",
     "monument-valley-sea-of-stars",
@@ -79,7 +85,9 @@
     "northern-img4849",
     "bana-golden-bridge",
     "peniche-hidden-blue",
-    "hoian-lantern-boats"
+    "hoian-lantern-boats",
+    "zoorasia-dsc02797-penguin",
+    "zoorasia-dsc02990-meerkat"
   ],
   "featureMonths": {
     "levi": [
@@ -94,8 +102,23 @@
     ]
   },
   "workTiers": {
-    "signature": [],
-    "editorial": [],
-    "captured": []
+    "signature": [
+      "zoorasia-dsc02797-penguin",
+      "zoorasia-dsc02990-meerkat"
+    ],
+    "editorial": [
+      "zoorasia-dsc02663-elephant",
+      "zoorasia-dsc02735-fur-seal",
+      "zoorasia-dsc02968-rhinoceros",
+      "zoorasia-dsc02979-cheetah",
+      "zoorasia-dsc02994-zebra-trio",
+      "zoorasia-dsc02884-macaque",
+      "zoorasia-dsc02757-polar-bear",
+      "zoorasia-dsc02923-giant-anteater"
+    ],
+    "captured": [
+      "zoorasia-dsc02936-okapi",
+      "zoorasia-dsc02998-zebra-procession"
+    ]
   }
 }
