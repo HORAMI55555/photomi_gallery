@@ -1,0 +1,450 @@
+{
+  "routes": {
+    "collections/land-and-light": {
+      "title": {
+        "ja": "光が描く世界",
+        "en": "Painted by Light"
+      },
+      "caption": {
+        "ja": "光がほどく、風景の輪郭。",
+        "en": "How light shapes the land."
+      },
+      "label": "LAND & LIGHT"
+    },
+    "collections/city-stories": {
+      "title": {
+        "ja": "街角の物語",
+        "en": "Urban Poetry"
+      },
+      "caption": {
+        "ja": "通りの先に、小さな物語。",
+        "en": "Small stories around the corner."
+      },
+      "label": "CITY EDIT"
+    },
+    "collections/after-dark": {
+      "title": {
+        "ja": "真夜中の夢",
+        "en": "Midnight Reverie"
+      },
+      "caption": {
+        "ja": "夜がひらく、もうひとつの世界。",
+        "en": "The world that wakes after dark."
+      },
+      "label": "AFTER DARK"
+    },
+    "collections/wild-encounters": {
+      "title": {
+        "ja": "命のきらめき",
+        "en": "Wild Souls"
+      },
+      "caption": {
+        "ja": "ふと出会う、いのちの表情。",
+        "en": "Fleeting glimpses of animal life."
+      },
+      "label": "ANIMAL EDIT"
+    },
+    "collections/coastal-escapes": {
+      "title": {
+        "ja": "海が呼ぶ場所",
+        "en": "Where the Ocean Calls"
+      },
+      "caption": {
+        "ja": "波の音をたどって。",
+        "en": "Follow the sound of the waves."
+      },
+      "label": "OCEAN EDIT"
+    },
+    "collections/history-and-culture": {
+      "title": {
+        "ja": "時を超える風景",
+        "en": "Echoes of Time"
+      },
+      "caption": {
+        "ja": "石と街並みに残る記憶。",
+        "en": "Memory etched into stone."
+      },
+      "label": "CULTURE EDIT"
+    },
+    "collections/shades-of-blue": {
+      "title": {
+        "ja": "青の余韻",
+        "en": "Blue Reverie"
+      },
+      "caption": {
+        "ja": "青から青へ、色の旅。",
+        "en": "A passage through shades of blue."
+      },
+      "label": "COLOR STORY"
+    },
+    "collections/sunset-edit": {
+      "title": {
+        "ja": "黄金色の時間",
+        "en": "Liquid Gold"
+      },
+      "caption": {
+        "ja": "空が金色に染まるひととき。",
+        "en": "When the sky turns to gold."
+      },
+      "label": "GOLDEN HOUR"
+    },
+    "collections/ocean-edit": {
+      "title": {
+        "ja": "深い青の彼方へ",
+        "en": "Into the Deep"
+      },
+      "caption": {
+        "ja": "水面の向こうに、広がる青。",
+        "en": "A world below the surface."
+      },
+      "label": "OCEAN EDIT"
+    },
+    "collections/pet-edit": {
+      "title": {
+        "ja": "小さな愛のかたち",
+        "en": "Little Loves"
+      },
+      "caption": {
+        "ja": "そばにいる、というしあわせ。",
+        "en": "The quiet joy of being close."
+      },
+      "label": "PET EDIT"
+    },
+    "collections/zoorasia": {
+      "title": {
+        "ja": "Zoorasia — 命のまなざし",
+        "en": "Zoorasia — Through Wild Eyes"
+      },
+      "caption": {
+        "ja": "まなざしが重なる、一瞬。",
+        "en": "A moment of meeting eyes."
+      }
+    },
+    "collections/hidden-gems": {
+      "title": {
+        "ja": "まだ知らない風景へ",
+        "en": "Beyond the Ordinary"
+      },
+      "caption": {
+        "ja": "寄り道に待つ、小さな発見。",
+        "en": "Small discoveries off the familiar path."
+      },
+      "label": "DESTINATION EDIT"
+    },
+    "subjects/nature": {
+      "title": {
+        "ja": "地球の息吹",
+        "en": "Earth in Bloom"
+      },
+      "caption": {
+        "ja": "風と水が刻む、大地の表情。",
+        "en": "Land shaped by wind and water."
+      },
+      "label": "LAND & LIGHT"
+    },
+    "subjects/wildlife": {
+      "title": {
+        "ja": "生きものたちの物語",
+        "en": "The Living World"
+      },
+      "caption": {
+        "ja": "仕草に宿る、それぞれの物語。",
+        "en": "Animal lives in small gestures."
+      }
+    },
+    "subjects/streets": {
+      "title": {
+        "ja": "街をさすらう",
+        "en": "Wandering Streets"
+      },
+      "caption": {
+        "ja": "あてもなく、光のほうへ。",
+        "en": "Following the light through the streets."
+      },
+      "label": "CITY EDIT"
+    },
+    "subjects/architecture": {
+      "title": {
+        "ja": "光と線の美学",
+        "en": "Lines & Light"
+      },
+      "caption": {
+        "ja": "光がなぞる、建物のかたち。",
+        "en": "Light tracing the built world."
+      }
+    },
+    "subjects/people": {
+      "title": {
+        "ja": "誰かの物語",
+        "en": "Human Moments"
+      },
+      "caption": {
+        "ja": "人の気配が残る、一瞬。",
+        "en": "Brief traces of human presence."
+      },
+      "label": "PEOPLE EDIT"
+    },
+    "subjects/food": {
+      "title": {
+        "ja": "日常の小さな贅沢",
+        "en": "A Taste of Life"
+      },
+      "caption": {
+        "ja": "食卓に流れる、やわらかな時間。",
+        "en": "A quiet pause at the table."
+      },
+      "label": "TABLE EDIT"
+    },
+    "subjects/everyday": {
+      "title": {
+        "ja": "ありふれた日の宝物",
+        "en": "Everyday Treasures"
+      },
+      "caption": {
+        "ja": "何気ない日に見つけた光。",
+        "en": "Little things worth noticing."
+      },
+      "label": "LIFE EDIT"
+    },
+    "subjects/art-and-culture": {
+      "title": {
+        "ja": "世界の美意識",
+        "en": "Art of Elsewhere"
+      },
+      "caption": {
+        "ja": "土地に根づく、美のかたち。",
+        "en": "Beauty shaped by place."
+      },
+      "label": "CULTURE EDIT"
+    },
+    "subjects/transportation": {
+      "title": {
+        "ja": "旅の途中で",
+        "en": "Somewhere in Transit"
+      },
+      "caption": {
+        "ja": "出発と到着のあいだに。",
+        "en": "Between departure and arrival."
+      },
+      "label": "TRAVEL EDIT"
+    },
+    "moods/dreamy": {
+      "title": {
+        "ja": "夢と現実のあいだ",
+        "en": "Somewhere in a Dream"
+      },
+      "caption": {
+        "ja": "現実が少し遠のく景色。",
+        "en": "Scenes that feel almost imagined."
+      }
+    },
+    "moods/cinematic": {
+      "title": {
+        "ja": "映画のワンシーン",
+        "en": "Life in Frames"
+      },
+      "caption": {
+        "ja": "物語が始まりそうな一枚。",
+        "en": "Where a story might begin."
+      }
+    },
+    "moods/serene": {
+      "title": {
+        "ja": "静寂に包まれて",
+        "en": "The Art of Stillness"
+      },
+      "caption": {
+        "ja": "音のない景色に耳をすます。",
+        "en": "Listening to the quiet."
+      }
+    },
+    "moods/vibrant": {
+      "title": {
+        "ja": "色彩が踊る世界",
+        "en": "A World in Colour"
+      },
+      "caption": {
+        "ja": "色が色を呼ぶ、その瞬間。",
+        "en": "Where one colour calls to another."
+      }
+    },
+    "moods/nostalgic": {
+      "title": {
+        "ja": "記憶のかけら",
+        "en": "Fragments of Yesterday"
+      },
+      "caption": {
+        "ja": "ふいに懐かしくなる風景。",
+        "en": "Scenes that stir a memory."
+      }
+    },
+    "moods/mystical": {
+      "title": {
+        "ja": "未知なる美しさ",
+        "en": "Beyond the Visible"
+      },
+      "caption": {
+        "ja": "見えるものの、その奥へ。",
+        "en": "Beyond what the eye first sees."
+      }
+    },
+    "moods/majestic": {
+      "title": {
+        "ja": "果てしない世界へ",
+        "en": "Beyond Horizons"
+      },
+      "caption": {
+        "ja": "遠くまで、視線を解き放つ。",
+        "en": "Let the eye roam far."
+      }
+    },
+    "moods/sunny": {
+      "title": {
+        "ja": "太陽の祝福",
+        "en": "Sun-Kissed"
+      },
+      "caption": {
+        "ja": "陽だまりを集めて。",
+        "en": "Small measures of sunlight."
+      }
+    },
+    "moods/relaxed": {
+      "title": {
+        "ja": "ゆるやかに流れる時間",
+        "en": "Slow Living"
+      },
+      "caption": {
+        "ja": "時間の流れに身をゆだねて。",
+        "en": "Let the day unfold slowly."
+      }
+    },
+    "moods/elegant": {
+      "title": {
+        "ja": "静かな気品",
+        "en": "Quiet Elegance"
+      },
+      "caption": {
+        "ja": "さりげなさの中に宿る美。",
+        "en": "Grace in the smallest details."
+      }
+    },
+    "moods/minimal": {
+      "title": {
+        "ja": "余白の美学",
+        "en": "Less, but More"
+      },
+      "caption": {
+        "ja": "余白に残る、ひとつの輪郭。",
+        "en": "A single form, room to breathe."
+      }
+    },
+    "moods/dramatic": {
+      "title": {
+        "ja": "光と影の劇場",
+        "en": "Theatre of Light"
+      },
+      "caption": {
+        "ja": "光と影が舞台をつくる。",
+        "en": "Where light sets the stage."
+      }
+    },
+    "moods/warm": {
+      "title": {
+        "ja": "ぬくもりの余韻",
+        "en": "A Softer Light"
+      },
+      "caption": {
+        "ja": "ぬくもりが、そっと残る。",
+        "en": "The warmth that lingers."
+      }
+    },
+    "moods/open": {
+      "title": {
+        "ja": "自由のその先へ",
+        "en": "Wide Open"
+      },
+      "caption": {
+        "ja": "空と地平線の、その先へ。",
+        "en": "Room to breathe beyond the horizon."
+      }
+    },
+    "moods/adorable": {
+      "title": {
+        "ja": "心がほどける瞬間",
+        "en": "Little Joys"
+      },
+      "caption": {
+        "ja": "思わず微笑む、ひとこま。",
+        "en": "Small moments that make us smile."
+      }
+    }
+  },
+  "places": {
+    "Cancún": {
+      "ja": "カリブ海に恋をして。",
+      "en": "A love letter to the Caribbean."
+    },
+    "Los Angeles": {
+      "ja": "夢と色彩が交差する街。",
+      "en": "Where dreams meet colour."
+    },
+    "Portugal": {
+      "ja": "光に愛された海辺へ。",
+      "en": "A coast steeped in light."
+    },
+    "Vietnam": {
+      "ja": "色彩と灯りが紡ぐ物語。",
+      "en": "Stories told in lantern light."
+    },
+    "Mexico": {
+      "ja": "鮮やかな世界に心を奪われて。",
+      "en": "Lost in a world of colour."
+    },
+    "Finland": {
+      "ja": "北の空に広がる奇跡。",
+      "en": "Wonder beneath northern skies."
+    },
+    "Levi": {
+      "ja": "雪に閉じ込められた夢。",
+      "en": "A dream held in snow."
+    },
+    "Japan": {
+      "ja": "見慣れた世界の、新しい美しさ。",
+      "en": "Fresh eyes on familiar places."
+    },
+    "United States": {
+      "ja": "果てしない自由を求めて。",
+      "en": "In search of wide-open spaces."
+    },
+    "Yokohama": {
+      "ja": "日常の先にある小さな発見。",
+      "en": "Quiet discoveries close to home."
+    }
+  },
+  "captionsByKind": {
+    "city": {
+      "ja": "通りの先に見つけた光。",
+      "en": "Light found around the corner."
+    },
+    "country": {
+      "ja": "旅先で出会った光と景色。",
+      "en": "Light and landscapes discovered along the way."
+    },
+    "trip": {
+      "ja": "旅の途中で出会った風景。",
+      "en": "Scenes gathered along the way."
+    },
+    "editorial": {
+      "ja": "視線を引き留める風景。",
+      "en": "Scenes worth a closer look."
+    },
+    "mood": {
+      "ja": "景色の余韻にひたって。",
+      "en": "Let the feeling linger."
+    },
+    "subject": {
+      "ja": "見つめるほど、深まる景色。",
+      "en": "A subject seen a little closer."
+    }
+  }
+}

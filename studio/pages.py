@@ -204,6 +204,7 @@ class Page:
         self.recommendations = ctx["recommendations"]
         self.editorial = ctx["editorial"]
         self.asset_versions = ctx["asset_versions"]
+        self.drop_copy = ctx["drop_copy"]
         self.stories = ctx["stories"]
         self.by_id = ctx["by_id"]
         self.key = (route or "home").split("/")[0]
@@ -280,7 +281,7 @@ class Page:
         return f'''<a class="skip" href="#main">{t("本文へ移動","Skip to content")}</a>
 <header class="head"><div class="head-inner"><a class="brand" href="{self.href()}" aria-label="PHOTOMI GALLERY {self.nav("home")}">{self.mark()}</a>
 <nav class="desktop-nav" aria-label="{t("メインメニュー","Main navigation")}">{"".join(links)}</nav>
-<div class="head-tools"><a class="icon-button saved-shortcut" href="{self.href("gallery")}?favorites=1" aria-label="{t("お気に入り","Saved Photos")}" title="{t("お気に入り","Saved Photos")}" data-event="cta/favorites">{ico("bookmark")}</a><a class="lang" id="language" href="{self.href(self.route,self.other)}" hreflang="{self.other}" aria-label="{t("現在の言語：日本語。英語に切り替え","Current language: English. Switch to Japanese")}">{t("JP","EN")}{ico("arrow")}<span lang="{self.other}">{t("EN","JP")}</span></a>{social}
+<div class="head-tools"><a class="icon-button saved-shortcut" href="{self.href("gallery")}?favorites=1" aria-label="{t("お気に入り","Saved Photos")}" title="{t("お気に入り","Saved Photos")}" data-event="cta/favorites">{ico("bookmark")}</a><a class="lang" id="language" href="{self.href(self.route,self.other)}" hreflang="{self.other}" aria-label="{t("英語に切り替え","Switch to Japanese")}">{t("EN","JP")}</a>{social}
 <button class="icon-button hamburger" type="button" id="menu-trigger" aria-expanded="false" aria-controls="main-menu" aria-label="{t("メニュー","Menu")}">{ico("menu")}</button></div>
 <nav id="main-menu" class="menu-drawer" aria-label="{t("メインメニュー","Main navigation")}">{"".join(links)}<div class="menu-extra"><a href="{self.href("capsule")}" data-event="cta/capsule">{ico("capsule")}{t("旅のカプセル","Photo Capsule")}</a></div></nav></div></header>'''
 
@@ -426,24 +427,29 @@ class Page:
             settings = curated.get(route)
             photo = group["photo"] if group.get("cover") else min(group["items"], key=lambda p: (not p.get("featured"),p.get("homeOrder") or 99999))
             title = self.l(group["title"]) if group.get("localized_title") or group["kind"] in {"editorial", "mood", "subject"} else group["title"]["en"]
-            subtitle = self.t(f'{len(group["items"])}作品', f'{len(group["items"])} photos')
+            subtitle = self.l(self.drop_copy["captionsByKind"][group["kind"]])
             label = themes[group["kind"]]
             if settings:
                 cover_slug, title, english, japanese, label = settings
                 photo = next((p for p in group["items"] if p["slug"] == cover_slug), photo)
                 subtitle = self.t(japanese, english)
-            if slug == "zoorasia":
-                title = self.t("Zoorasia — 動物たちの世界", "Zoorasia — Through the Eyes of Wildlife")
             overrides = {"subjects/wildlife":"ANIMAL EDIT", "subjects/nature":"NATURE EDIT",
                          "subjects/architecture":"ARCHITECTURE EDIT", "collections/pet-edit":"PET EDIT"}
             theme = self.editorial["dropThemes"].get(slug, {})
             label = theme.get("label", overrides.get(route,label))
             if theme: title = self.l(theme["title"])
             label = "LATEST DROPS" if is_latest else label
+            # Keep the theme key used for selection and analytics independent of the visible label.
+            theme_key = city_key(label)
+            copy = self.drop_copy["routes"].get(route, {})
+            place_caption = self.drop_copy["places"].get(title) if group["kind"] in {"country", "city", "trip"} else None
+            title = self.l(copy.get("title")) or title
+            subtitle = self.l(copy.get("caption")) or self.l(place_caption) or subtitle
+            label = label if is_latest else copy.get("label", label)
             feature = route.replace("/", "-")
             months = ",".join(map(str, self.editorial.get("featureMonths", {}).get(slug, []))) if settings else ""
             img = self.image(photo, "(max-width:700px) 46vw, 32vw")
-            card = (f'<a class="drop-card" data-feature="{esc(feature)}" data-theme="{esc(city_key(label))}" data-members="{hashlib.sha256(",".join(sorted(p["id"] for p in group["items"])).encode()).hexdigest()[:16]}" '
+            card = (f'<a class="drop-card" data-feature="{esc(feature)}" data-theme="{esc(theme_key)}" data-members="{hashlib.sha256(",".join(sorted(p["id"] for p in group["items"])).encode()).hexdigest()[:16]}" '
                     f'data-months="{months}" data-cover="{esc(photo["id"])}" href="{self.href(route)}">{img}'
                     f'<div class="drop-copy"><p class="kicker" lang="en">{esc(label)}</p>'
                     f'<h2>{esc(title)}</h2><p>{esc(subtitle)}</p></div><span class="drop-arrow">{ico("arrow")}</span></a>')

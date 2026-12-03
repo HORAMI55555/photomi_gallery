@@ -960,8 +960,9 @@ footer a { font-size: .83rem; }
   font: 500 clamp(1.12rem, 2.6vw, 2.25rem)/1.08 var(--serif);
   margin: .26em 0;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
-#gallery-results .drop-copy .kicker { font-size: clamp(.6rem, 1.3vw, .74rem); }
+#gallery-results .drop-copy .kicker { font-size: clamp(.58rem, 1.3vw, .74rem); letter-spacing: .11em; }
 #gallery-results .drop-copy p:not(.kicker) {
   margin: 0;
   padding-right: 25px;
@@ -969,14 +970,20 @@ footer a { font-size: .83rem; }
 }
 #gallery-results .drop-card .drop-arrow {
   width: 23px;
+  min-width: 23px;
   height: 23px;
+  min-height: 23px;
   right: 8px;
   bottom: 8px;
 }
 
+@media (max-width: 700px) {
+  #gallery-results .drop-copy h2 { font-size: clamp(.88rem, 3.65vw, 1.55rem); }
+  #gallery-results .drop-copy p:not(.kicker) { padding-right: 28px; }
+}
+.head-tools .lang { width: 44px; min-width: 44px; height: 44px; padding: 0; }
+
 /* Portfolio enquiry footer */
-.head-tools .lang { gap: .22rem; padding-inline: .55rem; }
-.head-tools .lang .icon { width: .85em; height: .85em; }
 .work-enquiry { max-width: 640px; margin-block: clamp(2.5rem, 6vw, 5rem) 0; text-align: center; }
 .work-enquiry h2 { font: 500 clamp(2.1rem, 5vw, 3.5rem)/1.05 var(--serif); margin: .3em 0 .2em; }
 .work-enquiry-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin: 1.15rem auto .6rem; }

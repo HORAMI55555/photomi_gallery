@@ -265,6 +265,7 @@ def generate():
     versions = {name: hashfile(ROOT / "site/assets" / name)[:12] for name in ("gallery.js", "site.js", "style.css")}
     ctx = {
         "asset_versions": versions,
+        "drop_copy": read(ROOT / "config/drop-copy.json"),
         "editorial": editorial,
         "by_id": by_id,
         "groups": groups,
