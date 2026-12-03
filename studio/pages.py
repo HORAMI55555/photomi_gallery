@@ -205,6 +205,7 @@ class Page:
         self.editorial = ctx["editorial"]
         self.asset_versions = ctx["asset_versions"]
         self.drop_copy = ctx["drop_copy"]
+        self.social = ctx["social"]
         self.stories = ctx["stories"]
         self.by_id = ctx["by_id"]
         self.key = (route or "home").split("/")[0]
@@ -295,7 +296,6 @@ class Page:
         body,
         title,
         desc,
-        og="assets/brand/crystal-share.jpg",
         obj=None,
         work=None,
         collection=False,
@@ -358,6 +358,10 @@ class Page:
             doc_title = "PHOTOMI GALLERY | The World Through My Lens."
             desc = self.t("世界中の写真と出会う、幻想的なフォトギャラリー。旅先、色彩、雰囲気から、あなたの心に残る一枚を見つけよう。","Discover the world through photography. Explore extraordinary destinations, colors and moments in an enchanting crystal-inspired gallery.")
         meta_extra = f'<meta property="og:url" content="{esc(canon)}">' if base else ""
+        social = self.social
+        image_url = (base or self.base) + social.get(self.route, social["contact"])
+        image_alt = (self.l(work["alt"]) if work else "") or self.t(
+            f"{title}の共有画像 · {BRAND}", f"{title} share image · {BRAND}")
         structured = obj or {
             "@type": (
                 "CollectionPage"
@@ -374,7 +378,7 @@ class Page:
         }
         if base:
             structured["url"] = canon
-        return f"""<!doctype html><html lang="{self.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d9e4fa"><meta name="referrer" content="no-referrer"><title>{esc(doc_title)}</title><meta name="description" content="{esc(desc)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{esc(canon)}">{hreflangs}<link rel="alternate" hreflang="x-default" href="{esc(default)}"><meta property="og:type" content="{'article' if structured.get('@type')=='Article' else 'website'}"><meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="{self.t('ja_JP','en_US')}">{meta_extra}<meta property="og:title" content="{esc(doc_title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{esc((base or self.base)+og)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(title)} · {BRAND}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="{assets}brand/icon-32.png"><link rel="apple-touch-icon" href="{assets}brand/icon-180.png"><link rel="preload" href="{assets}fonts/cormorant.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="{style_url}"><link rel="stylesheet" href="{assets}mobile-background.css"><link rel="stylesheet" href="{assets}worlds.css"><script type="application/ld+json">{json_html(structured)}</script><script type="application/json" id="page-config">{json_html(cfg)}</script><script src="{assets}analytics.js" defer></script><script src="{site_url}" defer></script>{capsule_assets}{f'<script src="{gallery_url}" defer></script>' if has_gallery else ''}</head><body data-base="{self.base}" data-page="{self.key}"><div class="aurora-backdrop" aria-hidden="true"></div>{self.header()}<main id="main">{body}</main>{self.footer()}</body></html>"""
+        return f"""<!doctype html><html lang="{self.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d9e4fa"><meta name="referrer" content="no-referrer"><title>{esc(doc_title)}</title><meta name="description" content="{esc(desc)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{esc(canon)}">{hreflangs}<link rel="alternate" hreflang="x-default" href="{esc(default)}"><meta property="og:type" content="{'article' if structured.get('@type')=='Article' else 'website'}"><meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="{self.t('ja_JP','en_US')}">{meta_extra}<meta property="og:title" content="{esc(doc_title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{esc(image_url)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(image_alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{esc(image_url)}"><meta name="twitter:title" content="{esc(doc_title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image:alt" content="{esc(image_alt)}"><link rel="icon" type="image/png" href="{assets}brand/icon-32.png"><link rel="apple-touch-icon" href="{assets}brand/icon-180.png"><link rel="preload" href="{assets}fonts/cormorant.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="{style_url}"><link rel="stylesheet" href="{assets}mobile-background.css"><link rel="stylesheet" href="{assets}worlds.css"><script type="application/ld+json">{json_html(structured)}</script><script type="application/json" id="page-config">{json_html(cfg)}</script><script src="{assets}analytics.js" defer></script><script src="{site_url}" defer></script>{capsule_assets}{f'<script src="{gallery_url}" defer></script>' if has_gallery else ''}</head><body data-base="{self.base}" data-page="{self.key}"><div class="aurora-backdrop" aria-hidden="true"></div>{self.header()}<main id="main">{body}</main>{self.footer()}</body></html>"""
 
     def intro(self, eyebrow, title, copy=""):
         label = f'<p class="kicker">{esc(eyebrow)}</p>' if eyebrow else ""
@@ -690,8 +694,7 @@ class Page:
             if cities:
                 intro += '<div class="tag-list">'+"".join(self.button(self.href(v["route"]),v["title"]["en"],"pin") for v in cities)+"</div>"
         body = '<div class="wrap">'+crumb+self.featured_panel(g["photo"],intro)+'</div>'+self.explorer(g["items"])
-        og = "share/board-"+g["route"].replace("/","-")+".jpg" if g["photo"] else "assets/brand/crystal-share.jpg"
-        return self.shell(body,title,description,og,collection=True)
+        return self.shell(body,title,description,collection=True)
 
     def share(self, event):
         return (f'<button type="button" class="button" id="share" data-event="{esc(event)}">'
@@ -785,7 +788,7 @@ class Page:
         if p.get("captureDate") and p.get("captureDateBasis")!="exif": s["dateCreated"]=p["captureDate"]
         seo=p.get("seo",{})
         seo_title=self.l(seo.get("title")).removesuffix(" | "+BRAND).strip() or " · ".join(x for x in (title,p.get("city",{}).get("en","")) if x)
-        return self.shell(body, seo_title, self.l(seo.get("description")) or " — ".join(x for x in (loc,desc) if x),"share/"+p["id"]+".jpg",s,p)
+        return self.shell(body, seo_title, self.l(seo.get("description")) or " — ".join(x for x in (loc,desc) if x),obj=s,work=p)
 
     def journal_cards(self,stories):
         by_slug={p["slug"]:p for p in self.photos}
@@ -801,7 +804,7 @@ class Page:
         desc=self.t("写真で読む、旅の記録。","Journeys told in photographs.")
         content=self.journal_cards(self.stories) if self.stories else self.t("記事を準備しています。","Stories are being prepared.")
         body=self.intro("PHOTO JOURNAL",self.nav("stories"),desc)+'<section class="wrap section">'+content+'</section>'
-        return self.shell(body,self.nav("stories"),desc,"share/story-"+self.stories[0]["slug"]+".jpg" if self.stories else "assets/brand/share.jpg")
+        return self.shell(body,self.nav("stories"),desc)
 
     def story(self,s):
         t=self.t
@@ -821,9 +824,8 @@ class Page:
         if len(self.stories) > 1:
             nxt = self.stories[(self.stories.index(s)+1) % len(self.stories)]
             body += self.section(t("次の物語","Next story"), self.card_link("stories/"+nxt["slug"],self.l(nxt["title"]),self.l(nxt["description"]),self.by_id[nxt["cover"]]))
-        og="share/story-"+s["slug"]+".jpg"
-        article={"@type":"Article","headline":title,"description":desc,"author":{"@type":"Organization","name":BRAND},"image":(self.cfg["publicBaseUrl"] or self.base)+og}
-        return self.shell(body,title,desc,og,article)
+        article={"@type":"Article","headline":title,"description":desc,"author":{"@type":"Organization","name":BRAND},"image":(self.cfg["publicBaseUrl"] or self.base)+self.social[self.route]}
+        return self.shell(body,title,desc,obj=article)
 
     def about(self):
         t=self.t
@@ -856,7 +858,7 @@ class Page:
             tiles="".join(self.tile(p,event="portfolio_photo/"+p["id"]) for p in selected)
             body+=self.section(t("代表作品","Selected Works"),'<div class="portfolio-grid">'+tiles+'</div>')
         body += self.contact_actions()
-        return self.shell(body,self.nav("work-with-me"),desc,"share/work.jpg")
+        return self.shell(body,self.nav("work-with-me"),desc)
 
     def contact(self):
         if self.cfg.get("contactSubmitEndpoint") or self.cfg.get("contactFormUrl"):
@@ -1163,4 +1165,4 @@ class Page:
         pool=[{"id":p["id"],"url":self.href("photos/"+p["slug"]),"title":self.l(p["title"]),"location":self.loc(p),"description":self.l(p["description"]),"thumb":self.base+p["variants"][0]["path"],"image":self.image(p,"(max-width:700px) 88vw, 390px",True)} for p in self.photos if not p.get("sample")]
         controls=f'<div class="capsule-console"><h1>{title}</h1><p>{desc}</p><p role="status" id="capsule-status"></p><button class="button primary" id="capsule-action">{turn}</button><div id="capsule-result" hidden><div id="capsule-image"></div><h2></h2><p></p><p class="capsule-description"></p><div class="button-row"><button type="button" class="button save-work" data-save="" id="capsule-save">{ico("bookmark")}<span></span></button><a class="button" id="capsule-detail">{t("作品を見る","View photo")}</a><a class="text-link" id="capsule-related">{t("関連作品へ","Related photographs")}</a></div></div></div>'
         body=f'<section class="wrap capsule-page"><div class="capsule-stage">{machine}{controls}</div></section><script type="application/json" id="capsule-data">{json_html(pool)}</script>'
-        return self.shell(body,title,desc,"share/capsule.jpg")
+        return self.shell(body,title,desc)

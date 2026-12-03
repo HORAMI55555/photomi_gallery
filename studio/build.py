@@ -14,7 +14,7 @@ from pathlib import Path
 import shutil
 import tempfile
 from xml.etree import ElementTree as ET
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from social import SocialCards, VERSION
 from model import (
     ROOT,
     CATALOG,
@@ -32,8 +32,6 @@ from model import (
 )
 from pages import Page, make_groups
 
-FONTS = ROOT / "site/assets/fonts"
-CARD_VERSION = "photomi-crystal-v7"
 
 
 @contextlib.contextmanager
@@ -53,49 +51,6 @@ def hashfile(path):
         for chunk in iter(lambda: f.read(256 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
-
-
-def og(image_path, title, credit="", brand=False, location=""):
-    brand_dir = ROOT / "site/assets/brand"
-    with Image.open(brand_dir / "aurora-desktop.webp") as sky:
-        im = ImageOps.fit(sky.convert("RGB"), (1200, 630), centering=(0.5, 0.16))
-    d = ImageDraw.Draw(im)
-    serif = lambda size: ImageFont.truetype(str(FONTS / "cormorant.ttf"), size)
-    sans = lambda size: ImageFont.truetype(str(FONTS / "dm-sans.ttf"), size)
-    with Image.open(brand_dir / "photomi-header-lockup.webp") as logo:
-        mark = ImageOps.contain(logo.convert("RGBA"), (390, 106), Image.Resampling.LANCZOS)
-        im.paste(mark, (37, 75), mark)
-    with Image.open(image_path) as pic:
-        fit = ImageOps.contain(pic.convert("RGBA"), (674, 544), method=Image.Resampling.LANCZOS)
-    x, y = 846 - fit.width // 2, 315 - fit.height // 2
-    if fit.getchannel("A").getextrema()[0] == 255:
-        d.rounded_rectangle((x-5, y-5, x+fit.width+4, y+fit.height+4), radius=6, fill="#f6faff")
-    im.paste(fit, (x, y), fit)
-    d.line((39, 227, 435, 227), fill="#91aec4", width=2)
-    text = "The world through my lens." if brand else title
-    font = serif(49)
-    lines = []
-    line = ""
-    for word in text.split():
-        proposed = (line + " " + word).strip()
-        if d.textlength(proposed, font=font) > 424 and line:
-            lines.append(line)
-            line = word
-        else:
-            line = proposed
-    if line:
-        lines.append(line)
-    for i, line in enumerate(lines[:3]):
-        while d.textlength(line, font=font) > 422 and len(line) > 1:
-            line = line[:-2] + "…"
-        d.text((39, 265 + i * 51), line, font=font, fill="#2d506c")
-    if credit:
-        d.text((36, 540), "SAMPLE / " + credit, font=sans(18), fill="#365771")
-    else:
-        d.text((36, 540), location or "PHOTOMI GALLERY", font=sans(17), fill="#365771")
-    data = io.BytesIO()
-    im.save(data, "JPEG", quality=88, optimize=True)
-    return data.getvalue()
 
 
 class Output:
@@ -137,18 +92,27 @@ class Output:
             else:
                 path.write_bytes(data)
 
-    def image(self, rel, source, title, credit, cache, prior, brand=False, location=""):
-        stamp = "|".join([CARD_VERSION, hashfile(source), title, credit, str(brand)])
-        if location: stamp += "|" + location
+    def image(self, key, layout, sources, renderer, fingerprint, cache, prior):
+        stamp = hashlib.sha256("|".join([fingerprint, layout, *(hashfile(src) for src in sources)]).encode()).hexdigest()
+        rel = f"share/{VERSION}/{key}-{stamp[:12]}.jpg"
         cache[rel] = stamp
-        if prior.get(rel) == stamp and (DOCS / rel).exists():
+        if prior.get(rel) == stamp and (DOCS / rel).is_file():
             self.put(rel, source=DOCS / rel)
         else:
-            self.put(rel, og(source, title, credit, brand, location))
+            self.put(rel, renderer.render(layout, sources))
+        return rel
 
 
-def home_alias(base):
+def home_alias(base, image):
     doc = """<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PHOTOMI GALLERY | The World Through My Lens.</title><meta name="description" content="世界中の写真と出会う、幻想的なフォトギャラリー。旅先、色彩、雰囲気から、あなたの心に残る一枚を見つけよう。"><meta property="og:title" content="PHOTOMI GALLERY | The World Through My Lens."><meta property="og:description" content="世界中の写真と出会う、幻想的なフォトギャラリー。旅先、色彩、雰囲気から、あなたの心に残る一枚を見つけよう。"><meta property="og:image" content="BASEassets/brand/crystal-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="ja_JP"><meta property="og:site_name" content="PHOTOMI GALLERY"><link rel="apple-touch-icon" href="assets/brand/icon-180.png"><link rel="icon" href="assets/brand/icon-32.png"><link rel="canonical" href="BASEja/"><link rel="alternate" hreflang="ja" href="BASEja/"><link rel="alternate" hreflang="en" href="BASEen/"><link rel="alternate" hreflang="x-default" href="BASE"><script src="assets/entry.js"></script></head><body><main><h1>PHOTOMI GALLERY</h1><p>The world through my lens.</p><a href="ja/" lang="ja">日本語</a> · <a href="en/" lang="en">English</a></main></body></html>"""
+    doc = doc.replace("BASEassets/brand/crystal-share.jpg", "BASE" + image)
+    doc = doc.replace('<meta name="twitter:card" content="summary_large_image">',
+                      '<meta property="og:image:alt" content="PHOTOMI GALLERYの代表作品">'
+                      f'<meta name="twitter:image" content="BASE{image}">'
+                      '<meta name="twitter:card" content="summary_large_image">')
+    for field in ("title", "description"):
+        tag = re.search(fr'<meta property="og:{field}" content="[^"]*">', doc)[0]
+        doc = doc.replace(tag, tag + tag.replace(f'property="og:{field}"', f'name="twitter:{field}"'))
     if not base:
         doc = doc.replace(
             "<title>", '<meta name="robots" content="noindex, follow"><title>'
@@ -297,46 +261,49 @@ def generate():
                 if not re_media(rel, p["id"], v["w"]) or not src.is_file():
                     raise ValueError("公開用画像が見つかりません：" + str(p["id"]))
                 out.put(rel, source=src)
-            out.image(
-                "share/" + p["id"] + ".jpg",
-                media_root / p["variants"][-1]["path"],
-                p["title"]["en"],
-                p.get("credit", {}).get("name", ""),
-                cache,
-                prior,
-                location=" · ".join(dict.fromkeys(v for v in (p.get("place",{}).get("en"),p.get("city",{}).get("en"),p.get("region",{}).get("en"),tax["countries"].get(p.get("country"),{}).get("en")) if v)),
-            )
-        for route,g in groups.items():
-            if g["photo"]:
-                out.image("share/board-"+route.replace("/","-")+".jpg",media_root/g["photo"]["variants"][-1]["path"],g["title"]["en"],"",cache,prior)
-        out.image("share/capsule.jpg",ROOT/"site/assets/capsule/machine.webp","Photo Capsule","",cache,prior)
-        selected = next((p for slug in ctx["editorial"]["portfolio"] for p in photos if p["slug"]==slug),None)
-        if selected:
-            out.image("share/work.jpg",media_root/selected["variants"][-1]["path"],"Work with PHOTOMI","",cache,prior)
-        else:
-            out.put("share/work.jpg",source=ROOT/"site/assets/brand/crystal-share.jpg")
+        # Keep previously shared URLs (including the legacy brand image) available.
+        for old_image in sorted((DOCS / "share").glob("*.jpg")):
+            out.put("share/" + old_image.name, source=old_image)
+        legacy_brand = DOCS / "assets/brand/share.jpg"
+        if legacy_brand.is_file():
+            out.put("assets/brand/share.jpg", source=legacy_brand)
+        renderer = SocialCards(ROOT / "site/assets")
+        fingerprint = "|".join([VERSION, *(hashfile(p) for p in renderer.dependencies)])
+        share = ctx["social"] = {}
+        by_slug = {p["slug"]: p for p in photos}
+
+        def publish(route, key, layout, works=(), sources=()):
+            paths = [media_root / p["variants"][-1]["path"] for p in works]
+            share[route] = out.image(key, layout, [*paths, *sources], renderer, fingerprint, cache, prior)
+
+        def selected(slugs):
+            return [by_slug[slug] for slug in dict.fromkeys(slugs) if slug in by_slug]
+
+        publish("contact", "contact", "brand")
+        publish("", "home", "home", selected(("peniche-hidden-blue", "zoorasia-dsc02797-penguin",
+                                              "northern-img4727", "a-shadow-on-pink")))
+        publish("gallery", "gallery", "mosaic", selected(("a-shadow-on-pink", "cebu-giant-of-the-blue",
+                                                          "northern-img4727")))
+        publish("collections", "collections", "mosaic", selected(("a-caribbean-day", "grand-canyon-layers-of-time",
+                                                                  "hoian-lantern-boats")))
+        publish("work-with-me", "work", "mosaic", selected(("terrace-in-the-sea-breeze", "pink-at-the-crossing",
+                                                            "rabbit-curious-gaze")))
+        publish("capsule", "capsule", "capsule", sources=(ROOT / "site/assets/capsule/machine.webp",))
+        for work in photos:
+            publish("photos/" + work["slug"], work["id"], "photograph", (work,))
+        for route, group in groups.items():
+            if group["photo"]:
+                publish(route, "board-" + route.replace("/", "-"), "photograph", (group["photo"],))
+        if stories:
+            publish("stories", "stories", "mosaic", [by_id[s["cover"]] for s in stories[:3]])
         for story in stories:
-            src = by_id[story["cover"]]
-            out.image("share/story-" + story["slug"] + ".jpg", media_root / src["variants"][-1]["path"],
-                      story["title"]["en"], "", cache, prior)
-        featured = next(
-            (p for p in photos if p.get("featured")), photos[0] if photos else None
-        )
-        brand_src = (
-            (media_root / featured["variants"][-1]["path"])
-            if featured
-            else ROOT / "site/assets/brand/photomi.webp"
-        )
-        credit = featured.get("credit", {}).get("name", "") if featured else ""
-        out.image(
-            "assets/brand/share.jpg",
-            brand_src,
-            "The world through my lens.",
-            credit,
-            cache,
-            prior,
-            True,
-        )
+            route = "stories/" + story["slug"]
+            publish(route, "story-" + story["slug"], "photograph", (by_id[story["cover"]],))
+        for code in tax["services"]:
+            works = [p for p in photos if code in p.get("serviceTags", [])]
+            cover = next((p for p in works if p["slug"] == editorial["services"].get(code)), next(iter(works), None))
+            publish("work-with-me/" + code, "service-" + code, "photograph", (cover,) if cover else ())
+
         out.put("data/photos.json", json_text(photos))
         out.put("data/collections.json", json_text(cols))
         out.put("data/stories.json", json_text(stories))
@@ -354,7 +321,7 @@ def generate():
             ),
         )
         out.put(".nojekyll", "")
-        out.put("index.html", home_alias(base))
+        out.put("index.html", home_alias(base, share[""]))
         out.put("404.html", not_found(base, cfg, versions["style.css"]))
         for name, header, rows in [
             (
