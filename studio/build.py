@@ -264,7 +264,9 @@ def generate():
         # Keep previously shared URLs (including the legacy brand image) available.
         for old_image in sorted((DOCS / "share").glob("*.jpg")):
             out.put("share/" + old_image.name, source=old_image)
-        for previous in (DOCS / "share/editorial-v1").glob("*.jpg"):
+        for previous in (DOCS / "share").glob("*/*.jpg"):
+            if previous.parent.name == VERSION:
+                continue
             out.put(previous.relative_to(DOCS).as_posix(), source=previous)
         legacy_brand = DOCS / "assets/brand/share.jpg"
         if legacy_brand.is_file():

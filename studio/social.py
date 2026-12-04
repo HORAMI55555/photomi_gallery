@@ -7,7 +7,7 @@ from PIL import Image, ImageCms, ImageFilter, ImageOps
 WIDTH, HEIGHT = 1200, 630
 RESAMPLE = Image.Resampling.LANCZOS
 SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB"))
-VERSION = "poster-v2"
+VERSION = "poster-v3"
 
 
 class SocialCards:
@@ -28,13 +28,15 @@ class SocialCards:
             return image
 
     def signature(self, canvas):
-        mark = ImageOps.contain(self.source(self.logo), (143, 36), RESAMPLE)
-        w, h = mark.width + 22, mark.height + 12
-        x, y = 20, HEIGHT - h - 18
-        paper = Image.blend(canvas.crop((x, y, x+w, y+h)).convert("RGB"),
-                            Image.new("RGB", (w, h), "#f4f1fa"), .9)
-        canvas.paste(paper, (x, y))
-        canvas.paste(mark, (x+11, y+6), mark)
+        mark = ImageOps.contain(self.source(self.logo), (180, 50), RESAMPLE)
+        x, y = 30, HEIGHT - mark.height - 30
+        alpha = mark.getchannel("A")
+        # Keep the original lockup legible with a small, alpha-shaped shadow.
+        shadow = Image.new("L", canvas.size)
+        shadow.paste(alpha, (x, y + 2))
+        shadow = shadow.filter(ImageFilter.GaussianBlur(2)).point(lambda value: value * .55)
+        canvas.paste("#12192c", (0, 0, WIDTH, HEIGHT), shadow)
+        canvas.paste(mark, (x, y), alpha)
 
     @staticmethod
     def poster(photo, work_key):
