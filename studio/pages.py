@@ -693,7 +693,7 @@ class Page:
             cities=[v for v in self.groups.values() if v["kind"]==target and any(p["id"] in ids for p in v["items"])]
             if cities:
                 intro += '<div class="tag-list">'+"".join(self.button(self.href(v["route"]),v["title"]["en"],"pin") for v in cities)+"</div>"
-        body = '<div class="wrap">'+crumb+self.featured_panel(g["photo"],intro)+'</div>'+self.explorer(g["items"])
+        body = '<div class="wrap collection-intro">'+crumb+self.featured_panel(g["photo"],intro)+'</div>'+self.explorer(g["items"])
         return self.shell(body,title,description,collection=True)
 
     def share(self, event):

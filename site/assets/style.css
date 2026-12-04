@@ -356,7 +356,7 @@ select { max-width: 100%; min-height: 44px; border: 1px solid #aab4d0; backgroun
 .feature-copy h3 { margin-block: .4em .2em; }
 .feature-copy p:not(.kicker) { margin: .35rem 0 .6rem; }
 .feature-copy .button-row, .feature-copy > .button, .contact-card .button-row { margin-top: .8rem; }
-.split-feature + .gallery-module { margin-top: clamp(21px, 2.6vw, 35px); }
+.split-feature + .gallery-module, .collection-intro + .gallery-module { margin-top: clamp(21px, 2.6vw, 35px); }
 .taxonomy-links { flex-wrap: wrap; margin: 0 auto 1rem; }
 .taxonomy-links a { font-size: 1.05rem; }
 .collection-cards, .work-grid, .related-grid {
@@ -1009,3 +1009,6 @@ footer a { font-size: .83rem; }
 .work-enquiry-details .icon, .work-photo-services .icon { width: 13px; height: 13px; }
 .work-photo-services { display: flex; flex-wrap: wrap; gap: 0 .75rem; margin: 0; }
 @media (max-width: 340px) { .work-enquiry-methods { grid-template-columns: 1fr; } }
+
+.collection-intro + .gallery-module .chip-strip { margin-block-start: 12px; }
+.collection-intro + .gallery-module .gallery-toolbar { margin-block: 12px 14px; }

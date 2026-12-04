@@ -264,11 +264,13 @@ def generate():
         # Keep previously shared URLs (including the legacy brand image) available.
         for old_image in sorted((DOCS / "share").glob("*.jpg")):
             out.put("share/" + old_image.name, source=old_image)
+        for previous in (DOCS / "share/editorial-v1").glob("*.jpg"):
+            out.put(previous.relative_to(DOCS).as_posix(), source=previous)
         legacy_brand = DOCS / "assets/brand/share.jpg"
         if legacy_brand.is_file():
             out.put("assets/brand/share.jpg", source=legacy_brand)
         renderer = SocialCards(ROOT / "site/assets")
-        fingerprint = "|".join([VERSION, *(hashfile(p) for p in renderer.dependencies)])
+        fingerprint = "|".join([VERSION, hashfile(ROOT / "studio/social.py"), *(hashfile(p) for p in renderer.dependencies)])
         share = ctx["social"] = {}
         by_slug = {p["slug"]: p for p in photos}
 
@@ -278,6 +280,21 @@ def generate():
 
         def selected(slugs):
             return [by_slug[slug] for slug in dict.fromkeys(slugs) if slug in by_slug]
+
+        def board_works(cover, members):
+            # Lead with the board cover, then favour contrasting subjects and places.
+            chosen = [cover] if cover else []
+            def contrast(work):
+                facets = set(work["categories"] + work["tags"])
+                return min((len(facets.symmetric_difference(p["categories"] + p["tags"])) /
+                            max(1, len(facets.union(p["categories"] + p["tags"]))) +
+                            .25 * (p.get("country") != work.get("country")) for p in chosen), default=0)
+            remaining = [p for p in members if p != cover]
+            while remaining and len(chosen) < 3:
+                pick = max(remaining, key=contrast)
+                chosen.append(pick)
+                remaining.remove(pick)
+            return chosen
 
         publish("contact", "contact", "brand")
         publish("", "home", "home", selected(("peniche-hidden-blue", "zoorasia-dsc02797-penguin",
@@ -293,7 +310,7 @@ def generate():
             publish("photos/" + work["slug"], work["id"], "photograph", (work,))
         for route, group in groups.items():
             if group["photo"]:
-                publish(route, "board-" + route.replace("/", "-"), "photograph", (group["photo"],))
+                publish(route, "board-" + route.replace("/", "-"), "mosaic", board_works(group["photo"], group["items"]))
         if stories:
             publish("stories", "stories", "mosaic", [by_id[s["cover"]] for s in stories[:3]])
         for story in stories:
@@ -302,7 +319,7 @@ def generate():
         for code in tax["services"]:
             works = [p for p in photos if code in p.get("serviceTags", [])]
             cover = next((p for p in works if p["slug"] == editorial["services"].get(code)), next(iter(works), None))
-            publish("work-with-me/" + code, "service-" + code, "photograph", (cover,) if cover else ())
+            publish("work-with-me/" + code, "service-" + code, "mosaic", board_works(cover, works))
 
         out.put("data/photos.json", json_text(photos))
         out.put("data/collections.json", json_text(cols))

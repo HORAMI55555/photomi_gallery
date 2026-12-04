@@ -2,20 +2,19 @@
 
 import io
 
-from PIL import Image, ImageCms, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageCms, ImageFilter, ImageOps
 
 WIDTH, HEIGHT = 1200, 630
 RESAMPLE = Image.Resampling.LANCZOS
 SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB"))
-VERSION = "editorial-v1"
+VERSION = "poster-v2"
 
 
 class SocialCards:
     def __init__(self, assets):
         self.background = assets / "brand/aurora-desktop.webp"
         self.logo = assets / "brand/photomi-header-lockup.webp"
-        self.serif = assets / "fonts/cormorant.ttf"
-        self.dependencies = (self.background, self.logo, self.serif)
+        self.dependencies = (self.background, self.logo)
 
     @staticmethod
     def source(path):
@@ -28,60 +27,65 @@ class SocialCards:
                 image = rgb
             return image
 
+    def signature(self, canvas):
+        mark = ImageOps.contain(self.source(self.logo), (143, 36), RESAMPLE)
+        w, h = mark.width + 22, mark.height + 12
+        x, y = 20, HEIGHT - h - 18
+        paper = Image.blend(canvas.crop((x, y, x+w, y+h)).convert("RGB"),
+                            Image.new("RGB", (w, h), "#f4f1fa"), .9)
+        canvas.paste(paper, (x, y))
+        canvas.paste(mark, (x+11, y+6), mark)
+
     @staticmethod
-    def fit(image, source, box, frame=False):
-        left, top, width, height = box
-        scaled = ImageOps.contain(source, (width, height), RESAMPLE)
-        x, y = left + (width - scaled.width) // 2, top + (height - scaled.height) // 2
-        if frame:
-            right, bottom = x + scaled.width, y + scaled.height
-            draw = ImageDraw.Draw(image)
-            draw.rectangle((x-4, y-4, right+3, bottom+3), fill="#fbfcff", outline="#c5d0e7")
-        image.paste(scaled, (x, y), scaled)
-        return x, y, scaled.width, scaled.height
+    def poster(photo, work_key):
+        ratio = photo.width / photo.height
+        # Limit vertical cropping on tall originals. Extend only the edge colours
+        # into the bleed, keeping a single sharp image in the centre.
+        display_width = min(WIDTH, round(HEIGHT * ratio / .72)) if ratio < 1.15 else WIDTH
+        # Full-bleed details for subjects whose face or silhouette fits a wide frame.
+        focus = .46
+        focal_points = {"ph-71007601650d": .33, "ph-4cb3849e4512": .29}
+        for pid, focal_y in focal_points.items():
+            if work_key == pid or work_key.startswith(pid + "-"):
+                display_width, focus = WIDTH, focal_y
+                break
+        hero = ImageOps.fit(photo, (display_width, HEIGHT), RESAMPLE, centering=(.5, focus))
+        left = (WIDTH-display_width)//2
+        canvas = Image.new("RGB", (WIDTH, HEIGHT))
+        if left:
+            for edge, span, x in ((0, left, 0), (hero.width-1, WIDTH-display_width-left, left+display_width)):
+                strip = hero.crop((edge, 0, edge+1, HEIGHT)).resize((span, HEIGHT))
+                canvas.paste(strip.filter(ImageFilter.GaussianBlur(38)), (x, 0))
+        canvas.paste(hero, (left, 0))
+        return canvas
 
     def render(self, layout, paths):
-        sky = ImageOps.fit(self.source(self.background).convert("RGB"), (WIDTH, HEIGHT), RESAMPLE,
-                           centering=(.5, .25))
-        image = Image.blend(sky, Image.new("RGB", sky.size, "#eef2ff"), .35)
-        draw = ImageDraw.Draw(image)
-        draw.rounded_rectangle((25, 24, 1174, 605), radius=24, outline="#f9fbff", width=2)
-        draw.rounded_rectangle((31, 30, 1168, 599), radius=20, outline="#c3cee6", width=1)
-        logo = self.source(self.logo)
         photos = [self.source(path) for path in paths]
-        if layout == "home" and len(photos) == 4:
-            self.fit(image, photos[0], (53, 52, 398, 526), True)
-            self.fit(image, logo, (482, 52, 658, 109))
-            font = ImageFont.truetype(str(self.serif), 53)
-            draw.text((811, 198), "The World Through My Lens.", font=font,
-                      anchor="mm", fill="#263e59")
-            draw.line((499, 235, 1124, 235), fill="#aabbd6")
-            for photo, box in zip(photos[1:], ((475, 264, 234, 296),
-                                                (724, 258, 411, 192),
-                                                (768, 462, 367, 116))):
-                self.fit(image, photo, box, True)
-        elif len(photos) >= 3:
-            # A wide lead photograph and a vertical diptych, all uncropped.
-            self.fit(image, photos[0], (49, 53, 720, 474), True)
-            self.fit(image, photos[1], (792, 54, 356, 232), True)
-            self.fit(image, photos[2], (792, 297, 356, 230), True)
-            self.fit(image, logo, (473, 544, 254, 43))
-        elif photos:
-            photo = photos[0]
-            ratio = photo.width / photo.height
-            if layout == "capsule":
-                self.fit(image, photo, (347, 39, 506, 496))
-            elif ratio >= 1.18:
-                self.fit(image, photo, (48, 47, 1104, 485), True)
-            elif ratio >= .87:
-                self.fit(image, photo, (298, 42, 604, 498), True)
+        if photos and layout != "capsule":
+            if len(photos) == 1:
+                image = self.poster(photos[0], paths[0].parent.name)
             else:
-                self.fit(image, photo, (356, 39, 488, 505), True)
-            self.fit(image, logo, (485, 551, 230, 39))
+                image = ImageOps.fit(self.source(self.background), (WIDTH, HEIGHT), RESAMPLE).convert("RGB")
+                # Full-height lead, narrow crystal gutters, unequal companion panels.
+                if len(photos) >= 4:
+                    boxes = [(0,0,445,630),(450,0,770,630),(775,0,1200,357),(775,362,1200,630)]
+                elif len(photos) == 3:
+                    split = 548 if photos[0].width < photos[0].height else 722
+                    boxes = [(0,0,split,630),(split+5,0,1200,348),(split+5,353,1200,630)]
+                else:
+                    boxes = [(0,0,653,630),(658,0,1200,630)]
+                for photo, (x,y,right,bottom) in zip(photos, boxes):
+                    image.paste(ImageOps.fit(photo, (right-x,bottom-y), RESAMPLE), (x,y))
+            self.signature(image)
         else:
-            # Contact and empty collections use the official wordmark as the focal point.
-            self.fit(image, logo, (300, 206, 600, 180))
-            draw.line((493, 414, 707, 414), fill="#aabbd6")
+            image = ImageOps.fit(self.source(self.background), (WIDTH, HEIGHT), RESAMPLE).convert("RGB")
+            if photos:
+                machine = ImageOps.contain(photos[0], (600, 594), RESAMPLE)
+                image.paste(machine, ((WIDTH-machine.width)//2,(HEIGHT-machine.height)//2), machine)
+                self.signature(image)
+            else:
+                logo = ImageOps.contain(self.source(self.logo), (556, 155), RESAMPLE)
+                image.paste(logo, ((WIDTH-logo.width)//2,(HEIGHT-logo.height)//2), logo)
         out = io.BytesIO()
-        image.save(out, "JPEG", quality=88, optimize=True, icc_profile=SRGB.tobytes())
+        image.save(out, "JPEG", quality=89, optimize=True, icc_profile=SRGB.tobytes())
         return out.getvalue()
