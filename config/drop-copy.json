@@ -377,6 +377,26 @@
         "ja": "思わず微笑む、ひとこま。",
         "en": "Small moments that make us smile."
       }
+    },
+    "collections/swiss-alps": {
+      "title": {
+        "ja": "アルプス、空と大地のあいだ",
+        "en": "Alpine Dreams"
+      },
+      "caption": {
+        "ja": "緑の斜面、水鏡、薄紅色の空。",
+        "en": "Green slopes, mirrored clouds and blush skies."
+      }
+    },
+    "collections/saariselka": {
+      "title": {
+        "ja": "白銀の森に残る光",
+        "en": "Frozen Reverie"
+      },
+      "caption": {
+        "ja": "雪に残る色と、森を照らす光。",
+        "en": "Color on snow and light among the trees."
+      }
     }
   },
   "places": {

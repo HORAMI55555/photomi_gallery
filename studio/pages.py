@@ -819,7 +819,8 @@ class Page:
             if p["id"]!=q["id"]:
                 body+=f'<a class="story-hero-image" href="{url}">{self.image(q,"(max-width:700px) 86vw, 680px")}</a>'
             body += "</section>"
-        city=self.groups.get("collections/"+s.get("collection","")) or self.destination(p)
+        city = (self.groups.get("collections/" + s["collection"]) if s.get("collection")
+                else self.groups.get("destinations/" + s.get("country", "").lower())) or self.destination(p)
         body+='<div class="button-row">'+(self.button(self.href(city["route"]),t("この写真集の全作品","View the full collection"),"pin") if city else "")+self.share("story_share")+'</div><p id="share-status" class="share-status" role="status"></p></div></article>'
         if len(self.stories) > 1:
             nxt = self.stories[(self.stories.index(s)+1) % len(self.stories)]

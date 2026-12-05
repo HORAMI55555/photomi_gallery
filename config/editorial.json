@@ -2,28 +2,36 @@
   "order": [
     "peniche-hidden-blue",
     "a-shadow-on-pink",
+    "grindelwald-mirror-heavens",
     "zoorasia-dsc02797-penguin",
     "cebu-giant-of-the-blue",
     "northern-img1178",
+    "nusa-penida-paradise-below",
     "zoorasia-dsc02990-meerkat",
     "maceira-blue-white-windmill",
     "at-the-clear-waters-edge",
+    "grindelwald-alpine-reverie",
     "zoorasia-dsc02735-fur-seal",
     "grand-canyon-layers-of-time",
     "hoian-lantern-boats",
     "zoorasia-dsc02994-zebra-trio",
+    "nice-streets-of-ochre",
     "rabbit-curious-gaze",
     "stairway-to-the-ancient-sky",
     "zoorasia-dsc02757-polar-bear",
+    "saariselka-winter-blush",
     "northern-img4727",
     "terrace-in-the-sea-breeze",
     "zoorasia-dsc02663-elephant",
     "maceira-footprints-in-gold",
+    "algarve-art-of-summer",
     "flight-to-mexico-golden-light",
     "monument-valley-sea-of-stars",
     "pink-at-the-crossing",
     "northern-img4849",
-    "steps-in-every-color"
+    "california-palm-avenue",
+    "steps-in-every-color",
+    "rome-echoes-eternity"
   ],
   "services": {
     "hotels-resorts": "terrace-in-the-sea-breeze",
@@ -119,6 +127,22 @@
       "Winter Wonderland",
       "雪の森に残る光。",
       "SEASONAL EDIT"
+    ],
+    [
+      "swiss-alps",
+      "grindelwald-mirror-heavens",
+      "Alpine Dreams",
+      "Green slopes, mirrored clouds and blush skies.",
+      "緑の斜面、水鏡、薄紅色の空。",
+      "DESTINATION EDIT"
+    ],
+    [
+      "saariselka",
+      "saariselka-winter-blush",
+      "Frozen Reverie",
+      "Color on snow and light among the trees.",
+      "雪に残る色と、森を照らす光。",
+      "SEASONAL EDIT"
     ]
   ],
   "similarityWeights": {
@@ -142,7 +166,9 @@
     "peniche-hidden-blue",
     "hoian-lantern-boats",
     "zoorasia-dsc02797-penguin",
-    "zoorasia-dsc02990-meerkat"
+    "zoorasia-dsc02990-meerkat",
+    "grindelwald-mirror-heavens",
+    "nusa-penida-paradise-below"
   ],
   "featureMonths": {
     "levi": [
@@ -154,12 +180,20 @@
       6,
       7,
       8
+    ],
+    "saariselka": [
+      12,
+      1,
+      2
     ]
   },
   "workTiers": {
     "signature": [
       "zoorasia-dsc02797-penguin",
-      "zoorasia-dsc02990-meerkat"
+      "zoorasia-dsc02990-meerkat",
+      "grindelwald-mirror-heavens",
+      "grindelwald-alpine-reverie",
+      "nusa-penida-paradise-below"
     ],
     "editorial": [
       "zoorasia-dsc02663-elephant",
@@ -169,7 +203,21 @@
       "zoorasia-dsc02994-zebra-trio",
       "zoorasia-dsc02884-macaque",
       "zoorasia-dsc02757-polar-bear",
-      "zoorasia-dsc02923-giant-anteater"
+      "zoorasia-dsc02923-giant-anteater",
+      "swiss-alps-earth-sky",
+      "paris-in-gold",
+      "nice-streets-of-ochre",
+      "nice-beyond-blue",
+      "sicily-sailing-sapphire",
+      "nusa-penida-ocean-gateway",
+      "rome-echoes-eternity",
+      "dubai-whispers-sand",
+      "saariselka-frozen-afterglow",
+      "saariselka-light-silence",
+      "uppsala-prayer-blue",
+      "saariselka-winter-blush",
+      "california-palm-avenue",
+      "algarve-art-of-summer"
     ],
     "captured": [
       "zoorasia-dsc02936-okapi",
@@ -243,5 +291,15 @@
       "ja": "動物たちの表情や仕草、自然の中にある美しい瞬間を写真で表現します。動物園、水族館、観光施設、自然関連メディアなどの撮影・写真利用のご相談を承ります。",
       "en": "Photography capturing the beauty, character and quiet moments of animals and nature, with photography and image licensing enquiries welcome from zoos, aquariums, tourism facilities and nature-focused media."
     }
-  }
+  },
+  "publicationHolds": [
+    "anaheim-dreams-come-alive",
+    "barcelona-sanctuary-light",
+    "california-american-nostalgia",
+    "dubai-above-tomorrow",
+    "hollywood-hills-dreams",
+    "lisbon-symphony-colors",
+    "santa-monica-electric-dusk",
+    "ucla-courtside-energy"
+  ]
 }

@@ -156,6 +156,13 @@
           "ja": "夜空を背に、水色の線がひとつの中心から広がる。その輪を横切るのは、手前を走る暗いレール。光がいったん途切れるところで、観覧車の大きさが見えてくる。",
           "en": "Against the night sky, lines of pale blue light fan out from a single point. A dark track cuts across the wheel in the foreground. Where the glowing spokes disappear behind it, the scale of the wheel comes into focus."
         }
+      },
+      {
+        "photo": "ph-868fb34c340c",
+        "text": {
+          "ja": "ヤシの木が青空へ伸び、道路の先へ視線を導く。",
+          "en": "Palms rise into blue sky and draw the eye along the road."
+        }
       }
     ],
     "heading": {
@@ -168,5 +175,212 @@
       "ja": "街角に残る、光と色。",
       "en": "A city seen through its colors."
     }
+  },
+  {
+    "slug": "swiss-alps-above-the-clouds",
+    "status": "published",
+    "country": "CH",
+    "collection": "swiss-alps",
+    "cover": "ph-e969a4dbc538",
+    "listCover": "ph-e969a4dbc538",
+    "heading": {
+      "ja": "Switzerland",
+      "en": "Switzerland"
+    },
+    "shortTitle": "Above the Clouds",
+    "title": {
+      "ja": "アルプス、空と大地のあいだ",
+      "en": "Swiss Alps — Above the Clouds"
+    },
+    "description": {
+      "ja": "緑の斜面、水鏡、薄紅色の空。",
+      "en": "Green slopes, mirrored clouds and blush skies."
+    },
+    "deck": {
+      "ja": "緑の斜面、水鏡、薄紅色の空。",
+      "en": "Green slopes, mirrored clouds and blush skies."
+    },
+    "intro": {
+      "ja": "山の大きさは、足元の小道や水面に映る雲からも伝わる。三枚の風景で、アルプスの光と色の変化をたどる。",
+      "en": "The scale of the Alps emerges through small paths and clouds reflected in water. Three views trace changing light and color across the mountains."
+    },
+    "sections": [
+      {
+        "photo": "ph-ae742b2fd9fb",
+        "text": {
+          "ja": "草地を縫う小道と森の奥に岩峰がそびえる。緑と灰色、青空が幾層にも重なる。",
+          "en": "Paths wind through meadows toward towering rock faces, stacking green, gray and blue in layers."
+        }
+      },
+      {
+        "photo": "ph-e969a4dbc538",
+        "text": {
+          "ja": "湖面には雲と山の輪郭が映り、空の明るさが水の中にも広がる。",
+          "en": "Clouds and mountain contours appear in the lake, extending the brightness of the sky into the water."
+        }
+      },
+      {
+        "photo": "ph-76bf20880a40",
+        "text": {
+          "ja": "薄紅色とラベンダーの雲が雪山を包む。岩肌の青い影と空の暖色が静かに響き合う。",
+          "en": "Blush and lavender clouds gather above snowy peaks, contrasting softly with the cool shadows of the rocks."
+        }
+      }
+    ]
+  },
+  {
+    "slug": "france-french-daydream",
+    "status": "published",
+    "country": "FR",
+    "collection": "france",
+    "cover": "ph-3c27b404b4c2",
+    "listCover": "ph-3c27b404b4c2",
+    "heading": {
+      "ja": "France",
+      "en": "France"
+    },
+    "shortTitle": "A French Daydream",
+    "title": {
+      "ja": "フランス、光と色彩をたどって",
+      "en": "France — A French Daydream"
+    },
+    "description": {
+      "ja": "黄金色のParisからNiceの青へ。",
+      "en": "From golden Paris to the blue of Nice."
+    },
+    "deck": {
+      "ja": "黄金色のParisからNiceの青へ。",
+      "en": "From golden Paris to the blue of Nice."
+    },
+    "intro": {
+      "ja": "都市を見下ろす視点から、路地を歩く目線、海辺の水平線へ。フランスの異なる風景を色でつなぐ。",
+      "en": "From an elevated city view to street level and an open horizon, color connects three different French landscapes."
+    },
+    "sections": [
+      {
+        "photo": "ph-3c27b404b4c2",
+        "text": {
+          "ja": "セーヌ川が街並みを斜めに横切り、建物の屋根に金色の光が残る。",
+          "en": "The Seine cuts through the city as golden light catches the rooftops."
+        }
+      },
+      {
+        "photo": "ph-0e9ea9e3ba2e",
+        "text": {
+          "ja": "黄土色と橙色の壁に囲まれた階段。上を見上げると青空が細く広がる。",
+          "en": "Ochre and terracotta walls frame a stepped lane and a narrow expanse of blue sky."
+        }
+      },
+      {
+        "photo": "ph-a4b81541e122",
+        "text": {
+          "ja": "小石の浜の先では海と空が広がり、小さな飛行機が青い余白を横切る。",
+          "en": "Sea and sky open beyond the pebble beach, with a small aircraft crossing the blue."
+        }
+      }
+    ]
+  },
+  {
+    "slug": "saariselka-winter-fairytale",
+    "status": "published",
+    "country": "FI",
+    "collection": "saariselka",
+    "cover": "ph-25d1c0100016",
+    "listCover": "ph-25d1c0100016",
+    "heading": {
+      "ja": "Saariselkä",
+      "en": "Saariselkä"
+    },
+    "shortTitle": "A Winter Fairytale",
+    "title": {
+      "ja": "Saariselkä、白銀の森の物語",
+      "en": "Saariselkä — A Winter Fairytale"
+    },
+    "description": {
+      "ja": "雪に残る色と、森を照らす光。",
+      "en": "Color on snow and light among the trees."
+    },
+    "deck": {
+      "ja": "雪に残る色と、森を照らす光。",
+      "en": "Color on snow and light among the trees."
+    },
+    "intro": {
+      "ja": "白い雪は空の色を映し、森の輪郭を変える。三つの風景から、Saariselkäの冬の表情を見つめる。",
+      "en": "Snow reflects the colors of the sky and reshapes the forest. Three views reveal the character of winter in Saariselkä."
+    },
+    "sections": [
+      {
+        "photo": "ph-b10b3592c68b",
+        "text": {
+          "ja": "青い雪原の先に橙色の帯が残る。霜に覆われた柱が静かな風景に立つ。",
+          "en": "An orange band lingers beyond the blue snowfield, punctuated by frost-covered posts."
+        }
+      },
+      {
+        "photo": "ph-25d1c0100016",
+        "text": {
+          "ja": "雪の森を歩く人々の先で、薄紅色の空が木々の間にのぞく。",
+          "en": "Blush light shows between snow-covered trees beyond the figures on the trail."
+        }
+      },
+      {
+        "photo": "ph-8e19a2653333",
+        "text": {
+          "ja": "遠くの光の筋が夜空を照らし、雪をまとった枝が暗がりに浮かび上がる。",
+          "en": "Distant beams rise into the night as snow-covered branches emerge from the darkness."
+        }
+      }
+    ]
+  },
+  {
+    "slug": "portugal-atlantic-in-color",
+    "status": "published",
+    "country": "PT",
+    "cover": "ph-8c17559ff074",
+    "listCover": "ph-8c17559ff074",
+    "heading": {
+      "ja": "Portugal",
+      "en": "Portugal"
+    },
+    "shortTitle": "Atlantic in Color",
+    "title": {
+      "ja": "Portugal、海と街を彩る色",
+      "en": "Portugal — Atlantic in Color"
+    },
+    "description": {
+      "ja": "岩の向こうの青、金色の砂、夏の海岸。",
+      "en": "Blue beyond rock, golden sand and the summer coast."
+    },
+    "deck": {
+      "ja": "岩の向こうの青、金色の砂、夏の海岸。",
+      "en": "Blue beyond rock, golden sand and the summer coast."
+    },
+    "intro": {
+      "ja": "岩のアーチから金色の砂浜へ。Portugalの大西洋岸を、青と暖色の対比でたどる。",
+      "en": "From a rocky arch to golden sand, follow Portugal’s Atlantic coast through contrasts of blue and warm tones."
+    },
+    "sections": [
+      {
+        "photo": "ph-8c17559ff074",
+        "text": {
+          "ja": "岩のアーチの向こうに青緑の海が広がる。暗い手前の岩が、光に満ちた景色を縁取る。",
+          "en": "A dark arch frames the sunlit turquoise water and rock beyond."
+        }
+      },
+      {
+        "photo": "ph-42eac71ff9af",
+        "text": {
+          "ja": "弧を描く砂浜に色とりどりのパラソルが並び、広い海岸に夏のリズムが生まれる。",
+          "en": "Colorful parasols give a summer rhythm to the curving beach."
+        }
+      },
+      {
+        "photo": "ph-74171532e582",
+        "text": {
+          "ja": "砂浜の足跡と水面の光が、金色の風景をつなぐ。",
+          "en": "Footprints and reflected light connect the golden beach and water."
+        }
+      }
+    ]
   }
 ]

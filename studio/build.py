@@ -179,13 +179,14 @@ def generate():
     backup = ROOT / ".photomi-previous"
     if not DOCS.exists() and backup.exists():
         os.replace(backup, DOCS)
+    editorial = read(ROOT / "config/editorial.json")
+    publication_holds = set(editorial.get("publicationHolds", []))
     real = [
         public_record(scrub(r, tax))
         for r in read_library()
-        if r["status"] == "published"
+        if r["status"] == "published" and r["slug"] not in publication_holds
     ]
     real.sort(key=lambda x: x.get("publishedAt", ""), reverse=True)
-    editorial = read(ROOT / "config/editorial.json")
     for photo in real:
         tag_names = {tag.casefold() for tag in photo.get("tags", [])}
         tag_names.update(v.casefold() for pair in photo.get("extraTags", []) for v in pair.values() if v)
@@ -261,6 +262,9 @@ def generate():
                 if not re_media(rel, p["id"], v["w"]) or not src.is_file():
                     raise ValueError("公開用画像が見つかりません：" + str(p["id"]))
                 out.put(rel, source=src)
+        for verification in DOCS.glob("google*.html"):
+            if re.fullmatch(r"google[a-f0-9]+\.html", verification.name):
+                out.put(verification.name, source=verification)
         # Keep previously shared URLs (including the legacy brand image) available.
         for old_image in sorted((DOCS / "share").glob("*.jpg")):
             out.put("share/" + old_image.name, source=old_image)

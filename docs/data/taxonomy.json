@@ -536,9 +536,29 @@
     }
   },
   "countries": {
+    "AE": {
+      "ja": "アラブ首長国連邦",
+      "en": "United Arab Emirates"
+    },
+    "CH": {
+      "ja": "スイス",
+      "en": "Switzerland"
+    },
     "FI": {
       "ja": "フィンランド",
       "en": "Finland"
+    },
+    "FR": {
+      "ja": "フランス",
+      "en": "France"
+    },
+    "ID": {
+      "ja": "インドネシア",
+      "en": "Indonesia"
+    },
+    "IT": {
+      "ja": "イタリア",
+      "en": "Italy"
     },
     "JP": {
       "ja": "日本",
@@ -555,6 +575,10 @@
     "PT": {
       "ja": "ポルトガル",
       "en": "Portugal"
+    },
+    "SE": {
+      "ja": "スウェーデン",
+      "en": "Sweden"
     },
     "US": {
       "ja": "アメリカ合衆国",
