@@ -261,9 +261,17 @@ def read_library():
     existing = {r["id"] for r in records}
     published = read(CATALOG) if CATALOG.is_file() else read(DOCS / "data/photos.json", [])
     public_by_id = {p["id"]: p for p in published}
+    revision = read(ROOT / "config/editorial.json", {}).get("classificationRevision")
+    revision_path = PRIVATE / "classification-revision.json"
+    apply_review = revision and read(revision_path) != revision
     migrated = False
     for record in records:
         catalog = public_by_id.get(record["id"], {})
+        if apply_review and catalog and record.get("status") == "published":
+            # Apply the reviewed public classifications once, keeping local drafts and future edits.
+            for key in ("serviceTags", "extraTags"):
+                record[key] = catalog[key]
+            migrated = True
         for key in ("homeOrder", "serviceTags"):
             if key not in record and key in catalog:
                 record[key] = catalog[key]
@@ -319,6 +327,8 @@ def read_library():
         save(library_path, records)
     if added_to_seen:
         save(imported_path, sorted(seen | added_to_seen))
+    if apply_review:
+        save(revision_path, revision)
     return records
 
 

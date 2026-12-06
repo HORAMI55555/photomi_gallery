@@ -75,8 +75,8 @@
       "en": "Flowers"
     },
     "animals": {
-      "ja": "野生動物",
-      "en": "Wild animals"
+      "ja": "動物",
+      "en": "Animals"
     },
     "reflections": {
       "ja": "水鏡",
@@ -1720,6 +1720,23 @@
       "sun": [
         "sunlight",
         "太陽光"
+      ],
+      "interiors": [
+        "interior",
+        "インテリア"
+      ],
+      "animals": [
+        "Wild animals",
+        "野生動物"
+      ],
+      "boats": [
+        "boats"
+      ],
+      "pink-wall": [
+        "ピンクの壁"
+      ],
+      "reflections": [
+        "reflection"
       ]
     }
   }

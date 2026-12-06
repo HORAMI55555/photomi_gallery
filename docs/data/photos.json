@@ -87,7 +87,9 @@
       }
     ],
     "homeOrder": 9,
-    "serviceTags": [],
+    "serviceTags": [
+      "tourism-destinations"
+    ],
     "featured": false,
     "focalPoint": [
       50,
@@ -300,10 +302,7 @@
     ],
     "homeOrder": 1,
     "serviceTags": [
-      "tourism-destinations",
-      "animals-nature",
-      "photo-licensing",
-      "content-creation"
+      "animals-nature"
     ],
     "featured": true,
     "focalPoint": [
@@ -420,10 +419,7 @@
     ],
     "homeOrder": 2,
     "serviceTags": [
-      "tourism-destinations",
-      "animals-nature",
-      "photo-licensing",
-      "content-creation"
+      "animals-nature"
     ],
     "featured": true,
     "focalPoint": [
@@ -535,7 +531,9 @@
       }
     ],
     "homeOrder": null,
-    "serviceTags": [],
+    "serviceTags": [
+      "tourism-destinations"
+    ],
     "featured": false,
     "focalPoint": [
       50,
@@ -646,9 +644,7 @@
       }
     ],
     "homeOrder": null,
-    "serviceTags": [
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -747,9 +743,7 @@
       }
     ],
     "homeOrder": null,
-    "serviceTags": [
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -950,11 +944,7 @@
     ],
     "homeOrder": 3,
     "serviceTags": [
-      "tourism-destinations",
-      "animals-nature",
-      "photo-licensing",
-      "content-creation",
-      "hotels-resorts"
+      "tourism-destinations"
     ],
     "featured": true,
     "focalPoint": [
@@ -1069,7 +1059,9 @@
       }
     ],
     "homeOrder": 11,
-    "serviceTags": [],
+    "serviceTags": [
+      "tourism-destinations"
+    ],
     "featured": false,
     "focalPoint": [
       50,
@@ -1179,7 +1171,9 @@
       }
     ],
     "homeOrder": 12,
-    "serviceTags": [],
+    "serviceTags": [
+      "tourism-destinations"
+    ],
     "featured": false,
     "focalPoint": [
       50,
@@ -1524,7 +1518,9 @@
       }
     ],
     "homeOrder": 14,
-    "serviceTags": [],
+    "serviceTags": [
+      "tourism-destinations"
+    ],
     "featured": false,
     "focalPoint": [
       50,
@@ -1640,7 +1636,7 @@
     ],
     "homeOrder": 15,
     "serviceTags": [
-      "animals-nature"
+      "content-creation"
     ],
     "featured": false,
     "focalPoint": [
@@ -1739,7 +1735,9 @@
       }
     ],
     "homeOrder": null,
-    "serviceTags": [],
+    "serviceTags": [
+      "tourism-destinations"
+    ],
     "featured": false,
     "focalPoint": [
       50,
@@ -1843,7 +1841,7 @@
     ],
     "homeOrder": null,
     "serviceTags": [
-      "animals-nature"
+      "tourism-destinations"
     ],
     "featured": false,
     "focalPoint": [
@@ -2091,9 +2089,7 @@
       }
     ],
     "homeOrder": 3,
-    "serviceTags": [
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": true,
     "focalPoint": [
       50,
@@ -2346,9 +2342,7 @@
       }
     ],
     "homeOrder": null,
-    "serviceTags": [
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -2476,9 +2470,7 @@
       }
     ],
     "homeOrder": null,
-    "serviceTags": [
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -2859,9 +2851,7 @@
       }
     ],
     "homeOrder": null,
-    "serviceTags": [
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -3110,9 +3100,7 @@
       }
     ],
     "homeOrder": null,
-    "serviceTags": [
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -3240,9 +3228,7 @@
       }
     ],
     "homeOrder": null,
-    "serviceTags": [
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -3367,9 +3353,7 @@
       }
     ],
     "homeOrder": null,
-    "serviceTags": [
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -3948,9 +3932,7 @@
     ],
     "extraTags": [],
     "homeOrder": null,
-    "serviceTags": [
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -4248,7 +4230,9 @@
       }
     ],
     "homeOrder": 8,
-    "serviceTags": [],
+    "serviceTags": [
+      "content-creation"
+    ],
     "featured": true,
     "focalPoint": [
       50,
@@ -4345,7 +4329,9 @@
       }
     ],
     "homeOrder": null,
-    "serviceTags": [],
+    "serviceTags": [
+      "tourism-destinations"
+    ],
     "featured": false,
     "focalPoint": [
       50,
@@ -4445,7 +4431,6 @@
     ],
     "homeOrder": 1,
     "serviceTags": [
-      "photo-licensing",
       "animals-nature"
     ],
     "featured": true,
@@ -4651,7 +4636,9 @@
       }
     ],
     "homeOrder": 3,
-    "serviceTags": [],
+    "serviceTags": [
+      "tourism-destinations"
+    ],
     "featured": true,
     "focalPoint": [
       50,
@@ -4861,7 +4848,7 @@
     ],
     "homeOrder": null,
     "serviceTags": [
-      "animals-nature"
+      "tourism-destinations"
     ],
     "featured": false,
     "focalPoint": [
@@ -4968,6 +4955,7 @@
     ],
     "homeOrder": 4,
     "serviceTags": [
+      "tourism-destinations",
       "animals-nature"
     ],
     "featured": true,
@@ -5179,9 +5167,7 @@
       }
     ],
     "homeOrder": null,
-    "serviceTags": [
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -5361,9 +5347,7 @@
     "extraTags": [],
     "homeOrder": 3,
     "serviceTags": [
-      "tourism-destinations",
-      "content-creation",
-      "animals-nature"
+      "content-creation"
     ],
     "featured": true,
     "focalPoint": [
@@ -5447,9 +5431,6 @@
     "extraTags": [],
     "homeOrder": 5,
     "serviceTags": [
-      "tourism-destinations",
-      "photo-licensing",
-      "content-creation",
       "animals-nature"
     ],
     "featured": true,
@@ -5533,12 +5514,7 @@
     ],
     "extraTags": [],
     "homeOrder": 16,
-    "serviceTags": [
-      "tourism-destinations",
-      "photo-licensing",
-      "content-creation",
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -5623,9 +5599,7 @@
     "extraTags": [],
     "homeOrder": 12,
     "serviceTags": [
-      "tourism-destinations",
-      "content-creation",
-      "animals-nature"
+      "tourism-destinations"
     ],
     "featured": true,
     "focalPoint": [
@@ -5711,9 +5685,6 @@
     "extraTags": [],
     "homeOrder": 7,
     "serviceTags": [
-      "tourism-destinations",
-      "photo-licensing",
-      "content-creation",
       "animals-nature"
     ],
     "featured": true,
@@ -5798,12 +5769,7 @@
     ],
     "extraTags": [],
     "homeOrder": 21,
-    "serviceTags": [
-      "tourism-destinations",
-      "photo-licensing",
-      "content-creation",
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -5885,12 +5851,7 @@
     ],
     "extraTags": [],
     "homeOrder": 27,
-    "serviceTags": [
-      "tourism-destinations",
-      "photo-licensing",
-      "content-creation",
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": true,
     "focalPoint": [
       50,
@@ -5973,12 +5934,7 @@
     ],
     "extraTags": [],
     "homeOrder": 36,
-    "serviceTags": [
-      "tourism-destinations",
-      "photo-licensing",
-      "content-creation",
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -6062,11 +6018,7 @@
     ],
     "extraTags": [],
     "homeOrder": 34,
-    "serviceTags": [
-      "tourism-destinations",
-      "content-creation",
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -6148,12 +6100,7 @@
     ],
     "extraTags": [],
     "homeOrder": 32,
-    "serviceTags": [
-      "tourism-destinations",
-      "photo-licensing",
-      "content-creation",
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -6234,7 +6181,6 @@
     "homeOrder": 13,
     "serviceTags": [
       "tourism-destinations",
-      "photo-licensing",
       "animals-nature"
     ],
     "featured": false,
@@ -6320,10 +6266,7 @@
     ],
     "extraTags": [],
     "homeOrder": 11,
-    "serviceTags": [
-      "photo-licensing",
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -6524,8 +6467,7 @@
     "extraTags": [],
     "homeOrder": 10,
     "serviceTags": [
-      "tourism-destinations",
-      "animals-nature"
+      "tourism-destinations"
     ],
     "featured": false,
     "focalPoint": [
@@ -6610,24 +6552,10 @@
       "terrace",
       "resort"
     ],
-    "extraTags": [
-      {
-        "ja": "インテリア",
-        "en": "Interiors"
-      },
-      {
-        "ja": "海",
-        "en": "Ocean"
-      },
-      {
-        "ja": "インテリア",
-        "en": "interior"
-      }
-    ],
+    "extraTags": [],
     "homeOrder": 20,
     "serviceTags": [
-      "hotels-resorts",
-      "animals-nature"
+      "hotels-resorts"
     ],
     "featured": false,
     "focalPoint": [
@@ -6711,21 +6639,10 @@
       "sandy-beach",
       "resort"
     ],
-    "extraTags": [
-      {
-        "ja": "海",
-        "en": "Ocean"
-      },
-      {
-        "ja": "海",
-        "en": "ocean"
-      }
-    ],
+    "extraTags": [],
     "homeOrder": 14,
     "serviceTags": [
-      "hotels-resorts",
-      "content-creation",
-      "animals-nature"
+      "hotels-resorts"
     ],
     "featured": false,
     "focalPoint": [
@@ -6810,16 +6727,9 @@
       "clouds",
       "seaside"
     ],
-    "extraTags": [
-      {
-        "ja": "海",
-        "en": "Ocean"
-      }
-    ],
+    "extraTags": [],
     "homeOrder": 28,
-    "serviceTags": [
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -6904,18 +6814,12 @@
     ],
     "extraTags": [
       {
-        "ja": "海",
-        "en": "Ocean"
-      },
-      {
         "ja": "砂浜",
         "en": "beach"
       }
     ],
     "homeOrder": 22,
-    "serviceTags": [
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -6997,16 +6901,10 @@
       "horizon",
       "transport"
     ],
-    "extraTags": [
-      {
-        "ja": "海",
-        "en": "Ocean"
-      }
-    ],
+    "extraTags": [],
     "homeOrder": 25,
     "serviceTags": [
-      "tourism-destinations",
-      "animals-nature"
+      "tourism-destinations"
     ],
     "featured": false,
     "focalPoint": [
@@ -7091,18 +6989,13 @@
     ],
     "extraTags": [
       {
-        "ja": "海",
-        "en": "Ocean"
-      },
-      {
         "ja": "沿岸",
         "en": "coast"
       }
     ],
     "homeOrder": 37,
     "serviceTags": [
-      "content-creation",
-      "animals-nature"
+      "content-creation"
     ],
     "featured": false,
     "focalPoint": [
@@ -7186,17 +7079,9 @@
       "blue-sky",
       "clouds"
     ],
-    "extraTags": [
-      {
-        "ja": "海",
-        "en": "Ocean"
-      }
-    ],
+    "extraTags": [],
     "homeOrder": 8,
-    "serviceTags": [
-      "photo-licensing",
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -7281,17 +7166,9 @@
       "sand",
       "clouds"
     ],
-    "extraTags": [
-      {
-        "ja": "海",
-        "en": "Ocean"
-      }
-    ],
+    "extraTags": [],
     "homeOrder": 33,
-    "serviceTags": [
-      "content-creation",
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -7385,7 +7262,6 @@
     ],
     "homeOrder": 18,
     "serviceTags": [
-      "tourism-destinations",
       "content-creation"
     ],
     "featured": false,
@@ -7470,15 +7346,9 @@
       "turquoise",
       "tranquility"
     ],
-    "extraTags": [
-      {
-        "ja": "海",
-        "en": "Ocean"
-      }
-    ],
+    "extraTags": [],
     "homeOrder": 30,
     "serviceTags": [
-      "photo-licensing",
       "animals-nature"
     ],
     "featured": false,
@@ -7565,20 +7435,12 @@
     ],
     "extraTags": [
       {
-        "ja": "海",
-        "en": "Ocean"
-      },
-      {
         "ja": "反射",
         "en": "reflection"
       }
     ],
     "homeOrder": 19,
-    "serviceTags": [
-      "tourism-destinations",
-      "content-creation",
-      "animals-nature"
-    ],
+    "serviceTags": [],
     "featured": false,
     "focalPoint": [
       50,
@@ -7662,20 +7524,10 @@
       "silhouette",
       "twilight"
     ],
-    "extraTags": [
-      {
-        "ja": "海",
-        "en": "Ocean"
-      },
-      {
-        "ja": "船",
-        "en": "boats"
-      }
-    ],
+    "extraTags": [],
     "homeOrder": 24,
     "serviceTags": [
-      "content-creation",
-      "animals-nature"
+      "content-creation"
     ],
     "featured": false,
     "focalPoint": [
@@ -7761,27 +7613,13 @@
     ],
     "extraTags": [
       {
-        "ja": "海",
-        "en": "Ocean"
-      },
-      {
-        "ja": "海",
-        "en": "ocean"
-      },
-      {
         "ja": "砂浜",
         "en": "beach"
-      },
-      {
-        "ja": "船",
-        "en": "boats"
       }
     ],
     "homeOrder": 1,
     "serviceTags": [
-      "tourism-destinations",
-      "photo-licensing",
-      "animals-nature"
+      "tourism-destinations"
     ],
     "featured": true,
     "focalPoint": [
@@ -7881,29 +7719,16 @@
     ],
     "extraTags": [
       {
-        "ja": "ピンクの壁",
-        "en": "pink wall"
-      },
-      {
-        "ja": "交差点",
-        "en": "intersection"
-      },
-      {
         "ja": "横断歩道",
         "en": "crosswalk"
       },
       {
         "ja": "行列",
         "en": "queue"
-      },
-      {
-        "ja": "ポール・スミス",
-        "en": "Paul Smith"
       }
     ],
     "homeOrder": 2,
     "serviceTags": [
-      "tourism-destinations",
       "content-creation"
     ],
     "featured": true,
@@ -8016,22 +7841,13 @@
     ],
     "extraTags": [
       {
-        "ja": "観覧車",
-        "en": "Ferris wheel"
-      },
-      {
-        "ja": "遊園地",
-        "en": "amusement park"
-      },
-      {
         "ja": "イルミネーション",
         "en": "illumination"
       }
     ],
     "homeOrder": 15,
     "serviceTags": [
-      "tourism-destinations",
-      "content-creation"
+      "tourism-destinations"
     ],
     "featured": true,
     "focalPoint": [
@@ -8137,24 +7953,8 @@
     ],
     "extraTags": [
       {
-        "ja": "インテリア",
-        "en": "interior"
-      },
-      {
-        "ja": "地球儀",
-        "en": "globe"
-      },
-      {
         "ja": "金属",
         "en": "metal"
-      },
-      {
-        "ja": "照明",
-        "en": "lighting"
-      },
-      {
-        "ja": "インテリア",
-        "en": "Interiors"
       }
     ],
     "homeOrder": 6,
@@ -8276,10 +8076,6 @@
         "en": "sidewalk"
       },
       {
-        "ja": "ハリウッド",
-        "en": "Hollywood"
-      },
-      {
         "ja": "街灯",
         "en": "street lights"
       },
@@ -8290,8 +8086,7 @@
     ],
     "homeOrder": 38,
     "serviceTags": [
-      "tourism-destinations",
-      "content-creation"
+      "tourism-destinations"
     ],
     "featured": true,
     "focalPoint": [
@@ -8393,27 +8188,12 @@
     ],
     "extraTags": [
       {
-        "ja": "ダイナー",
-        "en": "diner"
-      },
-      {
-        "ja": "ネオン",
-        "en": "neon"
-      },
-      {
         "ja": "カウンター",
         "en": "counter"
-      },
-      {
-        "ja": "ジョニー・ロケッツ",
-        "en": "Johnny Rockets"
       }
     ],
     "homeOrder": 29,
-    "serviceTags": [
-      "brand-photography",
-      "content-creation"
-    ],
+    "serviceTags": [],
     "featured": true,
     "focalPoint": [
       56,
@@ -8520,32 +8300,9 @@
       "star",
       "cinema"
     ],
-    "extraTags": [
-      {
-        "ja": "ハリウッド",
-        "en": "Hollywood"
-      },
-      {
-        "ja": "星",
-        "en": "star"
-      },
-      {
-        "ja": "ウォーク・オブ・フェーム",
-        "en": "Walk of Fame"
-      },
-      {
-        "ja": "映画",
-        "en": "cinema"
-      },
-      {
-        "ja": "チャールズ・ビックフォード",
-        "en": "Charles Bickford"
-      }
-    ],
+    "extraTags": [],
     "homeOrder": 26,
-    "serviceTags": [
-      "tourism-destinations"
-    ],
+    "serviceTags": [],
     "featured": true,
     "focalPoint": [
       60,
@@ -8657,25 +8414,12 @@
     ],
     "extraTags": [
       {
-        "ja": "ピンクの壁",
-        "en": "pink wall"
-      },
-      {
         "ja": "影",
         "en": "shadow"
-      },
-      {
-        "ja": "青空",
-        "en": "blue sky"
-      },
-      {
-        "ja": "ポール・スミス",
-        "en": "Paul Smith"
       }
     ],
     "homeOrder": 9,
     "serviceTags": [
-      "brand-photography",
       "content-creation"
     ],
     "featured": false,
@@ -8798,14 +8542,6 @@
       {
         "ja": "エル・キャピタン",
         "en": "El Capitan"
-      },
-      {
-        "ja": "ハリウッド",
-        "en": "Hollywood"
-      },
-      {
-        "ja": "ネオン",
-        "en": "neon"
       },
       {
         "ja": "映画館",
@@ -9040,24 +8776,12 @@
     ],
     "extraTags": [
       {
-        "ja": "インテリア",
-        "en": "interior"
-      },
-      {
         "ja": "鏡",
         "en": "mirror"
       },
       {
-        "ja": "照明",
-        "en": "lighting"
-      },
-      {
         "ja": "カウンター",
         "en": "counter"
-      },
-      {
-        "ja": "インテリア",
-        "en": "Interiors"
       }
     ],
     "homeOrder": 23,
@@ -9169,18 +8893,6 @@
       {
         "ja": "タイポグラフィ",
         "en": "typography"
-      },
-      {
-        "ja": "ビバリー",
-        "en": "Beverly"
-      },
-      {
-        "ja": "インテリア",
-        "en": "interior"
-      },
-      {
-        "ja": "インテリア",
-        "en": "Interiors"
       }
     ],
     "homeOrder": 35,

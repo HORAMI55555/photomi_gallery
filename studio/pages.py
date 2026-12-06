@@ -752,7 +752,13 @@ class Page:
         journal=(f'<a class="story-note" data-event="journal_click/{p["id"]}" href="{self.href("stories/"+article["slug"])}"><small>PHOTO JOURNAL</small><span>{esc(self.l(article["title"]))}</span><span>{t("この旅の物語を読む","Read the story")} →</span></a>' if article else "")
         extra=esc(self.l(p.get("story")))
         if trip: extra+=self.button(self.href(trip["route"]),trip["title"]["en"],"pin")
-        enquire=self.button(self.href("contact")+"?photo="+p["id"]+"&service=photo-licensing",t("この写真について相談する","Enquire about this photograph"),"mail",False,"inquiry_click/photo")
+        services = p.get("serviceTags", [])
+        enquiry_params = {"photo": p["id"]}
+        if services:
+            enquiry_params["service"] = "photo-licensing" if "photo-licensing" in services else services[0]
+        enquire = self.button(self.href("contact") + "?" + urlencode(enquiry_params),
+                              t("この写真について相談する", "Enquire about this photograph"),
+                              "mail", False, "inquiry_click/photo")
         enquire = enquire.replace("<a ", "<a data-photo-enquiry ", 1)
         enquire += '<p class="kicker">' + t("広告・記事・ブランドコンテンツなどへの写真利用についてご相談いただけます。","For enquiries about using this photograph in advertising, editorial or brand content.") + "</p>"
         featured_services = ("animals-nature", "pets", "hotels-resorts")
@@ -1129,7 +1135,9 @@ class Page:
         name=self.l(self.tax["services"][code])
         desc=t("撮影や写真利用をご検討の方へ。テーマに合わせて選んだフォトみちゃんの個人作品です。","A selection of personal photographs for commissioning and licensing enquiries.")
         desc=self.l(self.editorial["serviceDescriptions"].get(code,{})) or desc
-        works=[p for p in self.photos if code in p.get("serviceTags",[])]
+        works = [p for p in self.photos if code in p.get("serviceTags", [])]
+        cover_slug = self.editorial["services"].get(code)
+        works.sort(key=lambda p: (p["slug"] != cover_slug, not p.get("featured")))
         body='<div class="wrap">'+self.crumb("work-with-me",self.nav("work-with-me"),name)+'</div>'+self.intro("",name,desc)
         examples = self.l(self.editorial.get("serviceExamples", {}).get(code))
         if examples:

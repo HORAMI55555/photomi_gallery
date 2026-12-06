@@ -187,16 +187,6 @@ def generate():
         if r["status"] == "published" and r["slug"] not in publication_holds
     ]
     real.sort(key=lambda x: x.get("publishedAt", ""), reverse=True)
-    for photo in real:
-        tag_names = {tag.casefold() for tag in photo.get("tags", [])}
-        tag_names.update(v.casefold() for pair in photo.get("extraTags", []) for v in pair.values() if v)
-        services = photo.setdefault("serviceTags", [])
-        for code, rule in editorial.get("serviceRules", {}).items():
-            if (code not in services and photo["slug"] not in rule.get("exclude", [])
-                    and (photo["slug"] in rule.get("slugs", [])
-                         or tag_names.intersection(rule.get("tags", []))
-                         or set(photo["categories"]).intersection(rule.get("categories", [])))):
-                services.append(code)
     photos, media_root = real, PRIVATE
     for p in photos:
         if p["slug"] in seen:
@@ -211,7 +201,8 @@ def generate():
         ids = [p["id"] for p in photos if set(theme["tags"]).intersection(p["tags"])]
         if len(ids) >= editorial["dropMinimum"]:
             cols.append(dict(slug=slug, title=theme["title"], description=theme["title"], ids=ids))
-    pet_ids = [p["id"] for p in photos if "pets" in p["serviceTags"]]
+    pet_ids = [p["id"] for p in photos
+               if any(tag["en"].casefold() in {"pet", "pets"} for tag in p["extraTags"])]
     if pet_ids:
         title = {"ja": "愛おしい日常", "en": "Little Companions"}
         cols.append(dict(slug="pet-edit", title=title, description=title, ids=pet_ids))

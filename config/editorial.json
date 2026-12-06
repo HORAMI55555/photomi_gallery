@@ -36,34 +36,10 @@
   "services": {
     "hotels-resorts": "terrace-in-the-sea-breeze",
     "tourism-destinations": "stairway-to-the-ancient-sky",
-    "brand-photography": "a-shadow-on-pink",
-    "photo-licensing": "northern-img4727",
+    "brand-photography": "a-vanity-in-amber",
     "content-creation": "steps-in-every-color",
     "animals-nature": "zoorasia-dsc02797-penguin",
     "pets": "rabbit-curious-gaze"
-  },
-  "serviceRules": {
-    "animals-nature": {
-      "categories": [
-        "nature",
-        "wildlife"
-      ],
-      "exclude": [
-        "rabbit-curious-gaze",
-        "rabbit-whiskers"
-      ]
-    },
-    "pets": {
-      "slugs": [
-        "rabbit-curious-gaze",
-        "rabbit-whiskers"
-      ],
-      "tags": [
-        "pet",
-        "pets",
-        "ペット"
-      ]
-    }
   },
   "serviceExamples": {
     "hotels-resorts": {
@@ -154,21 +130,15 @@
   },
   "portfolio": [
     "terrace-in-the-sea-breeze",
-    "a-shadow-on-pink",
-    "stairway-to-the-ancient-sky",
     "a-vanity-in-amber",
+    "stairway-to-the-ancient-sky",
     "steps-in-every-color",
     "northern-img1178",
-    "a-table-with-an-ocean-view",
-    "the-marquee-after-dark",
-    "northern-img4849",
-    "bana-golden-bridge",
-    "peniche-hidden-blue",
     "hoian-lantern-boats",
     "zoorasia-dsc02797-penguin",
-    "zoorasia-dsc02990-meerkat",
     "grindelwald-mirror-heavens",
-    "nusa-penida-paradise-below"
+    "nusa-penida-paradise-below",
+    "rabbit-curious-gaze"
   ],
   "featureMonths": {
     "levi": [
@@ -301,5 +271,6 @@
     "lisbon-symphony-colors",
     "santa-monica-electric-dusk",
     "ucla-courtside-energy"
-  ]
+  ],
+  "classificationRevision": "portfolio-review-2026-12-06"
 }
