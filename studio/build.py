@@ -30,7 +30,7 @@ from model import (
     validate_config,
     SLUG,
 )
-from pages import Page, make_groups
+from pages import Page, make_groups, HOME_SEO, home_identity, json_html
 
 
 
@@ -103,8 +103,13 @@ class Output:
         return rel
 
 
-def home_alias(base, image):
-    doc = """<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PHOTOMI GALLERY | The World Through My Lens.</title><meta name="description" content="世界中の写真と出会う、幻想的なフォトギャラリー。旅先、色彩、雰囲気から、あなたの心に残る一枚を見つけよう。"><meta property="og:title" content="PHOTOMI GALLERY | The World Through My Lens."><meta property="og:description" content="世界中の写真と出会う、幻想的なフォトギャラリー。旅先、色彩、雰囲気から、あなたの心に残る一枚を見つけよう。"><meta property="og:image" content="BASEassets/brand/crystal-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="ja_JP"><meta property="og:site_name" content="PHOTOMI GALLERY"><link rel="apple-touch-icon" href="assets/brand/icon-180.png"><link rel="icon" href="assets/brand/icon-32.png"><link rel="canonical" href="BASEja/"><link rel="alternate" hreflang="ja" href="BASEja/"><link rel="alternate" hreflang="en" href="BASEen/"><link rel="alternate" hreflang="x-default" href="BASE"><script src="assets/entry.js"></script></head><body><main><h1>PHOTOMI GALLERY</h1><p>The world through my lens.</p><a href="ja/" lang="ja">日本語</a> · <a href="en/" lang="en">English</a></main></body></html>"""
+def home_alias(base, image, instagram):
+    doc = """<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HOME_TITLE</title><meta name="description" content="HOME_DESC"><meta property="og:title" content="HOME_TITLE"><meta property="og:description" content="HOME_DESC"><meta property="og:image" content="BASEassets/brand/crystal-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="ja_JP"><meta property="og:site_name" content="PHOTOMI GALLERY"><link rel="apple-touch-icon" href="assets/brand/icon-180.png"><link rel="icon" href="assets/brand/icon-32.png"><link rel="canonical" href="BASEja/"><link rel="alternate" hreflang="ja" href="BASEja/"><link rel="alternate" hreflang="en" href="BASEen/"><link rel="alternate" hreflang="x-default" href="BASE"><script src="assets/entry.js"></script></head><body><main><h1>PHOTOMI GALLERY</h1><p>The world through my lens.</p><a href="ja/" lang="ja">日本語</a> · <a href="en/" lang="en">English</a></main></body></html>"""
+    title, desc = HOME_SEO["ja"]
+    doc = doc.replace("HOME_TITLE", html.escape(title)).replace("HOME_DESC", html.escape(desc))
+    if base:
+        graph = {"@context": "https://schema.org", "@graph": home_identity(base, desc, instagram)}
+        doc = doc.replace("</head>", f'<script type="application/ld+json">{json_html(graph)}</script></head>')
     doc = doc.replace("BASEassets/brand/crystal-share.jpg", "BASE" + image)
     doc = doc.replace('<meta name="twitter:card" content="summary_large_image">',
                       '<meta property="og:image:alt" content="PHOTOMI GALLERYの代表作品">'
@@ -341,7 +346,7 @@ def generate():
             ),
         )
         out.put(".nojekyll", "")
-        out.put("index.html", home_alias(base, share[""]))
+        out.put("index.html", home_alias(base, share[""], cfg["instagramUrl"]))
         out.put("404.html", not_found(base, cfg, versions["style.css"]))
         for name, header, rows in [
             (

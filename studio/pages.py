@@ -191,6 +191,29 @@ def make_groups(photos, collections, tax):
     return groups
 
 
+HOME_SEO = {
+    "ja": (
+        "PHOTOMI GALLERY｜世界の風景・旅写真・フォトギャラリー",
+        "レンズ越しに見つける、世界のきらめき。世界各地の美しい風景や建築、自然を写真で巡るフォトギャラリー。",
+    ),
+    "en": (
+        "PHOTOMI GALLERY | Travel Photography, Landscapes & Visual Stories",
+        "Discover the beauty of the world through photography. Explore curated galleries of destinations, landscapes, architecture, nature, and visual travel stories.",
+    ),
+}
+
+
+def home_identity(base, description, instagram):
+    organization = {"@id": base + "#organization"}
+    return [
+        {"@type": "Organization", **organization, "name": BRAND, "url": base,
+         "logo": base + "assets/brand/photomi-header-lockup.webp",
+         "description": description, "sameAs": [instagram]},
+        {"@type": "WebSite", "@id": base + "#website", "name": BRAND, "url": base,
+         "description": description, "inLanguage": ["ja", "en"], "publisher": organization},
+    ]
+
+
 class Page:
     def __init__(self, lang, route, ctx):
         self.lang = lang
@@ -356,8 +379,7 @@ class Page:
             capsule_assets = f'<link rel="stylesheet" href="{assets}capsule/capsule.css"><script defer src="{assets}capsule.js"></script>'
         doc_title = (title + " · " + BRAND) if title != BRAND else BRAND
         if not self.route:
-            doc_title = "PHOTOMI GALLERY | The World Through My Lens."
-            desc = self.t("世界中の写真と出会う、幻想的なフォトギャラリー。旅先、色彩、雰囲気から、あなたの心に残る一枚を見つけよう。","Discover the world through photography. Explore extraordinary destinations, colors and moments in an enchanting crystal-inspired gallery.")
+            doc_title, desc = HOME_SEO[self.lang]
         meta_extra = f'<meta property="og:url" content="{esc(canon)}">' if base else ""
         social = self.social
         image_url = (base or self.base) + social.get(self.route, social["contact"])
@@ -379,6 +401,12 @@ class Page:
         }
         if base:
             structured["url"] = canon
+            if not self.route:
+                structured["isPartOf"] = {"@id": base + "#website"}
+                page_node = {k: v for k, v in structured.items() if k != "@context"}
+                structured = {"@context": "https://schema.org", "@graph": [
+                    *home_identity(base, desc, self.cfg["instagramUrl"]), page_node]}
+
         return f"""<!doctype html><html lang="{self.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d9e4fa"><meta name="referrer" content="no-referrer"><title>{esc(doc_title)}</title><meta name="description" content="{esc(desc)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{esc(canon)}">{hreflangs}<link rel="alternate" hreflang="x-default" href="{esc(default)}"><meta property="og:type" content="{'article' if structured.get('@type')=='Article' else 'website'}"><meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="{self.t('ja_JP','en_US')}">{meta_extra}<meta property="og:title" content="{esc(doc_title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{esc(image_url)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(image_alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{esc(image_url)}"><meta name="twitter:title" content="{esc(doc_title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image:alt" content="{esc(image_alt)}"><link rel="icon" type="image/png" href="{assets}brand/icon-32.png"><link rel="apple-touch-icon" href="{assets}brand/icon-180.png"><link rel="preload" href="{assets}fonts/cormorant.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="{style_url}"><link rel="stylesheet" href="{assets}mobile-background.css"><link rel="stylesheet" href="{assets}worlds.css"><script type="application/ld+json">{json_html(structured)}</script><script type="application/json" id="page-config">{json_html(cfg)}</script><script src="{assets}analytics.js" defer></script><script src="{site_url}" defer></script>{capsule_assets}{f'<script src="{gallery_url}" defer></script>' if has_gallery else ''}</head><body data-base="{self.base}" data-page="{self.key}"><div class="aurora-backdrop" aria-hidden="true"></div>{self.header()}<main id="main">{body}</main>{self.footer()}</body></html>"""
 
     def intro(self, eyebrow, title, copy=""):
