@@ -3,7 +3,7 @@ import colorsys
 import hashlib
 from collections import Counter
 from heapq import nlargest
-from PIL import Image
+from PIL import Image, ImageStat
 
 
 def palette(path):
@@ -17,13 +17,18 @@ def palette(path):
         return [counts[k]/counts.total() for k in range(28)]
 
 
-def recommendations(photos, root, weights, cache):
+def recommendations(photos, root, weights, cache, brightness_cache, brightness):
     rows = []
     for p in photos:
         path = root / p["variants"][0]["path"]
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         if digest not in cache:
             cache[digest] = palette(path)
+        if digest not in brightness_cache:
+            with Image.open(path) as thumb:
+                thumb.thumbnail((48, 48))
+                brightness_cache[digest] = round(ImageStat.Stat(thumb.convert("L")).mean[0])
+        brightness[p["id"]] = brightness_cache[digest]
         tags = set(p["tags"]) | {tag["en"].casefold() for tag in p["extraTags"]}
         rows.append((p, digest, cache[digest], (set(p["categories"]), set(p["moods"]), tags)))
     broad = {"sky","light","lights","blue","green","night","winter","clouds","water","orange","twilight"}

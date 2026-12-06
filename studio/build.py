@@ -233,7 +233,13 @@ def generate():
     }
     color_path=PRIVATE/"palette-v1.json"
     colors=read(color_path,{})
-    ctx["recommendations"]=recommendations(photos,media_root,ctx["editorial"]["similarityWeights"],colors)
+    light_path = PRIVATE / "thumbnail-brightness-v1.json"
+    light_cache = read(light_path, {})
+    ctx["brightness"] = {}
+    ctx["recommendations"] = recommendations(photos, media_root, editorial["similarityWeights"],
+                                             colors, light_cache, ctx["brightness"])
+    if light_cache != read(light_path, {}):
+        save(light_path, light_cache)
     if colors!=read(color_path,{}): save(color_path,colors)
     stage = Path(tempfile.mkdtemp(prefix=".photomi-stage-", dir=ROOT))
     out = Output(stage)

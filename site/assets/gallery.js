@@ -12,6 +12,18 @@
   const candidates = $$(".feature-option")
     .map(template => template.content?.querySelector(".drop-card"))
     .filter(Boolean);
+  const isHome = explorer.dataset.home === "1";
+  const navigation = performance.getEntriesByType("navigation")[0]?.type;
+  function takeListHandoff() {
+    try {
+      const handoff = JSON.parse(sessionStorage.getItem("photomi.return") || "null");
+      sessionStorage.removeItem("photomi.return");
+      if (handoff?.url === location.href) return handoff;
+    } catch {}
+  }
+  const homeHandoff = isHome ? takeListHandoff() : undefined;
+  const restoredHome = navigation === "back_forward" ? history.state
+    : navigation === "reload" ? undefined : homeHandoff?.homeState;
   const drops = [];
   const recentKey = "photomi.recentDrops";
   const slotRanges = [[0, 3], [9, 15], [20, 27]];
@@ -25,7 +37,7 @@
   }
   let slots = [];
   if (candidates.length) {
-    const state = history.state;
+    const state = isHome ? restoredHome : history.state;
     const ids = state?.photomiDrops;
     const restored = Array.isArray(ids)
       && ids.length > 0 && ids.length <= slotRanges.length
@@ -55,13 +67,12 @@
       try { localStorage.setItem(recentKey, JSON.stringify(drops.map(card => card.dataset.feature))); } catch {}
     }
     slots = slotRanges.map(([first, last], i) => {
-      const saved = restored ? state.photomiDropSlots?.[i] : undefined;
+      const saved = restored ? state?.photomiDropSlots?.[i] : undefined;
       return Number.isInteger(saved) && saved >= first && saved <= last
         ? saved : first + Math.floor(Math.random() * (last - first + 1));
     });
     saveHistory({photomiDrops: drops.map(card => card.dataset.feature), photomiDropSlots: slots});
   }
-  const isHome = explorer.dataset.home === "1";
   const lang = document.documentElement.lang;
   const ja = lang === "ja";
   const collator = new Intl.Collator(lang, {numeric: true, sensitivity: "base"});
@@ -97,14 +108,11 @@
   function rememberList() {
     saveHistory({photomiCount:visibleCount, photomiScroll:window.scrollY});
     try {
-      sessionStorage.setItem("photomi.list", JSON.stringify({url:location.href, count:visibleCount, y:window.scrollY, ids:filteredPhotos.map(p => p.slug)}));
-    } catch {}
-  }
-  function restoreList() {
-    try {
-      const handoff = JSON.parse(sessionStorage.getItem("photomi.return") || "null");
-      sessionStorage.removeItem("photomi.return");
-      if (handoff?.url === location.href) history.replaceState({...history.state, photomiCount:handoff.count, photomiScroll:handoff.y}, "");
+      sessionStorage.setItem("photomi.list", JSON.stringify({
+        url: location.href, count: visibleCount, y: window.scrollY,
+        ids: filteredPhotos.map(p => p.slug),
+        ...(isHome ? {homeState: history.state} : {})
+      }));
     } catch {}
   }
   grid.addEventListener("click", event => {
@@ -112,44 +120,109 @@
   });
   if (small.addEventListener) small.addEventListener("change", layout);
   else small.addListener(layout);
-  restoreList();
 
   if (isHome) {
     for (const tile of $("#more-photos").content.children) tiles.set(tile.dataset.id, tile);
-    // Keep the featured photograph for later, and alternate destinations within editorial priority.
-    const pools = new Map();
-    for (const photo of photos) {
-      if (photo.id === drops[0]?.dataset.cover) continue;
-      const key = photo.trip || photo.country || "";
-      if (!pools.has(key)) pools.set(key, []);
-      pools.get(key).push(photo);
+
+    function shuffle(previous) {
+      const remaining = [...photos];
+      const result = [];
+      const now = Date.now();
+      while (remaining.length) {
+        const i = result.length;
+        const last = result.at(-1);
+        const recent = result.slice(-3);
+        const portrait = photo => photo.height > photo.width * 1.08;
+        const signatures = i === 0 ? remaining.filter(photo => photo.tier === 0) : [];
+        const eligible = signatures.length ? signatures : remaining;
+        const differentFirst = i === 0 ? eligible.filter(photo => photo.id !== previous[0]) : eligible;
+        const pool = differentFirst.length ? differentFirst : eligible;
+        let best;
+        let lowest = Infinity;
+        for (const photo of pool) {
+          const days = (now - Date.parse(photo.publishedAt)) / 86400000;
+          let weight = 1;
+          if (i < 10 && photo.tier === 0) weight *= 2.7;
+          if (i < 16 && photo.tier === 2) weight *= .53;
+          if (days >= 0 && days < 45) weight *= 1.35;
+          if (i < 9 && previous.includes(photo.id)) weight *= .5;
+          if (i < 9 && photo.brightness < 88) weight *= .26;
+          if (i < 8 && photo.id === drops[0]?.dataset.cover) weight *= .2;
+          if (last) {
+            if (photo.country && photo.country === last.country) weight *= .33;
+            if (photo.city && photo.city === last.city) weight *= .45;
+            else if (photo.trip && photo.trip === last.trip) weight *= .65;
+            if (photo.subjects?.some(subject => last.subjects?.includes(subject))) weight *= .64;
+            if (recent.some(other => photo.similar?.includes(other.id) || other.similar?.includes(photo.id))) weight *= .36;
+            if (recent.length >= 2 && recent.slice(-2).every(other => portrait(other) === portrait(photo))) weight *= .55;
+          }
+          // Weighted random draw with one sample per remaining photograph.
+          const score = -Math.log1p(-Math.random()) / weight;
+          if (score < lowest) {
+            best = photo;
+            lowest = score;
+          }
+        }
+        result.push(best);
+        remaining.splice(remaining.indexOf(best), 1);
+      }
+      return result;
     }
-    const recommended = [];
-    for (let row = 0; recommended.length < photos.length; row++) {
-      const batch = [...pools.values()].map(pool => pool[row]).filter(Boolean);
-      if (!batch.length) break;
-      recommended.push(...batch);
+
+    const orderKey = "photomi.recentHome";
+    const savedOrder = restoredHome?.photomiHomeOrder;
+    const validOrder = Array.isArray(savedOrder) && savedOrder.length === photos.length
+      && new Set(savedOrder).size === photos.length && savedOrder.every(id => byId.has(id));
+    if (validOrder) {
+      filteredPhotos = savedOrder.map(id => byId.get(id));
+    } else {
+      let previous = [];
+      try {
+        const stored = JSON.parse(sessionStorage.getItem(orderKey) || "[]");
+        if (Array.isArray(stored)) previous = stored;
+      } catch {}
+      filteredPhotos = shuffle(previous);
+      try { sessionStorage.setItem(orderKey, JSON.stringify(filteredPhotos.slice(0, 6).map(photo => photo.id))); } catch {}
     }
-    const cover = byId.get(drops[0]?.dataset.cover);
-    if (cover) recommended.push(cover);
-    function homeView() {
-      filteredPhotos = recommended;
-      visibleCount = Math.max(pageSize, history.state?.photomiCount || 0);
-      layout();
-      if (history.state?.photomiScroll) requestAnimationFrame(() => scrollTo(0,history.state.photomiScroll));
+    const savedCount = validOrder ? Number(restoredHome.photomiCount) || 0 : 0;
+    visibleCount = Math.min(photos.length, Math.max(pageSize, savedCount));
+    const scroll = validOrder ? Number(restoredHome.photomiScroll) || 0 : 0;
+    saveHistory({photomiHomeOrder: filteredPhotos.map(photo => photo.id),
+      photomiCount: visibleCount, photomiScroll: scroll});
+    for (const photo of filteredPhotos.slice(0, 3)) {
+      const image = tiles.get(photo.id)?.querySelector("img");
+      if (image) {
+        image.fetchPriority = "high";
+        image.loading = "eager";
+      }
     }
+    layout();
+    grid.style.removeProperty("visibility");
+
+    history.scrollRestoration = "manual";
+    if (scroll) requestAnimationFrame(() => scrollTo(0, scroll));
+    let exitScroll;
+    window.addEventListener("pagehide", () => {
+      exitScroll = window.scrollY;
+      saveHistory({photomiCount: visibleCount, photomiScroll: exitScroll});
+    });
+    window.addEventListener("pageshow", event => {
+      if (event.persisted && exitScroll !== undefined) requestAnimationFrame(() => scrollTo(0, exitScroll));
+    });
     form.addEventListener("submit", () => { if (choice("q").value.trim()) tracked("search"); });
     $("#load-more").addEventListener("click", () => {
       const first = filteredPhotos[visibleCount];
-      visibleCount += pageSize;
+      visibleCount = Math.min(photos.length, visibleCount + pageSize);
+      saveHistory({photomiCount: visibleCount});
       layout();
       tiles.get(first?.id)?.querySelector("a")?.focus({preventScroll:true});
       tracked("home_load_more");
     });
-    window.addEventListener("popstate",homeView);
-    homeView();
     return;
   }
+  const handoff = takeListHandoff();
+  if (handoff) saveHistory({photomiCount: handoff.count, photomiScroll: handoff.y});
+
   const blankLabels = new Map(["country", "city", "trip"].map(key => [
     key, choice(key).options[0]?.text || (ja ? "すべて" : "All")
   ]));

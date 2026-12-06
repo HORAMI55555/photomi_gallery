@@ -202,6 +202,7 @@ class Page:
         self.collections = ctx["collections"]
         self.groups = ctx["groups"]
         self.recommendations = ctx["recommendations"]
+        self.brightness = ctx["brightness"]
         self.editorial = ctx["editorial"]
         self.asset_versions = ctx["asset_versions"]
         self.drop_copy = ctx["drop_copy"]
@@ -480,9 +481,17 @@ class Page:
             ordered.sort(key=placement)
         drops = self.drop_cards(latest) if latest else []
         if home:
-            # The gallery owns the search index. Home only needs dimensions and ordering.
+            # Home uses a compact index. Full search metadata stays on Gallery.
             keys = ("id", "slug", "width", "height", "trip", "country", "publishedAt")
-            data = {"photos": [{k:p.get(k) for k in keys} for p in ordered]}
+            data = {"photos": [
+                {**{k: p.get(k) for k in keys},
+                 "tier": placement(p)[0],
+                 "city": p.get("city", {}).get("en", ""),
+                 "subjects": p["categories"],
+                 "brightness": self.brightness[p["id"]],
+                 "similar": self.recommendations[p["id"]][:4]}
+                for p in ordered
+            ]}
             columns = [[], [], []]
             heights = [0, 0, 0]
             promo = (f'<a class="capsule-edit" data-event="cta/capsule" href="{self.href("capsule")}">'
@@ -512,7 +521,7 @@ class Page:
                     col = heights.index(min(heights))
                     columns[col].append(promo)
                     heights[col] += 1.15
-                tile = self.tile(p, i < 3, "home_photo/" + p["id"])
+                tile = self.tile(p, event="home_photo/" + p["id"])
                 if i >= 30:
                     overflow.append(tile)
                     continue
@@ -527,6 +536,9 @@ class Page:
                     f'<input type="search" name="q" enterkeyhint="search" placeholder="{placeholder}" aria-label="{placeholder}"></div></div>'
                     '</form>'
                     f'<div class="masonry" id="gallery-results">{cards}</div>'
+                    '<script>{const grid=document.getElementById("gallery-results");grid.style.visibility="hidden";'
+                    'document.addEventListener("DOMContentLoaded",()=>grid.style.removeProperty("visibility"),'
+                    '{once:true});}</script>'
                     f'{self.feature_templates(drops)}'
                     f'<template id="more-photos">{"".join(overflow)}</template><div class="load-wrap"><button class="button" id="load-more" hidden>{t("もっと見る","Load more")}</button></div>'
                     f'<script type="application/json" id="explorer-data">{json_html(data)}</script></section>')
@@ -856,8 +868,11 @@ class Page:
         cards=[]
         for code,labels in self.tax["services"].items():
             works=[p for p in self.photos if code in p.get("serviceTags",[])]
+            if not works:
+                continue
             cards.append(self.card_link("work-with-me/"+code,self.l(labels),self.number(works),next((p for p in works if p["slug"]==self.editorial["services"].get(code)),next(iter(works),None))).replace("<a ",f'<a data-event="service_click/{code}" ',1))
-        body+=self.section(t("ご相談内容から作品を探す","Explore by service"),'<div class="board-grid service-grid">'+"".join(cards)+'</div>')
+        if cards:
+            body+=self.section(t("ご相談内容から作品を探す","Explore by service"),'<div class="board-grid service-grid">'+"".join(cards)+'</div>')
         catalogue={p["slug"]:p for p in self.photos}
         portfolio = self.editorial["portfolio"] or self.editorial.get("workTiers", {}).get("signature", [])
         selected=[catalogue[slug] for slug in portfolio if slug in catalogue]
