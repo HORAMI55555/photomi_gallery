@@ -223,7 +223,7 @@ def generate():
             continue  # A withdrawn image also withdraws its illustrated article.
         stories.append(s)
         story_slugs.add(s["slug"])
-    versions = {name: hashfile(ROOT / "site/assets" / name)[:12] for name in ("gallery.js", "site.js", "style.css", "analytics.js", "contact.css")}
+    versions = {name: hashfile(ROOT / "site/assets" / name)[:12] for name in ("gallery.js", "site.js", "style.css", "analytics.js", "contact.css", "capsule.js")}
     ctx = {
         "asset_versions": versions,
         "drop_copy": read(ROOT / "config/drop-copy.json"),

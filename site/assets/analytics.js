@@ -92,7 +92,7 @@
     if (["service_enquiry","service_click"].includes(action) && services.has(axis) && value === undefined) return name;
     if (action === "share_click" && axis === workId && workId) return "share_click/" + workId;
     if (action === "latest_drop" && axis) return "latest_drop";
-    if (action === "sort" && ["curated", "new", "latest", "capture", "date", "taken", "title", "featured"].includes(axis)) return action + "/" + axis;
+    if (action === "sort" && ["curated", "new", "latest", "capture", "date", "taken", "title", "featured", "saved"].includes(axis)) return action + "/" + axis;
     if (action === "sister_click" && ["horami", "torami"].includes(axis) && state === undefined) {
       if (value === undefined) return action + "/" + axis;
       if (value === "site" || value === "instagram") return name;

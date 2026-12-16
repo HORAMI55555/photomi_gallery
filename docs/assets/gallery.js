@@ -105,18 +105,29 @@
   let lastConfirmed = "";
   let openButton = null;
 
-  function rememberList() {
+  function rememberList(link) {
     saveHistory({photomiCount:visibleCount, photomiScroll:window.scrollY});
+    const tile = link.closest(".photo-tile");
+    if (!tile) return;
     try {
+      const previews = {};
+      for (const photo of filteredPhotos) {
+        const img = tiles.get(photo.id)?.querySelector("img");
+        const src = img?.getAttribute("srcset")?.split(",").at(-1)?.trim().split(/\s+/)[0] || img?.getAttribute("src");
+        if (src) previews[photo.slug] = new URL(src, location.href).href;
+      }
       sessionStorage.setItem("photomi.list", JSON.stringify({
         url: location.href, count: visibleCount, y: window.scrollY,
-        ids: filteredPhotos.map(p => p.slug),
+        target: byId.get(tile.dataset.id)?.slug, at: Date.now(),
+        label: isHome ? (ja ? "ホーム" : "Home") : favoritesOnly ? (ja ? "お気に入り" : "Saved Photos") : document.querySelector("h1")?.textContent,
+        ids: filteredPhotos.map(p => p.slug), previews,
         ...(isHome ? {homeState: history.state} : {})
       }));
     } catch {}
   }
   grid.addEventListener("click", event => {
-    if (event.target.closest(".photo-tile a, .drop-card, .capsule-edit")) rememberList();
+    const link = event.target.closest(".photo-tile a, .drop-card, .capsule-edit");
+    if (link && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) rememberList(link);
   });
   if (small.addEventListener) small.addEventListener("change", layout);
   else small.addListener(layout);
@@ -223,6 +234,11 @@
   const handoff = takeListHandoff();
   if (handoff) saveHistory({photomiCount: handoff.count, photomiScroll: handoff.y});
 
+  const savedOption = new Option(ja ? "最近保存した順" : "Recently saved", "saved");
+  savedOption.hidden = savedOption.disabled = true;
+  sort.add(savedOption);
+  const quickDiscovery = $(".smart-discovery");
+  const quickButtons = $$("[data-quick]");
   const blankLabels = new Map(["country", "city", "trip"].map(key => [
     key, choice(key).options[0]?.text || (ja ? "すべて" : "All")
   ]));
@@ -335,7 +351,7 @@
       for (const input of form.querySelectorAll('input[name="' + key + '"]')) input.checked = checked.has(input.value);
     }
     const value = query.get("sort") || (query.get("latest") === "1" ? "new" : "");
-    explicitSort = Array.from(sort.options).some(option => option.value === value);
+    explicitSort = Array.from(sort.options).some(option => option.value === value && (value !== "saved" || favoritesOnly));
     sort.value = explicitSort ? value : "curated";
     lastConfirmed = text(choice("q").value);
     visibleCount = Math.max(pageSize, history.state?.photomiCount || 0);
@@ -435,12 +451,30 @@
     const filtered = fields.some(key => !!state[key]) || groups.some(key => state[key].length);
     const customized = filtered || explicitSort || favoritesOnly;
     filteredPhotos = photos.filter(photo => matches(photo, state, words));
-    if (sort.value === "curated" && frontOrder.size) filteredPhotos.sort((a, b) => rank(a) - rank(b));
+    savedOption.hidden = savedOption.disabled = !favoritesOnly;
+    if (sort.value === "saved" && favoritesOnly) {
+      const savedOrder = new Map((window.photomiFavorites?.ids() || []).map((id,i) => [id,i]));
+      filteredPhotos.sort((a,b) => (savedOrder.get(b.id) ?? -1) - (savedOrder.get(a.id) ?? -1));
+    } else if (sort.value === "curated" && frontOrder.size) filteredPhotos.sort((a, b) => rank(a) - rank(b));
     else filteredPhotos.sort(compare);
     layout();
 
     if (favoriteToggle) favoriteToggle.setAttribute("aria-pressed", String(favoritesOnly));
-    $(".favorite-note").hidden = !favoritesOnly;
+    $(".saved-heading").hidden = !favoritesOnly;
+    if (quickDiscovery) {
+      quickDiscovery.hidden = favoritesOnly;
+      for (const button of quickButtons) {
+        const {quick:axis, value} = button.dataset;
+        const count = photos.filter(p => axis === "tag" ? photoTags.get(p.id).has(value)
+          : axis === "country" ? p.country === value : p.moods.includes(value)).length;
+        const active = axis === "mood" ? state.mood.includes(value) : state[axis] === value;
+        button.setAttribute("aria-pressed", String(active));
+        button.querySelector("[data-quick-count]").textContent = String(count);
+        button.hidden = !count;
+        button.disabled = axis === "country" && !Array.from(choice("country").options).some(o => o.value === value);
+      }
+      $("[data-featured-sort]").setAttribute("aria-pressed", String(sort.value === "featured"));
+    }
     for (const a of document.querySelectorAll("[data-gallery-link]")) {
       const target = new URL(a.href);
       target.search = location.search;
@@ -569,6 +603,21 @@
     tracked("filter_apply/" + name + "/" + value + toggle);
   });
 
+  // Quick picks operate the existing controls and dispatch their ordinary change event.
+  for (const button of quickButtons) button.addEventListener("click", () => {
+    const {quick:axis, value} = button.dataset;
+    const input = axis === "mood"
+      ? Array.from(form.querySelectorAll('input[name="mood"]')).find(node => node.value === value)
+      : choice(axis);
+    if (!input || button.disabled) return;
+    if (axis === "mood") input.checked = !input.checked;
+    else input.value = input.value === value ? "" : value;
+    input.dispatchEvent(new Event("change", {bubbles:true}));
+  });
+  $("[data-featured-sort]")?.addEventListener("click", () => {
+    sort.value = sort.value === "featured" ? "curated" : "featured";
+    sort.dispatchEvent(new Event("change", {bubbles:true}));
+  });
   const search = choice("q");
   function searchNow() {
     clearTimeout(inputTimer);
@@ -605,11 +654,16 @@
   });
   favoriteToggle?.addEventListener("click", () => {
     favoritesOnly = !favoritesOnly;
+    if (!favoritesOnly && sort.value === "saved") {
+      sort.value = "curated";
+      explicitSort = false;
+    }
     change();
     if (favoritesOnly) tracked("cta/favorites");
   });
   document.addEventListener("photomi:favorites", render);
   window.addEventListener("popstate", restore);
+  window.addEventListener("pagehide", () => saveHistory({photomiCount:visibleCount, photomiScroll:window.scrollY}));
   for (const key of ["year", "tag"]) choice(key).disabled = choice(key).options.length < 2;
   restore();
 })();

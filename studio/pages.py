@@ -377,7 +377,7 @@ class Page:
                 for p in self.photos
             }
         if self.key == "capsule":
-            capsule_assets = f'<link rel="stylesheet" href="{assets}capsule/capsule.css"><script defer src="{assets}capsule.js"></script>'
+            capsule_assets = f'<link rel="stylesheet" href="{assets}capsule/capsule.css"><script defer src="{assets}capsule.js?v={versions['capsule.js']}"></script>'
         doc_title = (title + " · " + BRAND) if title != BRAND else BRAND
         if not self.route:
             doc_title, desc = HOME_SEO[self.lang]
@@ -623,6 +623,28 @@ class Page:
                   + panel("advanced", t("詳細フィルター","More filters"), advanced))
         sorts = "".join(f'<option value="{key}">{t(ja,en)}</option>' for key,ja,en in (
             ("curated","おすすめ順","Curated order"),("new","追加日順","Recently added"),("date","撮影日順","Capture date"),("title","タイトル順","Title"),("featured","代表作品優先","Featured first")))
+        quick = ""
+        if self.route == "gallery":
+            # The quick pick values mirror the existing tag, country and mood controls.
+            # Exact counts and selected states are supplied by the existing explorer.
+            palette = {"blue":"#659bc5", "turquoise":"#54b8bc", "green":"#749c77", "pink":"#d58eb0", "orange":"#df995d"}
+            def quick_chip(axis, key, label):
+                swatch = (f'<span class="quick-swatch" style="--swatch:{palette[key]}" aria-hidden="true"></span>'
+                          if axis == "tag" else "")
+                return (f'<button type="button" class="quick-chip" data-quick="{axis}" data-value="{esc(key)}" aria-pressed="false">'
+                        f'{swatch}<span>{esc(label)}</span><small data-quick-count></small></button>')
+            def quick_row(label, children):
+                return f'<div class="quick-row"><span class="quick-label">{label}</span><div class="quick-options">{children}</div></div>' if children else ""
+            country_keys = sorted(countries, key=lambda k: -sum(p.get("country") == k for p in items))[:4]
+            mood_keys = sorted(self.tax["moods"], key=lambda k: -sum(k in p["moods"] for p in items))
+            mood_keys = [k for k in mood_keys if any(k in p["moods"] for p in items)][:4]
+            quick = (f'<details class="smart-discovery" hidden><summary><span>{ico("spark")}{t("色・旅先・雰囲気から探す","Discover by colour, place & mood")}</span>{ico("down")}</summary>'
+                     + '<div class="quick-content">'
+                     + quick_row(t("色","Colour"), "".join(quick_chip("tag",k,self.l(self.tax["tags"][k])) for k in palette if k in self.tax["tags"]))
+                     + quick_row(t("旅先","Place"), "".join(quick_chip("country",k,countries[k]["en"]) for k in country_keys))
+                     + quick_row(t("雰囲気","Mood"), "".join(quick_chip("mood",k,self.l(self.tax["moods"][k])) for k in mood_keys))
+                     + f'<div class="quick-foot"><small>{t("件数は全掲載作品を対象に集計","Counts across all photographs")}</small>'
+                     + f'<button type="button" class="quick-featured" data-featured-sort>{t("代表作品を先に見る","Browse featured first")} {ico("arrow")}</button></div></div></details>')
         search_label = t("作品・都市・雰囲気を検索…","Search photos, destinations, moods…")
         cols = [[], [], []]
         heights = [0,0,0]
@@ -645,9 +667,9 @@ class Page:
         return f'''<section id="explorer" class="gallery-module wrap" data-home="{int(home)}" aria-label="{self.nav("gallery")}"><form id="filters" class="discovery" role="search" method="get">
 <div class="search-row"><div class="search-field"><button type="submit" aria-label="{t("検索","Search")}">{ico("search")}</button><input type="search" name="q" autocomplete="off" enterkeyhint="search" placeholder="{search_label}" aria-label="{search_label}"></div>
 <button class="icon-button" type="button" data-panel="advanced" aria-expanded="false" aria-controls="panel-advanced" aria-label="{t("詳細フィルター","More filters")}">{ico("filter")}</button></div>
-<div class="chip-strip">{chips}</div>{panels}</form><div id="active-filters" class="active-row"></div>
+<div class="chip-strip">{chips}</div>{panels}{quick}</form><div id="active-filters" class="active-row"></div>
 <div class="gallery-toolbar" {"hidden" if home else ""}><div class="result-meta">{save_view}<strong id="result-count" aria-live="polite">{self.number(items)}</strong><button type="button" id="reset-filters" class="plain" hidden>{t("絞り込みを解除","Clear filters")}</button></div><label>{t("並び替え","Sort by")} <select id="sort" name="sort">{sorts}</select></label></div>
-<p class="favorite-note" hidden>{t("お気に入りはこのブラウザにのみ保存されます。","Favorites are saved only in this browser.")}</p><noscript><p>{t("絞り込みにはJavaScriptを有効にしてください。","Enable JavaScript to filter the gallery.")}</p></noscript><div class="mobile-drop"></div><div class="masonry" id="gallery-results">{cards}</div>
+<div class="saved-heading" hidden><h2>{t("お気に入りの写真","Saved Photos")}</h2><p class="favorite-note">{t("お気に入りはこのブラウザにのみ保存されます。","Favorites are saved only in this browser.")}</p></div><noscript><p>{t("絞り込みにはJavaScriptを有効にしてください。","Enable JavaScript to filter the gallery.")}</p></noscript><div class="mobile-drop"></div><div class="masonry" id="gallery-results">{cards}</div>
 <div id="no-results" class="glass empty" {"" if not items else "hidden"}><h2 data-empty-title>{t("該当する作品がありません","No photographs found")}</h2><p data-empty-help>{t("条件を減らすか、別のキーワードでお試しください。","Try a different keyword or remove a filter.")}</p><button class="button" type="button" data-clear>{t("絞り込みを解除","Clear filters")}</button><a class="button secondary" data-empty-gallery hidden href="{self.href("gallery")}">{t("ギャラリーで写真を探す","Explore the gallery")}</a></div>
 <div class="load-wrap">{self.button(self.href("gallery"),t("ギャラリーで続きを見る","Continue in the gallery"),"grid",False,"cta/gallery").replace("<a ", "<a data-gallery-link ") if home else ""}<button class="button" type="button" id="load-more" hidden>{t("もっと写真に出会う","Discover More")}</button></div><script type="application/json" id="explorer-data">{json_html(data)}</script></section>'''
 
@@ -732,7 +754,15 @@ class Page:
             else:
                 contents = self.index_cards(gs)
             blocks.append(self.section(label, contents, key))
-        body += '<nav class="taxonomy-links wrap" aria-label="'+self.nav("collections")+'">'+"".join(links)+"</nav>"+"".join(blocks)
+        discover = []
+        # Use existing nonempty editorial/subject boards, plus the existing featured sort.
+        for target in ("collections/shades-of-blue", "moods/serene", "subjects/animals"):
+            group = self.groups.get(target)
+            if group and group["items"]:
+                discover.append(f'<a href="{self.href(target)}">{esc(self.group_title(group))} {ico("arrow")}</a>')
+        discover.append(f'<a href="{self.href("gallery")}?sort=featured">{t("代表作品を先に見る","Browse featured first")} {ico("arrow")}</a>')
+        body += '<nav class="taxonomy-links wrap" aria-label="'+self.nav("collections")+'">'+"".join(links)+"</nav>"
+        body += f'<nav class="wrap discover-links" aria-label="{t("写真の発見","Discover photographs")}">{"".join(discover)}</nav>'+"".join(blocks)
         return self.shell(body, self.nav("collections"), self.t(*DESC["collections"]))
 
     def group(self, g):
@@ -778,7 +808,8 @@ class Page:
             for step, direction, icon, name in [(-1,"prev","chev-l",t("前の写真","Previous photograph")),(1,"next","chev-r",t("次の写真","Next photograph"))]:
                 q = self.photos[(i+step) % len(self.photos)]
                 href = self.href("photos/"+q["slug"])+("?view=zoom" if zoom else "")
-                links.append(f'<a class="icon-button" id="{"light" if zoom else "art"}-{direction}" href="{href}" rel="{direction}" aria-label="{name}">{ico(icon)}</a>')
+                preview = f' data-preview="{self.base}{esc(q["variants"][-1]["path"])}"' if zoom else ""
+                links.append(f'<a class="icon-button" id="{"light" if zoom else "art"}-{direction}" href="{href}" rel="{direction}" aria-label="{name}"{preview}>{ico(icon)}</a>')
             return links
 
         def controls(zoom):
@@ -843,7 +874,8 @@ class Page:
         img = self.image(p,"(max-width:700px) 93vw, (max-width:1200px) 58vw, 620px",True)
         href = self.base + p["variants"][-1]["path"]
         art = f'<div class="art-panel glass"><a class="art-image" id="open-light" href="{href}" aria-label="{t("写真を拡大","Enlarge photograph")}">{img}</a><div class="art-controls">{controls(False)}</div></div>'
-        modal = f'''<dialog id="lightbox" aria-label="{t("拡大表示","Enlarged photograph")}"><div class="light-top"><span>{esc(title)}</span><button id="close-light" class="icon-button" autofocus aria-label="{t("閉じる","Close")}">{ico("close")}</button></div><img data-src="{href}" width="{p["width"]}" height="{p["height"]}" alt="{esc(self.l(p["alt"]))}"><div class="light-controls">{controls(True)}</div></dialog>'''
+        light_arrows = arrows(True)
+        modal = f'''<dialog id="lightbox" aria-label="{t("拡大表示","Enlarged photograph")}"><div class="light-top"><span class="light-title">{esc(title)}</span><button id="quiet-toggle" class="light-theme" type="button" aria-pressed="false">{t("静かな鑑賞","Quiet viewing")}</button><button id="close-light" class="icon-button" autofocus aria-label="{t("閉じる","Close")}">{ico("close")}</button></div><div class="light-image"><img data-src="{href}" width="{p["width"]}" height="{p["height"]}" alt="{esc(self.l(p["alt"]))}"></div><div class="light-controls">{light_arrows[0] if light_arrows else ""}{self.favorite_button(p)}{light_arrows[1] if light_arrows else ""}</div><span class="light-position sr-only" aria-live="polite"></span></dialog>'''
         body = f'<div class="wrap">{self.crumb("gallery",self.nav("gallery"),p.get("city",{}).get("en",""))}<div class="detail-grid">{art}<div class="detail-copy glass detail-summary">{right}</div></div>{modal}</div>'
         related=self.recommendations[p["id"]]
         if related:
@@ -854,7 +886,9 @@ class Page:
             feed='<div class="related-feed">'+"".join(cards[:12])+'</div>'
             if len(cards)>12:
                 feed+='<details id="more-related"><summary>'+t("もっと見る","Discover more")+'</summary><div class="related-feed">'+"".join(cards[12:])+'</div></details>'
-            body+=self.section(t("似ている写真","More Like This"),feed,"related")
+            saved_control = (f'<div class="related-saved-bar" hidden><button class="chip" data-related-saved type="button" aria-pressed="false">'
+                             f'{ico("bookmark")}<span>{t("保存済みの関連写真","Saved related photos")}</span><small data-related-count></small></button></div>')
+            body+=self.section(t("似ている写真","More Like This"),saved_control+feed,"related")
         if extra:
             body += '<div class="wrap section"><p>' + esc(extra) + '</p></div>'
         s = {"@type":"ImageObject","name":title,"description":desc,"identifier":p["id"],
@@ -873,7 +907,7 @@ class Page:
             photo=by_slug.get(s.get("listCover")) or self.by_id[s["cover"]]
             title=s.get("shortTitle") or self.l(s["title"])
             label=s.get("heading",{}).get("en","")
-            cards.append(f'<a class="collection-card journal-card" href="{self.href("stories/"+s["slug"])}">{self.image(photo,"(max-width:700px) 46vw, 355px", first_view and i == 0, eager=first_view and i < 3)}<div class="card-copy"><small>{esc(label)}</small><h3 lang="en">{esc(title)}</h3><p>{esc(self.l(s.get("deck") or s["description"]))}</p></div></a>')
+            cards.append(f'<a class="collection-card journal-card" href="{self.href("stories/"+s["slug"])}">{self.image(photo,"(max-width:700px) 46vw, 355px", first_view and i == 0, eager=first_view and i < 3)}<div class="card-copy"><small lang="en">{esc(label)}</small><h3 lang="en">{esc(title)}</h3><p>{esc(self.l(s.get("deck") or s["description"]))}</p></div></a>')
         return '<div class="board-grid">'+"".join(cards)+'</div>'
 
     def stories_index(self):
@@ -887,20 +921,31 @@ class Page:
         title,desc=self.l(s["title"]),self.l(s["description"])
         p=self.by_id[s["cover"]]
         route=self.href("photos/"+p["slug"])
-        body=f'<div class="wrap">{self.crumb("stories",self.nav("stories"))}</div>'+self.intro(self.tax["countries"][s["country"]]["en"],title,desc)
-        body+=f'<article class="wrap story-body"><a class="story-hero-image" href="{route}">{self.image(p,"(max-width:700px) 93vw, 840px",True)}</a><div class="glass story-prose"><p class="story-intro">{esc(self.l(s["intro"]))}</p>'
+        intro = self.intro(self.tax["countries"][s["country"]]["en"],title,desc).replace('<p class="kicker">', '<p class="kicker" lang="en">', 1)
+        body=f'<div class="wrap">{self.crumb("stories",self.nav("stories"))}</div>'+intro
+        body+=f'<article class="wrap story-body editorial-story"><a class="story-hero-image" href="{route}">{self.image(p,"(max-width:700px) 93vw, 1040px",True)}</a><p class="story-intro story-text">{esc(self.l(s["intro"]))}</p>'
         for section in s["sections"]:
             q=self.by_id[section["photo"]];url=self.href("photos/"+q["slug"])
-            body+=f'<section><h2><a href="{url}">{esc(self.l(q["title"]))}</a></h2><p>{esc(self.l(section["text"]))}</p>'
+            body+=f'<section class="story-spread">'
             if p["id"]!=q["id"]:
-                body+=f'<a class="story-hero-image" href="{url}">{self.image(q,"(max-width:700px) 86vw, 680px")}</a>'
-            body += "</section>"
+                body+=f'<a class="story-hero-image" href="{url}">{self.image(q,"(max-width:700px) 93vw, 1040px")}</a>'
+            body+=f'<div class="story-text"><h2><a href="{url}">{esc(self.l(q["title"]))} {ico("arrow")}</a></h2><p>{esc(self.l(section["text"]))}</p></div></section>'
         city = (self.groups.get("collections/" + s["collection"]) if s.get("collection")
                 else self.groups.get("destinations/" + s.get("country", "").lower())) or self.destination(p)
-        body+='<div class="button-row">'+(self.button(self.href(city["route"]),t("この写真集の全作品","View the full collection"),"pin") if city else "")+self.share("story_share")+'</div><p id="share-status" class="share-status" role="status"></p></div></article>'
+        body+='<div class="story-text story-end"><div class="button-row">'+(self.button(self.href(city["route"]),t("この写真集の全作品","View the full collection"),"pin") if city else "")+self.share("story_share")+'</div><p id="share-status" class="share-status" role="status"></p></div></article>'
         if len(self.stories) > 1:
-            nxt = self.stories[(self.stories.index(s)+1) % len(self.stories)]
-            body += self.section(t("次の物語","Next story"), self.card_link("stories/"+nxt["slug"],self.l(nxt["title"]),self.l(nxt["description"]),self.by_id[nxt["cover"]]))
+            def facets(story):
+                return {v for row in story["sections"] for axis in ("categories","moods","tags") for v in self.by_id[row["photo"]][axis]}
+            current = facets(s)
+            def proximity(other):
+                comparable = facets(other)
+                return (2 * (other["country"] == s["country"])
+                        + len(current & comparable) / max(1, len(current | comparable)))
+            nxt = max((other for other in self.stories if other != s), key=proximity)
+            cover = self.by_id[nxt["cover"]]
+            next_link = (f'<a class="story-next" href="{self.href("stories/"+nxt["slug"])}">{self.image(cover,"(max-width:700px) 37vw, 320px")}'
+                         f'<span><small>{t("次の物語","Next story")}</small><strong>{esc(self.l(nxt["title"]))}</strong>{ico("arrow")}</span></a>')
+            body += '<div class="wrap story-next-wrap">'+next_link+'</div>'
         article={"@type":"Article","headline":title,"description":desc,"author":{"@type":"Organization","name":BRAND},"image":(self.cfg["publicBaseUrl"] or self.base)+self.social[self.route]}
         return self.shell(body,title,desc,obj=article)
 
@@ -1250,6 +1295,6 @@ class Page:
         turn=t("カプセルを回す","Turn the handle")
         machine=self.capsule_machine(turn)
         pool=[{"id":p["id"],"url":self.href("photos/"+p["slug"]),"title":self.l(p["title"]),"location":self.loc(p),"description":self.l(p["description"]),"thumb":self.base+p["variants"][0]["path"],"image":self.image(p,"(max-width:700px) 88vw, 390px",True)} for p in self.photos if not p.get("sample")]
-        controls=f'<div class="capsule-console"><h1>{title}</h1><p>{desc}</p><p role="status" id="capsule-status"></p><button class="button primary" id="capsule-action">{turn}</button><div id="capsule-result" hidden><div id="capsule-image"></div><h2></h2><p></p><p class="capsule-description"></p><div class="button-row"><button type="button" class="button save-work" data-save="" id="capsule-save">{ico("bookmark")}<span></span></button><a class="button" id="capsule-detail">{t("作品を見る","View photo")}</a><a class="text-link" id="capsule-related">{t("関連作品へ","Related photographs")}</a></div></div></div>'
+        controls=f'<div class="capsule-console"><h1>{title}</h1><p>{desc}</p><p class="sr-only" role="status" id="capsule-status"></p><div id="capsule-result" hidden tabindex="-1" aria-labelledby="capsule-title"><div id="capsule-image"></div><h2 id="capsule-title"></h2><p class="capsule-place"></p><div class="button-row capsule-result-actions"><a class="button primary" id="capsule-detail">{t("作品を見る","View photo")}</a><button type="button" class="button save-work" data-save="" id="capsule-save">{ico("bookmark")}<span></span></button></div><p class="capsule-description"></p><a class="text-link capsule-related-link" id="capsule-related">{t("関連作品へ","Related photographs")} {ico("arrow")}</a></div><button type="button" class="button primary" id="capsule-action">{turn}</button></div>'
         body=f'<section class="wrap capsule-page"><div class="capsule-stage">{machine}{controls}</div></section><script type="application/json" id="capsule-data">{json_html(pool)}</script>'
         return self.shell(body,title,desc)

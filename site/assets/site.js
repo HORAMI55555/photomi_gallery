@@ -5,13 +5,17 @@
   const ja = lang === "ja";
   // Explicit columns keep lazy images in ordinary flow, including Safari history restores.
   const narrow = matchMedia("(max-width:700px)");
+  const relatedLayouts = [];
+  let onlySavedRelated = false;
   for (const feed of document.querySelectorAll(".related-feed")) {
     const tiles = Array.from(feed.children);
+    const related = !!feed.closest("#related");
     function arrange() {
       const count = narrow.matches ? 2 : 3;
       const heights = Array(count).fill(0);
       const columns = heights.map(() => Object.assign(document.createElement("div"),{className:"masonry-col"}));
       for (const tile of tiles) {
+        if (related && onlySavedRelated && !window.photomiFavorites?.has(tile.dataset.id)) continue;
         const img = tile.querySelector("img");
         const col = heights.indexOf(Math.min(...heights));
         columns[col].append(tile);
@@ -20,9 +24,37 @@
       feed.replaceChildren(...columns);
       feed.classList.add("arranged");
     }
+    relatedLayouts.push({feed, tiles, related, arrange});
     arrange();
     narrow.addEventListener("change",arrange);
   }
+  // Keep the recommendation order, independent of how Masonry distributes it.
+  const slugOf = href => new URL(href, location.href).pathname.split("/").filter(Boolean).at(-1);
+  function writeList(list) {
+    try { sessionStorage.setItem("photomi.list", JSON.stringify({...list, at:Date.now()})); } catch {}
+  }
+  document.addEventListener("click", e => {
+    const link = e.target.closest(".related-feed .photo-tile a");
+    if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const source = relatedLayouts.find(row => row.feed.contains(link));
+    if (!source) return;
+    const rows = source.related ? relatedLayouts.filter(row => row.related) : [source];
+    const all = rows.flatMap(row => row.tiles).filter(tile => !source.related || !onlySavedRelated || window.photomiFavorites?.has(tile.dataset.id));
+    const previews = {}, ids = [];
+    for (const tile of all) {
+      const anchor = tile.querySelector("a"), img = tile.querySelector("img");
+      if (!anchor) continue;
+      const slug = slugOf(anchor.href);
+      const src = img?.getAttribute("srcset")?.split(",").at(-1)?.trim().split(/\s+/)[0] || img?.getAttribute("src");
+      ids.push(slug);
+      if (src) previews[slug] = new URL(src, location.href).href;
+    }
+    const url = new URL(location.href);
+    if (source.related) url.hash = "related";
+    writeList({url:url.href, target:slugOf(link.href), ids, previews,
+      label:source.related ? (ja ? "似ている写真" : "More Like This") : document.querySelector("h1")?.textContent,
+      y:scrollY});
+  });
   const attempts = new WeakMap();
   function recover(img) {
     if (!img.matches?.("img[srcset],img[data-recover]")) return;
@@ -118,7 +150,7 @@
     } catch { return new Set(); }
   }
   let favorites = readFavorites();
-  window.photomiFavorites = {has: id => favorites.has(id)};
+  window.photomiFavorites = {has: id => favorites.has(id), ids: () => Array.from(favorites)};
   function paint(button) {
     const saved = favorites.has(button.dataset.save);
     const label = saved ? (ja ? "お気に入りから外す" : "Remove from favorites") : (ja ? "お気に入りに保存" : "Save to favorites");
@@ -178,6 +210,36 @@
   window.addEventListener("pageshow", e => {
     if (e.persisted) { favorites = readFavorites(); refresh(); }
   });
+  const relatedSaved = document.querySelector("[data-related-saved]");
+  if (relatedSaved) {
+    const rows = relatedLayouts.filter(row => row.related);
+    let wasExpanded = false;
+    function updateRelated(force = false) {
+      const wasFiltered = onlySavedRelated;
+      const count = rows.flatMap(row => row.tiles).filter(tile => favorites.has(tile.dataset.id)).length;
+      if (!count && onlySavedRelated) {
+        onlySavedRelated = false;
+        if (more) more.open = wasExpanded;
+      }
+      relatedSaved.closest(".related-saved-bar").hidden = !count;
+      relatedSaved.setAttribute("aria-pressed", String(onlySavedRelated));
+      relatedSaved.querySelector("[data-related-count]").textContent = String(count);
+      if (force || wasFiltered) rows.forEach(row => row.arrange());
+      if (more) {
+        const moreRow = rows.find(row => more.contains(row.feed));
+        more.hidden = onlySavedRelated && !moreRow?.tiles.some(tile => favorites.has(tile.dataset.id));
+        if (onlySavedRelated && !more.hidden) more.open = true;
+      }
+    }
+    relatedSaved.addEventListener("click", () => {
+      if (!onlySavedRelated) wasExpanded = !!more?.open;
+      onlySavedRelated = !onlySavedRelated;
+      if (!onlySavedRelated && more) more.open = wasExpanded;
+      updateRelated(true);
+    });
+    document.addEventListener("photomi:favorites", () => updateRelated());
+    updateRelated();
+  }
   const copyEmail = document.querySelector("[data-copy-email]");
   copyEmail?.addEventListener("click", async () => {
     const feedback = document.getElementById("copy-status");
@@ -213,93 +275,157 @@
 
   const light = document.querySelector("#lightbox");
   if (light) {
+    const slug = slugOf(location.href);
+    const project = new URL(document.body.dataset.base, location.href);
+    let context;
+    function validList(list) {
+      try {
+        const source = new URL(list.url);
+        return Array.isArray(list.ids) && list.ids.includes(slug)
+          && list.ids.every(id => typeof id === "string" && /^[a-z0-9][a-z0-9-]*$/.test(id))
+          && source.origin === location.origin && source.pathname.startsWith(project.pathname + lang + "/");
+      } catch { return false; }
+    }
     try {
-      const list = JSON.parse(sessionStorage.getItem("photomi.list") || "null");
-      const slug = location.pathname.split("/").filter(Boolean).pop();
-      const index = list?.ids?.indexOf(slug) ?? -1;
-      const listUrl = list && new URL(list.url);
-      const project = new URL(document.body.dataset.base,location.href);
-      if (index >= 0 && listUrl.origin === location.origin && listUrl.pathname.startsWith(project.pathname + lang + "/")) {
-        const back = document.querySelector(".crumb a");
-        back.href = listUrl.href;
-        back.addEventListener("click", () => sessionStorage.setItem("photomi.return",JSON.stringify(list)));
-        if (list.ids.length > 1) for (const [dir,step] of [["prev",-1],["next",1]]) {
-          const next = list.ids[(index+step+list.ids.length)%list.ids.length];
-          if (!/^[a-z0-9][a-z0-9-]*$/.test(next)) continue;
-          for (const key of ["art","light"]) {
-            const arrow = document.getElementById(key+"-"+dir);
-            if (arrow) arrow.href = "../"+next+"/"+(key === "light" ? "?view=zoom" : "");
+      const pending = JSON.parse(sessionStorage.getItem("photomi.list") || "null");
+      sessionStorage.removeItem("photomi.list");
+      const previousList = history.state?.photomiViewList;
+      if (pending?.target === slug && (!pending.at || Date.now()-pending.at < 120000) && validList(pending)) {
+        context = pending;
+        history.replaceState({...history.state, photomiViewList:context}, "");
+      } else if (validList(previousList)) context = previousList;
+    } catch {}
+    if (context) {
+      const back = document.querySelector(".crumb a");
+      back.href = context.url;
+      if (context.label && back.lastChild?.nodeType === Node.TEXT_NODE) back.lastChild.textContent = context.label;
+      back.addEventListener("click", () => {
+        try { sessionStorage.setItem("photomi.return", JSON.stringify(context)); } catch {}
+      });
+      const index = context.ids.indexOf(slug);
+      for (const [dir,step] of [["prev",-1],["next",1]]) {
+        const next = context.ids[(index+step+context.ids.length)%context.ids.length];
+        for (const key of ["art","light"]) {
+          const arrow = document.getElementById(key+"-"+dir);
+          if (!arrow) continue;
+          arrow.hidden = context.ids.length < 2;
+          if (!arrow.hidden) {
+            arrow.href = "../"+next+"/"+(key === "light" ? "?view=zoom" : "");
+            if (context.previews?.[next]) arrow.dataset.preview = context.previews[next];
+            else delete arrow.dataset.preview;
           }
         }
       }
-    } catch {}
+      light.querySelector(".light-position").textContent = ja
+        ? (index+1)+" / "+context.ids.length+"作品"
+        : (index+1)+" of "+context.ids.length+" photographs";
+    }
+    function nextContext(link) {
+      if (context) writeList({...context,target:slugOf(link.href)});
+    }
+    function navigate(link) {
+      if (!link || link.hidden) return;
+      nextContext(link);
+      location.assign(link.href);
+    }
+    for (const link of document.querySelectorAll("#art-prev,#art-next,#light-prev,#light-next")) {
+      link.addEventListener("click", e => {
+        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) nextContext(link);
+      });
+    }
     const opener = document.querySelector("#open-light");
-    function open() {
-      const img = light.querySelector("img");
+    const zoomButton = document.getElementById("zoom-button");
+    const quietToggle = document.getElementById("quiet-toggle");
+    const img = light.querySelector("img");
+    let returnFocus = opener;
+    let preload;
+    let quiet = false;
+    try { quiet = sessionStorage.getItem("photomi.viewTheme") === "quiet"; } catch {}
+    function theme() {
+      light.classList.toggle("quiet-view",quiet);
+      quietToggle.setAttribute("aria-pressed",String(quiet));
+    }
+    theme();
+    quietToggle.addEventListener("click", () => {
+      quiet = !quiet;
+      theme();
+      try { sessionStorage.setItem("photomi.viewTheme",quiet ? "quiet" : "standard"); } catch {}
+    });
+    // On confirmed fast connections, warm at most the next existing image,
+    // after the selected image is decoded. No speculative images on slow/unknown connections.
+    async function warmNext() {
+      const connection = navigator.connection;
+      if (preload || !connection || connection.saveData || connection.effectiveType !== "4g" || connection.downlink < 2) return;
+      const next = document.getElementById("light-next");
+      if (!next || next.hidden || !next.dataset.preview) return;
+      try {
+        await img.decode();
+        if (!light.open || preload) return;
+        const src = new URL(next.dataset.preview,location.href);
+        if (src.origin !== location.origin || !src.pathname.startsWith(project.pathname+"media/")) return;
+        preload = new Image();
+        preload.fetchPriority = "low";
+        preload.src = src.href;
+      } catch {}
+    }
+    function open(trigger = opener) {
+      if (light.open) return;
+      returnFocus = trigger;
       img.src = img.dataset.src;
       light.showModal();
+      document.documentElement.classList.add("photomi-view-open");
+      warmNext();
     }
-    for (const trigger of [opener, document.getElementById("zoom-button")]) trigger.addEventListener("click", (e) => {
+    for (const trigger of [opener, zoomButton]) trigger.addEventListener("click", e => {
       if (light.showModal) {
         e.preventDefault();
-        open();
+        open(trigger);
       }
     });
-    document
-      .querySelector("#close-light")
-      .addEventListener("click", () => light.close());
-    light.addEventListener("click", (e) => {
+    document.querySelector("#close-light").addEventListener("click", () => light.close());
+    light.addEventListener("click", e => {
       if (e.target === light) {
         const r = light.getBoundingClientRect();
-        if (
-          e.clientX < r.left ||
-          e.clientX > r.right ||
-          e.clientY < r.top ||
-          e.clientY > r.bottom
-        )
-          light.close();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) light.close();
       }
     });
     light.addEventListener("close", () => {
+      document.documentElement.classList.remove("photomi-view-open");
       const u = new URL(location.href);
       u.searchParams.delete("view");
-      history.replaceState(null, "", u);
+      history.replaceState(history.state, "", u);
       syncLanguage();
-      opener.focus();
+      returnFocus.focus({preventScroll:true});
     });
-    light.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        const el = light.querySelector(
-          e.key === "ArrowLeft" ? "#light-prev" : "#light-next",
-        );
-        if (el) {
-          e.preventDefault();
-          location.assign(el.href);
-        }
-      }
-    });
+    function arrowKey(e, prefix) {
+      if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || !["ArrowLeft","ArrowRight"].includes(e.key)
+          || e.target.matches?.("input,textarea,select,[contenteditable]") || window.visualViewport?.scale > 1) return;
+      const link = document.getElementById(prefix + (e.key === "ArrowLeft" ? "-prev" : "-next"));
+      if (link && !link.hidden) { e.preventDefault(); navigate(link); }
+    }
+    light.addEventListener("keydown", e => arrowKey(e,"light"));
     if (params.get("view") === "zoom" && light.showModal) open();
-
-    let start;
-    const art = document.querySelector(".art-image");
-    for (const surface of [light, art]) {
+    for (const surface of [light.querySelector(".light-image"), opener]) {
+      let start;
+      const prefix = surface === opener ? "art" : "light";
       surface.addEventListener("touchstart", e => {
-        start = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+        start = e.touches.length === 1 && !(window.visualViewport?.scale > 1)
+          ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+      }, {passive:true});
+      surface.addEventListener("touchmove", e => {
+        if (e.touches.length !== 1 || window.visualViewport?.scale > 1) start = null;
       }, {passive:true});
       surface.addEventListener("touchend", e => {
-        if (!start || e.touches.length || !e.changedTouches.length || window.visualViewport?.scale > 1) return;
-        const dx = e.changedTouches[0].clientX - start[0], dy = e.changedTouches[0].clientY - start[1];
-        start = null;
-        if (Math.abs(dx) < 60 || Math.abs(dx) < 1.7 * Math.abs(dy)) return;
-        const link = document.getElementById((surface === light ? "light-" : "art-") + (dx < 0 ? "next" : "prev"));
-        if (link) location.assign(link.href);
+        const origin = start; start = null;
+        if (!origin || e.touches.length || !e.changedTouches.length || window.visualViewport?.scale > 1) return;
+        const dx = e.changedTouches[0].clientX-origin[0], dy=e.changedTouches[0].clientY-origin[1];
+        if (Math.abs(dx) < 60 || Math.abs(dx) < 1.7*Math.abs(dy)) return;
+        navigate(document.getElementById(prefix+(dx < 0 ? "-next" : "-prev")));
       }, {passive:true});
-      surface.addEventListener("touchcancel", () => { start = null; });
+      surface.addEventListener("touchcancel", () => { start = null; }, {passive:true});
     }
     document.addEventListener("keydown", e => {
-      if (light.open || e.altKey || e.metaKey || e.ctrlKey || !["ArrowLeft","ArrowRight"].includes(e.key)) return;
-      const link = document.getElementById(e.key === "ArrowLeft" ? "art-prev" : "art-next");
-      if (link) { e.preventDefault(); location.assign(link.href); }
+      if (!light.open) arrowKey(e,"art");
     });
   }
   const photoEnquiry = document.querySelector("[data-photo-enquiry]");
