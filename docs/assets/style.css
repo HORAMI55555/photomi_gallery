@@ -1012,3 +1012,27 @@ footer a { font-size: .83rem; }
 
 .collection-intro + .gallery-module .chip-strip { margin-block-start: 12px; }
 .collection-intro + .gallery-module .gallery-toolbar { margin-block: 12px 14px; }
+
+/* Editorial foundations: boards, collection introductions and detail links only. */
+[data-page="collections"] .board-grid .board-note,
+.board-grid.service-grid .board-note {
+  display: block; font: .81rem/1.45 var(--sans); color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.board-grid.service-grid > .collection-card { padding: 0; }
+.board-grid.service-grid .card-copy { gap: .35rem; }
+.board-grid.service-grid .card-copy p { margin: auto 0 0; }
+.collection-children { margin-top: .9rem; }
+.collection-children .tag-list { margin: .25rem 0 0; gap: 6px; }
+.collection-children .button { min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.collection-intro { padding-bottom: 0; }
+.collection-intro + #explorer { margin-block-start: clamp(24px, 3vw, 40px); }
+.collection-intro + #explorer .search-row { margin-block-start: 0; }
+.detail-collection-link { display: flex; align-items: center; gap: .45em; width: fit-content; max-width: 100%; min-height: 44px; font-size: .86rem; color: var(--muted); }
+.detail-collection-link .icon { width: 15px; height: 15px; flex: none; }
+.detail-summary .photo-actions { margin: .3rem 0; }
+.work-enquiry-note { font-size: .9rem; line-height: 1.65; color: var(--muted); margin: .7rem auto 0; max-width: 33rem; }
+@media (max-width:700px) {
+  .collection-intro + #explorer { margin-block-start: 22px; }
+  .board-grid.service-grid .card-copy h3 { overflow-wrap: anywhere; }
+}

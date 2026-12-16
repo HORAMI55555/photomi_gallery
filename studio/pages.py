@@ -257,7 +257,7 @@ class Page:
         v = [p.get("place",{}).get("en",""), p.get("city",{}).get("en",""), p.get("region",{}).get("en",""), country]
         return " · ".join(dict.fromkeys(x for x in v if x))
 
-    def image(self, p, sizes, hero=False):
+    def image(self, p, sizes, hero=False, *, eager=False):
         v = p["variants"]
         src = next((i for i in v if i["w"] >= 800), v[-1])
         srcset = ", ".join(
@@ -266,7 +266,7 @@ class Page:
         x, y = p.get("focalPoint", [50, 50])
         return (
             f'<img src="{self.base}{esc(src["path"])}" srcset="{srcset}" sizes="{esc(sizes)}" width="{p["width"]}" height="{p["height"]}" alt="{esc(self.l(p["alt"]))}" style="object-position:{int(x)}% {int(y)}%" '
-            + ('loading="eager" fetchpriority="high"' if hero else 'loading="lazy"')
+            + ('loading="eager" fetchpriority="high"' if hero else 'loading="eager"' if eager else 'loading="lazy"')
             + ' decoding="async">'
         )
 
@@ -313,7 +313,7 @@ class Page:
     def footer(self):
         t = self.t
         return f'''<footer><div class="wrap"><div class="footer-top"><a class="brand" href="{self.href()}">{self.mark()}</a>
-<nav class="footer-links" aria-label="{t("フッターメニュー","Footer navigation")}"><a href="{self.href("about")}">{self.nav("about")}</a><a href="{self.href("contact")}">{self.nav("contact")}</a><a href="{self.href("privacy")}">{t("プライバシー","Privacy")}</a><a href="{self.href("privacy")}#copyright">{t("写真利用条件","Image usage")}</a>{self.instagram()}</nav><small>© PHOTOMI GALLERY</small></div></div></footer>'''
+<nav class="footer-links" aria-label="{t("フッターメニュー","Footer navigation")}"><a href="{self.href("about")}">{self.nav("about")}</a><a href="{self.href("contact")}">{self.nav("contact")}</a><a href="{self.href("privacy")}">{t("プライバシー","Privacy")}</a><a href="{self.href("privacy")}#copyright">{t("写真利用条件","Image usage")}</a><a href="{self.href("capsule")}" data-event="cta/capsule">{t("旅のカプセル","Photo Capsule")}</a>{self.instagram()}</nav><small>© PHOTOMI GALLERY</small></div></div></footer>'''
 
     def shell(
         self,
@@ -364,11 +364,12 @@ class Page:
         style_url = assets + "style.css?v=" + versions["style.css"]
         site_url = assets + "site.js?v=" + versions["site.js"]
         gallery_url = assets + "gallery.js?v=" + versions["gallery.js"]
+        analytics_url = assets + "analytics.js?v=" + versions["analytics.js"]
         capsule_assets = ""
         if not self.route:
             capsule_assets = f'<link rel="stylesheet" href="{assets}capsule/capsule.css">'
         if self.key == "contact" and not (self.cfg.get("contactSubmitEndpoint") or self.cfg.get("contactFormUrl")):
-            capsule_assets = f'<link rel="stylesheet" href="{assets}contact.css"><script defer src="{assets}contact.js"></script>'
+            capsule_assets = f'<link rel="stylesheet" href="{assets}contact.css?v={versions['contact.css']}"><script defer src="{assets}contact.js"></script>'
             cfg["enquiryPhotos"] = {
                 p["id"]: {"title": self.l(p["title"]), "place": self.loc(p),
                           "thumb": self.base + p["variants"][0]["path"], "alt": self.l(p["alt"]),
@@ -407,7 +408,7 @@ class Page:
                 structured = {"@context": "https://schema.org", "@graph": [
                     *home_identity(base, desc, self.cfg["instagramUrl"]), page_node]}
 
-        return f"""<!doctype html><html lang="{self.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d9e4fa"><meta name="referrer" content="no-referrer"><title>{esc(doc_title)}</title><meta name="description" content="{esc(desc)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{esc(canon)}">{hreflangs}<link rel="alternate" hreflang="x-default" href="{esc(default)}"><meta property="og:type" content="{'article' if structured.get('@type')=='Article' else 'website'}"><meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="{self.t('ja_JP','en_US')}">{meta_extra}<meta property="og:title" content="{esc(doc_title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{esc(image_url)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(image_alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{esc(image_url)}"><meta name="twitter:title" content="{esc(doc_title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image:alt" content="{esc(image_alt)}"><link rel="icon" type="image/png" href="{assets}brand/icon-32.png"><link rel="apple-touch-icon" href="{assets}brand/icon-180.png"><link rel="preload" href="{assets}fonts/cormorant.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="{style_url}"><link rel="stylesheet" href="{assets}mobile-background.css"><link rel="stylesheet" href="{assets}worlds.css"><script type="application/ld+json">{json_html(structured)}</script><script type="application/json" id="page-config">{json_html(cfg)}</script><script src="{assets}analytics.js" defer></script><script src="{site_url}" defer></script>{capsule_assets}{f'<script src="{gallery_url}" defer></script>' if has_gallery else ''}</head><body data-base="{self.base}" data-page="{self.key}"><div class="aurora-backdrop" aria-hidden="true"></div>{self.header()}<main id="main">{body}</main>{self.footer()}</body></html>"""
+        return f"""<!doctype html><html lang="{self.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d9e4fa"><meta name="referrer" content="no-referrer"><title>{esc(doc_title)}</title><meta name="description" content="{esc(desc)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{esc(canon)}">{hreflangs}<link rel="alternate" hreflang="x-default" href="{esc(default)}"><meta property="og:type" content="{'article' if structured.get('@type')=='Article' else 'website'}"><meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="{self.t('ja_JP','en_US')}">{meta_extra}<meta property="og:title" content="{esc(doc_title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{esc(image_url)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(image_alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{esc(image_url)}"><meta name="twitter:title" content="{esc(doc_title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image:alt" content="{esc(image_alt)}"><link rel="icon" type="image/png" href="{assets}brand/icon-32.png"><link rel="apple-touch-icon" href="{assets}brand/icon-180.png"><link rel="preload" href="{assets}fonts/cormorant.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="{style_url}"><link rel="stylesheet" href="{assets}mobile-background.css"><link rel="stylesheet" href="{assets}worlds.css"><script type="application/ld+json">{json_html(structured)}</script><script type="application/json" id="page-config">{json_html(cfg)}</script><script src="{analytics_url}" defer></script><script src="{site_url}" defer></script>{capsule_assets}{f'<script src="{gallery_url}" defer></script>' if has_gallery else ''}</head><body data-base="{self.base}" data-page="{self.key}"><div class="aurora-backdrop" aria-hidden="true"></div>{self.header()}<main id="main">{body}</main>{self.footer()}</body></html>"""
 
     def intro(self, eyebrow, title, copy=""):
         label = f'<p class="kicker">{esc(eyebrow)}</p>' if eyebrow else ""
@@ -647,7 +648,7 @@ class Page:
 <div class="chip-strip">{chips}</div>{panels}</form><div id="active-filters" class="active-row"></div>
 <div class="gallery-toolbar" {"hidden" if home else ""}><div class="result-meta">{save_view}<strong id="result-count" aria-live="polite">{self.number(items)}</strong><button type="button" id="reset-filters" class="plain" hidden>{t("絞り込みを解除","Clear filters")}</button></div><label>{t("並び替え","Sort by")} <select id="sort" name="sort">{sorts}</select></label></div>
 <p class="favorite-note" hidden>{t("お気に入りはこのブラウザにのみ保存されます。","Favorites are saved only in this browser.")}</p><noscript><p>{t("絞り込みにはJavaScriptを有効にしてください。","Enable JavaScript to filter the gallery.")}</p></noscript><div class="mobile-drop"></div><div class="masonry" id="gallery-results">{cards}</div>
-<div id="no-results" class="glass empty" {"" if not items else "hidden"}><h2 data-empty-title>{t("該当する作品がありません","No photographs found")}</h2><p data-empty-help>{t("条件を減らすか、別のキーワードでお試しください。","Try a different keyword or remove a filter.")}</p><button class="button" type="button" data-clear>{t("絞り込みを解除","Clear filters")}</button></div>
+<div id="no-results" class="glass empty" {"" if not items else "hidden"}><h2 data-empty-title>{t("該当する作品がありません","No photographs found")}</h2><p data-empty-help>{t("条件を減らすか、別のキーワードでお試しください。","Try a different keyword or remove a filter.")}</p><button class="button" type="button" data-clear>{t("絞り込みを解除","Clear filters")}</button><a class="button secondary" data-empty-gallery hidden href="{self.href("gallery")}">{t("ギャラリーで写真を探す","Explore the gallery")}</a></div>
 <div class="load-wrap">{self.button(self.href("gallery"),t("ギャラリーで続きを見る","Continue in the gallery"),"grid",False,"cta/gallery").replace("<a ", "<a data-gallery-link ") if home else ""}<button class="button" type="button" id="load-more" hidden>{t("もっと写真に出会う","Discover More")}</button></div><script type="application/json" id="explorer-data">{json_html(data)}</script></section>'''
 
     def home(self):
@@ -655,17 +656,19 @@ class Page:
         body = f'''<section class="home-hero wrap"><p class="kicker">Aurora Crystal Gallery</p><h1 lang="en">The World <span class="hero-line">Through <em>My Lens.</em></span></h1><p class="hero-sub">{t("レンズ越しに見つける、世界のきらめき。","Connecting with the world through photography.")}</p></section>'''
         body += self.explorer(self.photos, True)
         if self.stories:
-            body+='<section class="wrap section journal"><p class="kicker">PHOTO JOURNAL</p><div class="journal-head"><h2>'+t("写真で旅する。","Journeys in photographs")+'</h2>'+self.button(self.href("stories"),t("すべて見る","All stories"))+'</div>'+self.journal_cards(self.stories[:3])+'</section>'
+            # Stories are appended in editorial addition order; dates are not recorded.
+            body+='<section class="wrap section journal"><p class="kicker">PHOTO JOURNAL</p><div class="journal-head"><h2>'+t("写真で旅する。","Journeys in photographs")+'</h2>'+self.button(self.href("stories"),t("すべて見る","All stories"))+'</div>'+self.journal_cards(list(reversed(self.stories))[:3])+'</section>'
         return self.shell(body+self.worlds(),BRAND,t(*DESC["home"]))
 
     def gallery(self):
         return self.shell(self.intro("",self.nav("gallery"), self.t("気になる色や旅先から、次の一枚へ。","Find your next photograph by place, subject or mood."))
                           + self.explorer(self.photos), self.nav("gallery"), self.t(*DESC["gallery"]))
 
-    def card_link(self, route, title, subtitle, photo):
-        thumb = self.image(photo, "(max-width:700px) 44vw, 350px") if photo else ""
+    def card_link(self, route, title, subtitle, photo, *, eager=False, hero=False, note=""):
+        thumb = self.image(photo, "(max-width:700px) 44vw, 350px", hero, eager=eager) if photo else ""
+        usage = f'<small class="board-note">{esc(note)}</small>' if note else ""
         return (f'<a class="collection-card" href="{self.href(route)}">{thumb}<div class="card-copy">'
-                f'<h3>{esc(title)}</h3><p>{esc(subtitle)}</p></div></a>')
+                f'<h3>{esc(title)}</h3><p>{esc(subtitle)}</p>{usage}</div></a>')
 
     def section(self, title, content, anchor=""):
         ident = f' id="{esc(anchor)}"' if anchor else ""
@@ -681,10 +684,30 @@ class Page:
             return group["title"]["en"]
         return self.l(group["title"])
 
-    def index_cards(self, groups):
-        return '<div class="board-grid">' + "".join(
-            self.card_link(g["route"], self.group_title(g), self.number(g["items"]), g["photo"])
-            for g in groups if g["items"]) + "</div>"
+    def destination_children(self, group, kind):
+        ids = {p["id"] for p in group["items"]}
+        return [g for g in self.groups.values() if g["kind"] == kind
+                and any(p["id"] in ids for p in g["items"])]
+
+    def index_cards(self, groups, *, first_view=False):
+        cards = []
+        for g in groups:
+            if not g["items"]:
+                continue
+            note = self.t("旅・日常", "Journeys & moments") if g["kind"] == "trip" else ""
+            if g["kind"] == "country":
+                trips = self.destination_children(g, "trip")
+                cities = self.destination_children(g, "city")
+                # Prefer destination names, including cities that have no trip board.
+                names = list(dict.fromkeys(self.group_title(v) for v in trips + cities
+                                           if self.group_title(v) != self.group_title(g)))
+                note = " · ".join(names[:2])
+                if len(names) > 2:
+                    note += self.t(f" ほか{len(names)-2}件", f" +{len(names)-2} more")
+            i = len(cards)
+            cards.append(self.card_link(g["route"], self.group_title(g), self.number(g["items"]), g["photo"],
+                                        eager=first_view and i < 3, hero=first_view and i == 0, note=note))
+        return '<div class="board-grid">' + "".join(cards) + "</div>"
 
     def collection(self):
         t = self.t
@@ -700,11 +723,12 @@ class Page:
                 continue
             links.append(f'<a class="chip" href="#{key}" aria-label="{esc(sub)}">{label}</a>')
             if key == "destinations":
-                contents = ""
-                for country in (g for g in gs if g["kind"] == "country"):
-                    cities = [g for g in gs if g["kind"] == "trip" and any(p.get("country")==country["country"] for p in g["items"])]
-                    contents += f'<h3 class="country-label"><a href="{self.href(country["route"])}">{esc(country["title"]["en"])} · {self.number(country["items"])} {ico("arrow")}</a></h3>'
-                    contents += self.index_cards(cities or [country])
+                countries = [g for g in gs if g["kind"] == "country"]
+                # Some existing trip boards deliberately have no public country
+                # (e.g. airborne or private pet photographs). Keep them reachable.
+                standalone = [g for g in gs if g["kind"] == "trip"
+                              and not any(p.get("country") for p in g["items"])]
+                contents = self.index_cards(countries + standalone, first_view=True)
             else:
                 contents = self.index_cards(gs)
             blocks.append(self.section(label, contents, key))
@@ -727,12 +751,14 @@ class Page:
             if ((g["kind"]=="trip" and s.get("collection")==g.get("slug")) or
                 (g["kind"]=="city" and associated and associated["route"] == g["route"])):
                 intro += self.button(self.href("stories/"+s["slug"]),t("フォトストーリーを読む","Read the photo story"),"book")
-        if g["kind"] in ("country","trip"):
-            target="trip" if g["kind"]=="country" else "city"
-            ids={p["id"] for p in g["items"]}
-            cities=[v for v in self.groups.values() if v["kind"]==target and any(p["id"] in ids for p in v["items"])]
-            if cities:
-                intro += '<div class="tag-list">'+"".join(self.button(self.href(v["route"]),v["title"]["en"],"pin") for v in cities)+"</div>"
+        if g["kind"] in ("country", "trip"):
+            targets = ("trip", "city") if g["kind"] == "country" else ("city",)
+            for target in targets:
+                children = self.destination_children(g, target)
+                if children:
+                    label = t("旅先", "Destinations") if target == "trip" else t("撮影都市・エリア", "Cities / areas")
+                    intro += f'<div class="collection-children"><p class="meta">{label}</p><div class="tag-list">' + "".join(
+                        self.button(self.href(v["route"]), self.group_title(v), "pin") for v in children) + "</div></div>"
         body = '<div class="wrap collection-intro">'+crumb+self.featured_panel(g["photo"],intro)+'</div>'+self.explorer(g["items"])
         return self.shell(body,title,description,collection=True)
 
@@ -790,8 +816,10 @@ class Page:
         trip=self.groups.get("collections/"+p.get("trip",""))
         article=next((s for s in self.stories if any(x["photo"]==p["id"] for x in s["sections"]) or p in self.groups.get("collections/"+s.get("collection",""),{}).get("items",[])),None)
         journal=(f'<a class="story-note" data-event="journal_click/{p["id"]}" href="{self.href("stories/"+article["slug"])}"><small>PHOTO JOURNAL</small><span>{esc(self.l(article["title"]))}</span><span>{t("この旅の物語を読む","Read the story")} →</span></a>' if article else "")
-        extra=esc(self.l(p.get("story")))
-        if trip: extra+=self.button(self.href(trip["route"]),trip["title"]["en"],"pin")
+        extra = self.l(p.get("story"))
+        board = trip if trip and p in trip["items"] else city
+        board_link = (f'<a class="detail-collection-link" href="{self.href(board["route"])}">{ico("book")}'
+                      f'{t("関連写真集", "Collection")}: {esc(self.group_title(board))} {ico("arrow")}</a>') if board and board["items"] else ""
         services = p.get("serviceTags", [])
         enquiry_params = {"photo": p["id"]}
         if services:
@@ -809,8 +837,9 @@ class Page:
                 service_links.append(f'<a href="{self.href("work-with-me/" + code)}" data-event="service_click/{code}">{esc(label)} {ico("arrow")}</a>')
         if service_links:
             enquire += '<p class="work-photo-services">' + " ".join(service_links) + '</p>'
-        right=('<div class="photo-actions button-row">'+self.favorite_button(p)+self.share("share_click/"+p["id"])+'</div><p id="share-status" role="status"></p>'
-               +f'<h1>{esc(title)}</h1><p class="kicker">{esc(loc)}</p><p>{esc(desc)}</p>{tag_html}{info}{journal}{enquire}')
+        right=(f'<h1>{esc(title)}</h1><p class="kicker">{esc(loc)}</p>{board_link}<p>{esc(desc)}</p>'
+               + '<div class="photo-actions button-row">'+self.favorite_button(p)+self.share("share_click/"+p["id"])+'</div><p id="share-status" role="status"></p>'
+               + f'{tag_html}{info}{journal}{enquire}')
         img = self.image(p,"(max-width:700px) 93vw, (max-width:1200px) 58vw, 620px",True)
         href = self.base + p["variants"][-1]["path"]
         art = f'<div class="art-panel glass"><a class="art-image" id="open-light" href="{href}" aria-label="{t("写真を拡大","Enlarge photograph")}">{img}</a><div class="art-controls">{controls(False)}</div></div>'
@@ -826,7 +855,8 @@ class Page:
             if len(cards)>12:
                 feed+='<details id="more-related"><summary>'+t("もっと見る","Discover more")+'</summary><div class="related-feed">'+"".join(cards[12:])+'</div></details>'
             body+=self.section(t("似ている写真","More Like This"),feed,"related")
-        body+='<div class="wrap section"><div class="button-row">'+extra+'</div></div>'
+        if extra:
+            body += '<div class="wrap section"><p>' + esc(extra) + '</p></div>'
         s = {"@type":"ImageObject","name":title,"description":desc,"identifier":p["id"],
              "contentUrl":(self.cfg["publicBaseUrl"] or self.base)+p["variants"][-1]["path"],
              "creator":{"@type":"Organization","name":BRAND}}
@@ -836,19 +866,19 @@ class Page:
         seo_title=self.l(seo.get("title")).removesuffix(" | "+BRAND).strip() or " · ".join(x for x in (title,p.get("city",{}).get("en","")) if x)
         return self.shell(body, seo_title, self.l(seo.get("description")) or " — ".join(x for x in (loc,desc) if x),obj=s,work=p)
 
-    def journal_cards(self,stories):
+    def journal_cards(self,stories, *, first_view=False):
         by_slug={p["slug"]:p for p in self.photos}
         cards=[]
-        for s in stories:
+        for i,s in enumerate(stories):
             photo=by_slug.get(s.get("listCover")) or self.by_id[s["cover"]]
             title=s.get("shortTitle") or self.l(s["title"])
             label=s.get("heading",{}).get("en","")
-            cards.append(f'<a class="collection-card journal-card" href="{self.href("stories/"+s["slug"])}">{self.image(photo,"(max-width:700px) 46vw, 355px")}<div class="card-copy"><small>{esc(label)}</small><h3 lang="en">{esc(title)}</h3><p>{esc(self.l(s.get("deck") or s["description"]))}</p></div></a>')
+            cards.append(f'<a class="collection-card journal-card" href="{self.href("stories/"+s["slug"])}">{self.image(photo,"(max-width:700px) 46vw, 355px", first_view and i == 0, eager=first_view and i < 3)}<div class="card-copy"><small>{esc(label)}</small><h3 lang="en">{esc(title)}</h3><p>{esc(self.l(s.get("deck") or s["description"]))}</p></div></a>')
         return '<div class="board-grid">'+"".join(cards)+'</div>'
 
     def stories_index(self):
         desc=self.t("写真で読む、旅の記録。","Journeys told in photographs.")
-        content=self.journal_cards(self.stories) if self.stories else self.t("記事を準備しています。","Stories are being prepared.")
+        content=self.journal_cards(self.stories, first_view=True) if self.stories else self.t("記事を準備しています。","Stories are being prepared.")
         body=self.intro("PHOTO JOURNAL",self.nav("stories"),desc)+'<section class="wrap section">'+content+'</section>'
         return self.shell(body,self.nav("stories"),desc)
 
@@ -898,7 +928,11 @@ class Page:
             works=[p for p in self.photos if code in p.get("serviceTags",[])]
             if not works:
                 continue
-            cards.append(self.card_link("work-with-me/"+code,self.l(labels),self.number(works),next((p for p in works if p["slug"]==self.editorial["services"].get(code)),next(iter(works),None))).replace("<a ",f'<a data-event="service_click/{code}" ',1))
+            cover = next((p for p in works if p["slug"] == self.editorial["services"].get(code)), works[0])
+            example = self.l(self.editorial.get("serviceExamples", {}).get(code))
+            example = example.split("、" if self.lang == "ja" else ",", 1)[0]
+            cards.append(self.card_link("work-with-me/"+code, self.l(labels), self.number(works), cover,
+                                        eager=len(cards) < 3, hero=not cards, note=example).replace("<a ",f'<a data-event="service_click/{code}" ',1))
         if cards:
             body+=self.section(t("ご相談内容から作品を探す","Explore by service"),'<div class="board-grid service-grid">'+"".join(cards)+'</div>')
         catalogue={p["slug"]:p for p in self.photos}
@@ -931,11 +965,11 @@ class Page:
         body = f'''<article class="enquiry">
 <header class="enquiry-hero"><p class="kicker">{self.nav("contact")}</p><h1 lang="en">Let's Create <i>Together.</i></h1>{subtitle}<p>{esc(desc)}</p></header>
 <section id="enquiry-photo" hidden><img alt=""><div><small class="kicker" lang="en">SELECTED PHOTOGRAPH</small><h2></h2><p></p><a>{t("作品ページに戻る","Back to photograph")} →</a></div></section>
-<section class="enquiry-channels"><h2 lang="en">Get in Touch</h2><div class="enquiry-methods">{mail}{instagram}</div>
+<section class="enquiry-services" aria-labelledby="enquiry-topics"><h2 id="enquiry-topics" class="kicker" lang="en">OPEN FOR COLLABORATIONS</h2><p>{t("相談テーマ（任意）。選ぶとメールの本文に相談分野が入ります。選ばずにご相談いただくこともできます。","Choose an optional topic to include in the email body, or contact me without one.")}</p><div>{tags}</div></section>
+<section class="enquiry-channels"><h2 lang="en">Get in Touch</h2><p class="enquiry-draft-note">{t("メールは下書きが開きます。内容を確認してから送信してください。","Email opens a draft for you to review before sending.")}</p><div class="enquiry-methods">{mail}{instagram}</div>
 <div class="enquiry-tools"><span id="enquiry-address">{email}</span><button id="copy-address" aria-label="{t("メールアドレスをコピー","Copy email address")}" data-event="inquiry_click/copy">{ico("copy")}</button>
 <button hidden id="copy-photo" data-event="inquiry_click/copy">{ico("copy")}{t("作品情報をコピー","Copy photo details")}</button></div>
-<p id="enquiry-status" role="status"></p><textarea id="enquiry-manual" aria-label="{t("コピーする内容","Text to copy")}" readonly hidden></textarea></section>
-<section class="enquiry-services"><h2 class="kicker" lang="en">OPEN FOR COLLABORATIONS</h2><div>{tags}</div></section></article>'''
+<p id="enquiry-status" role="status"></p><textarea id="enquiry-manual" aria-label="{t("コピーする内容","Text to copy")}" readonly hidden></textarea></section></article>'''
         return self.shell(body, self.nav("contact"), desc)
 
     def form_contact(self):
@@ -1163,6 +1197,7 @@ class Page:
 <p class="kicker" lang="en">Creative Collaborations</p>
 <h2 lang="en">Let's Create <i>Together.</i></h2>
 <p>{t("美しい瞬間を、次の物語へ。", "Beautiful moments, ready for their next story.")}</p>
+<p class="work-enquiry-note">{t("ご希望の用途・使用媒体・時期をお聞かせください。写真の利用条件はご相談内容に応じて確認します。","Tell me about the intended use, media and timing. Image usage conditions will be checked for your project.")}</p>
 <div class="work-enquiry-methods">
 {method(mail, "mail", "Email", t("メールで相談", "Start a conversation"), "email")}
 {method("https://ig.me/m/photomi.camera25", "instagram", "Instagram", t("DMで相談", "Send a DM"), "instagram")}

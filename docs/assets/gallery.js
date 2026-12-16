@@ -449,6 +449,19 @@
     const amount = filteredPhotos.length;
     $("#result-count").textContent = ja ? amount + "作品" : amount + (amount === 1 ? " photograph" : " photographs");
     $("#no-results").hidden = amount !== 0;
+    // Only the empty favorites view gets a guide back to the unfiltered gallery.
+    const emptyGallery = $("[data-empty-gallery]");
+    if (emptyGallery) {
+      const noSaved = favoritesOnly && !photos.some(photo => window.photomiFavorites?.has(photo.id));
+      $("[data-empty-title]").textContent = noSaved
+        ? (ja ? "お気に入りの写真はまだありません" : "No saved photographs yet")
+        : (ja ? "該当する作品がありません" : "No photographs found");
+      $("[data-empty-help]").textContent = noSaved
+        ? (ja ? "写真のブックマークをタップして、このブラウザに保存できます。" : "Tap a photograph’s bookmark to save it in this browser.")
+        : (ja ? "条件を減らすか、別のキーワードでお試しください。" : "Try a different keyword or remove a filter.");
+      emptyGallery.hidden = !noSaved;
+      $("[data-clear]").hidden = noSaved;
+    }
     $(".gallery-toolbar").hidden = isHome && !customized;
     $("#reset-filters").hidden = !customized;
     $("#active-filters").replaceChildren();

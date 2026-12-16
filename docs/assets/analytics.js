@@ -88,7 +88,7 @@
     if (photoActions.has(action) && photoId.test(axis) && value === undefined) return action + "/" + axis;
     if (action === "feature" && /^[a-z0-9-]{1,60}$/.test(axis) && !value && Array.from(document.querySelectorAll(".drop-card")).some(a => a.dataset.event === name)) return name;
     if (action === "cta" && ["gallery", "capsule", "favorites"].includes(axis) && value === undefined) return name;
-    if (action === "inquiry_photo" && axis === workId && workId && services.has(value)) return name;
+    if (action === "inquiry_photo" && axis === workId && workId && state === undefined && (value === "general" || services.has(value))) return name;
     if (["service_enquiry","service_click"].includes(action) && services.has(axis) && value === undefined) return name;
     if (action === "share_click" && axis === workId && workId) return "share_click/" + workId;
     if (action === "latest_drop" && axis) return "latest_drop";
@@ -172,7 +172,7 @@
     const link = event.target.closest?.("[data-event], a[href]");
     if (!link) return;
     if (link.hasAttribute("data-photo-enquiry")) {
-      window.photomiEvent("inquiry_photo/" + workId + "/" + new URL(link.href).searchParams.get("service"));
+      window.photomiEvent("inquiry_photo/" + workId + "/" + (new URL(link.href).searchParams.get("service") ?? "general"));
       return;
     }
     if (link.dataset.event) {

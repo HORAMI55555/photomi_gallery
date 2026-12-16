@@ -127,10 +127,10 @@ def home_alias(base, image, instagram):
     return doc.replace("BASE", html.escape(base or "./", quote=True))
 
 
-def not_found(base, cfg, style_version):
+def not_found(base, cfg, style_version, analytics_version):
     url = html.escape(base or "./", quote=True)
     config=json.dumps({"route":"ja/404/","base":base,"endpoint":cfg["goatCounterEndpoint"]},ensure_ascii=True).replace("<","\\u003c")
-    return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>404 · PHOTOMI GALLERY</title><link rel="stylesheet" href="{url}assets/style.css?v={style_version}"><link rel="stylesheet" href="{url}assets/mobile-background.css"><script type="application/json" id="page-config">{config}</script><script defer src="{url}assets/analytics.js"></script></head><body data-page="404"><div class="aurora-backdrop" aria-hidden="true"></div><main class="wrap intro"><a href="{url}"><img class="error-brand" src="{url}assets/brand/photomi-header-lockup.webp" width="703" height="178" alt="PHOTOMI GALLERY"></a><p class="kicker">Page not found</p><h1>404</h1><p>ページが見つかりません。<br><span lang="en">This page could not be found.</span></p><div class="hero-actions"><a class="button" href="{url}ja/gallery/">ギャラリーへ</a><a class="button" href="{url}en/gallery/" lang="en">Open gallery</a></div></main></body></html>"""
+    return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>404 · PHOTOMI GALLERY</title><link rel="stylesheet" href="{url}assets/style.css?v={style_version}"><link rel="stylesheet" href="{url}assets/mobile-background.css"><script type="application/json" id="page-config">{config}</script><script defer src="{url}assets/analytics.js?v={analytics_version}"></script></head><body data-page="404"><div class="aurora-backdrop" aria-hidden="true"></div><main class="wrap intro"><a href="{url}"><img class="error-brand" src="{url}assets/brand/photomi-header-lockup.webp" width="703" height="178" alt="PHOTOMI GALLERY"></a><p class="kicker">Page not found</p><h1>404</h1><p>ページが見つかりません。<br><span lang="en">This page could not be found.</span></p><div class="hero-actions"><a class="button" href="{url}ja/gallery/">ギャラリーへ</a><a class="button" href="{url}en/gallery/" lang="en">Open gallery</a></div></main></body></html>"""
 
 
 def verify_editorial_output(stage, services, versions):
@@ -223,7 +223,7 @@ def generate():
             continue  # A withdrawn image also withdraws its illustrated article.
         stories.append(s)
         story_slugs.add(s["slug"])
-    versions = {name: hashfile(ROOT / "site/assets" / name)[:12] for name in ("gallery.js", "site.js", "style.css")}
+    versions = {name: hashfile(ROOT / "site/assets" / name)[:12] for name in ("gallery.js", "site.js", "style.css", "analytics.js", "contact.css")}
     ctx = {
         "asset_versions": versions,
         "drop_copy": read(ROOT / "config/drop-copy.json"),
@@ -329,6 +329,13 @@ def generate():
             cover = next((p for p in works if p["slug"] == editorial["services"].get(code)), next(iter(works), None))
             publish("work-with-me/" + code, "service-" + code, "mosaic", board_works(cover, works))
 
+        # A catalogue edit may change a board's content-addressed cover even within
+        # the current template version. Keep old public share URLs reachable.
+        for previous in (DOCS / "share" / VERSION).glob("*.jpg"):
+            rel = previous.relative_to(DOCS).as_posix()
+            if not (stage / rel).is_file():
+                out.put(rel, source=previous)
+
         out.put("data/photos.json", json_text(photos))
         out.put("data/collections.json", json_text(cols))
         out.put("data/stories.json", json_text(stories))
@@ -347,7 +354,7 @@ def generate():
         )
         out.put(".nojekyll", "")
         out.put("index.html", home_alias(base, share[""], cfg["instagramUrl"]))
-        out.put("404.html", not_found(base, cfg, versions["style.css"]))
+        out.put("404.html", not_found(base, cfg, versions["style.css"], versions["analytics.js"]))
         for name, header, rows in [
             (
                 "works",
