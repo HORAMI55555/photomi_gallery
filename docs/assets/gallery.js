@@ -239,6 +239,9 @@
   sort.add(savedOption);
   const quickDiscovery = $(".smart-discovery");
   const quickButtons = $$("[data-quick]");
+  const galleryIntro = quickDiscovery && document.querySelector('[data-page="gallery"] .intro');
+  const originalTitle = galleryIntro?.querySelector("h1").textContent;
+  const originalCaption = galleryIntro?.querySelector("p").textContent;
   const blankLabels = new Map(["country", "city", "trip"].map(key => [
     key, choice(key).options[0]?.text || (ja ? "すべて" : "All")
   ]));
@@ -460,17 +463,19 @@
     layout();
 
     if (favoriteToggle) favoriteToggle.setAttribute("aria-pressed", String(favoritesOnly));
-    $(".saved-heading").hidden = !favoritesOnly;
+    const savedHeading = $(".saved-heading");
+    savedHeading.hidden = !!galleryIntro || !favoritesOnly;
+    if (galleryIntro && galleryIntro.classList.contains("saved-intro") !== favoritesOnly) {
+      galleryIntro.classList.toggle("saved-intro", favoritesOnly);
+      galleryIntro.querySelector("h1").textContent = favoritesOnly ? savedHeading.querySelector("h2").textContent : originalTitle;
+      galleryIntro.querySelector("p").textContent = favoritesOnly ? savedHeading.querySelector("p").textContent : originalCaption;
+    }
     if (quickDiscovery) {
       quickDiscovery.hidden = favoritesOnly;
       for (const button of quickButtons) {
         const {quick:axis, value} = button.dataset;
-        const count = photos.filter(p => axis === "tag" ? photoTags.get(p.id).has(value)
-          : axis === "country" ? p.country === value : p.moods.includes(value)).length;
         const active = axis === "mood" ? state.mood.includes(value) : state[axis] === value;
         button.setAttribute("aria-pressed", String(active));
-        button.querySelector("[data-quick-count]").textContent = String(count);
-        button.hidden = !count;
         button.disabled = axis === "country" && !Array.from(choice("country").options).some(o => o.value === value);
       }
       $("[data-featured-sort]").setAttribute("aria-pressed", String(sort.value === "featured"));
@@ -558,6 +563,7 @@
       const wasOpen = panel && !panel.hidden;
       closePanel();
       if (!panel || wasOpen) return;
+      if (quickDiscovery) quickDiscovery.open = false;
       panel.hidden = false;
       button.setAttribute("aria-expanded", "true");
       openButton = button;
@@ -603,6 +609,25 @@
     tracked("filter_apply/" + name + "/" + value + toggle);
   });
 
+  // The totals describe the entire catalogue, so compute them only once.
+  for (const button of quickButtons) {
+    const {quick:axis, value} = button.dataset;
+    const count = photos.filter(p => axis === "tag" ? photoTags.get(p.id).has(value)
+      : axis === "country" ? p.country === value : p.moods.includes(value)).length;
+    button.querySelector("[data-quick-count]").textContent = String(count);
+    button.hidden = !count;
+  }
+  function collapseQuick() {
+    if (!quickDiscovery?.open) return;
+    quickDiscovery.open = false;
+    quickDiscovery.querySelector("summary").focus({preventScroll:true});
+  }
+  quickDiscovery?.addEventListener("toggle", () => {
+    if (quickDiscovery.open) closePanel();
+  });
+  quickDiscovery?.addEventListener("keydown", e => {
+    if (e.key === "Escape") collapseQuick();
+  });
   // Quick picks operate the existing controls and dispatch their ordinary change event.
   for (const button of quickButtons) button.addEventListener("click", () => {
     const {quick:axis, value} = button.dataset;
@@ -613,10 +638,12 @@
     if (axis === "mood") input.checked = !input.checked;
     else input.value = input.value === value ? "" : value;
     input.dispatchEvent(new Event("change", {bubbles:true}));
+    if (matchMedia("(max-width:700px)").matches) collapseQuick();
   });
   $("[data-featured-sort]")?.addEventListener("click", () => {
     sort.value = sort.value === "featured" ? "curated" : "featured";
     sort.dispatchEvent(new Event("change", {bubbles:true}));
+    if (matchMedia("(max-width:700px)").matches) collapseQuick();
   });
   const search = choice("q");
   function searchNow() {

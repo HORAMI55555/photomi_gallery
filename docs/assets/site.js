@@ -334,23 +334,8 @@
       });
     }
     const opener = document.querySelector("#open-light");
-    const zoomButton = document.getElementById("zoom-button");
-    const quietToggle = document.getElementById("quiet-toggle");
     const img = light.querySelector("img");
-    let returnFocus = opener;
     let preload;
-    let quiet = false;
-    try { quiet = sessionStorage.getItem("photomi.viewTheme") === "quiet"; } catch {}
-    function theme() {
-      light.classList.toggle("quiet-view",quiet);
-      quietToggle.setAttribute("aria-pressed",String(quiet));
-    }
-    theme();
-    quietToggle.addEventListener("click", () => {
-      quiet = !quiet;
-      theme();
-      try { sessionStorage.setItem("photomi.viewTheme",quiet ? "quiet" : "standard"); } catch {}
-    });
     // On confirmed fast connections, warm at most the next existing image,
     // after the selected image is decoded. No speculative images on slow/unknown connections.
     async function warmNext() {
@@ -368,18 +353,17 @@
         preload.src = src.href;
       } catch {}
     }
-    function open(trigger = opener) {
+    function open() {
       if (light.open) return;
-      returnFocus = trigger;
       img.src = img.dataset.src;
       light.showModal();
       document.documentElement.classList.add("photomi-view-open");
       warmNext();
     }
-    for (const trigger of [opener, zoomButton]) trigger.addEventListener("click", e => {
+    opener.addEventListener("click", e => {
       if (light.showModal) {
         e.preventDefault();
-        open(trigger);
+        open();
       }
     });
     document.querySelector("#close-light").addEventListener("click", () => light.close());
@@ -395,7 +379,7 @@
       u.searchParams.delete("view");
       history.replaceState(history.state, "", u);
       syncLanguage();
-      returnFocus.focus({preventScroll:true});
+      opener.focus({preventScroll:true});
     });
     function arrowKey(e, prefix) {
       if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || !["ArrowLeft","ArrowRight"].includes(e.key)

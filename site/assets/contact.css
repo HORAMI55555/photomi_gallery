@@ -12,9 +12,9 @@
 .enquiry-hero .enquiry-sub { font-family: var(--serif); font-size: 1.18rem; letter-spacing: .07em; }
 .enquiry .kicker { font: 500 .72rem/1.5 var(--sans); letter-spacing: .16em; }
 #enquiry-photo, .enquiry-method {
-  background: linear-gradient(116deg,rgba(248,254,255,.58),rgba(230,232,255,.40) 68%,rgba(243,234,252,.53));
-  border: 1px solid rgba(255,255,255,.82);
-  box-shadow: inset 0 1px 1px #ffffff87, 0 4px 16px #52698812;
+  background: var(--control);
+  border: var(--panel-edge);
+  box-shadow: var(--pill-shadow);
   border-radius: 17px;
 }
 #enquiry-photo { display: grid; grid-template-columns: clamp(84px,19vw,148px) 1fr; align-items: center; gap: clamp(12px,3vw,28px); padding: 10px; margin: 30px auto 0; max-width: 555px; }
@@ -39,7 +39,7 @@
 .enquiry-services { border-top: 1px solid var(--hairline); margin-top: 15px; padding-top: 17px; }
 .enquiry-services h2 { margin: 0 0 9px; }
 .enquiry-services div { display:flex; gap:4px 8px; flex-wrap:wrap; }
-.enquiry-services button { color:inherit; cursor:pointer; border:1px solid #ffffffa8; background:#f5f7ff52; border-radius:20px; padding:6px 11px; font:inherit; font-size:.8rem; min-height:34px; }
+.enquiry-services button { color:inherit; cursor:pointer; border:1px solid #ffffffa8; background:var(--control); border-radius:20px; padding:6px 11px; font:inherit; font-size:.8rem; min-height:44px; }
 .enquiry-services button[aria-pressed=true] { border-color:#758ba6; background:#d6e9f6ce; }
 @media(max-width:640px) {
   .enquiry-methods { grid-template-columns:1fr; gap:8px; }
